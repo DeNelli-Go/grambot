@@ -1,0 +1,79 @@
+package modules
+
+import (
+	"context"
+	"html"
+	"log"
+	"strconv"
+	"strings"
+
+	"github.com/shamilhabeebnelli/go-gram/gogram"
+	"github.com/shamilhabeebnelli/grambot/internal/core"
+)
+
+// logf logs a bot event.
+func logf(format string, args ...any) { log.Printf(format, args...) }
+
+// esc escapes text for HTML parse mode.
+func esc(s string) string { return html.EscapeString(s) }
+
+// mention builds a tg:// mention link, like Rose's mention_html.
+func mention(id int64, name string) string {
+	if name == "" {
+		name = strconv.FormatInt(id, 10)
+	}
+	return `<a href="tg://user?id=` + strconv.FormatInt(id, 10) + `">` + esc(name) + `</a>`
+}
+
+// mentionUser mentions a resolved user record.
+func mentionUser(u *gogram.User) string { return mention(u.ID, u.FirstName) }
+
+// targetUser resolves a command target (reply / @username / id) to a user
+// record. When the full record cannot be fetched the bare id is returned.
+func targetUser(ctx context.Context, b *core.Bot, m *gogram.Message, args string) (*gogram.User, error) {
+	id, err := b.ResolveUser(ctx, m, args)
+	if err != nil {
+		return nil, err
+	}
+	u, err := b.GetUser(ctx, id)
+	if err != nil || u == nil {
+		return &gogram.User{ID: id}, nil
+	}
+	return u, nil
+}
+
+// fillPlaceholders expands Rose-style {first} {last} {fullname} {username}
+// {id} {mention} {chatname} tags in a greeting text.
+func fillPlaceholders(text string, u *gogram.User, chatName string) string {
+	full := strings.TrimSpace(u.FirstName + " " + u.LastName)
+	r := strings.NewReplacer(
+		"{first}", u.FirstName,
+		"{last}", u.LastName,
+		"{fullname}", full,
+		"{username}", u.Username,
+		"{id}", strconv.FormatInt(u.ID, 10),
+		"{mention}", "tg://user?id="+strconv.FormatInt(u.ID, 10),
+		"{chatname}", chatName,
+	)
+	return r.Replace(text)
+}
+
+// firstName fetches a user's first name; empty when the lookup fails.
+func firstName(ctx context.Context, b *core.Bot, id int64) string {
+	u, err := b.GetUser(ctx, id)
+	if err != nil || u == nil {
+		return ""
+	}
+	return u.FirstName
+}
+
+// htmlReply sends an HTML-formatted reply, optionally with an inline keyboard.
+func htmlReply(ctx context.Context, m *gogram.Message, text string, kb *gogram.InlineKeyboard) {
+	opts := []gogram.SendOption{gogram.Parse("html")}
+	if kb != nil {
+		opts = append(opts, gogram.Markup(kb.Object()))
+	}
+	if _, err := m.Reply(ctx, text, opts...); err != nil {
+		logf("reply to %d failed: %v", m.ChatID, err)
+	}
+}
