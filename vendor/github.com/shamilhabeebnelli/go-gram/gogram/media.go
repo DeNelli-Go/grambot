@@ -2,10 +2,10 @@ package gogram
 
 import (
 	"bytes"
-	"crypto/md5"
-	"encoding/hex"
 	"context"
+	"crypto/md5"
 	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -167,7 +167,14 @@ func (c *Client) SendPhoto(ctx context.Context, peer any, src any, caption strin
 	if err != nil {
 		return nil, err
 	}
-	return c.sendMedia(ctx, peer, TL("inputMediaUploadedPhoto", "file", f), caption, opts)
+	return c.sendMedia(ctx, peer, photoMedia(f), caption, opts)
+}
+
+// photoMedia wraps an uploaded file as a photo. Telegram rejects a photo whose
+// file name has no picture extension (PHOTO_EXT_INVALID).
+func photoMedia(f *Object) *Object {
+	f.Fields["name"] = "photo.jpg"
+	return TL("inputMediaUploadedPhoto", "file", f)
 }
 
 // SendDocument uploads and sends any file. See DocumentOption for metadata.
