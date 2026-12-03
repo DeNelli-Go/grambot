@@ -53,3 +53,63 @@ func TestParseDuration(t *testing.T) {
 		}
 	}
 }
+
+func TestRaidActive(t *testing.T) {
+	now := int64(1000)
+	if raidActive(0, now) {
+		t.Fatal("0 means off")
+	}
+	if !raidActive(-1, now) {
+		t.Fatal("-1 means on indefinitely")
+	}
+	if !raidActive(now+10, now) {
+		t.Fatal("future until means on")
+	}
+	if raidActive(now-10, now) {
+		t.Fatal("past until means off")
+	}
+}
+
+func TestNoTargetText(t *testing.T) {
+	m := &gogram.Message{}
+	if got := noTargetText(m, ""); got != "I don't know who you're talking about, you're going to need to specify a user...!" {
+		t.Fatalf("empty target: %q", got)
+	}
+	if got := noTargetText(m, "12345"); got != "Looks like I don't have control over that user, or the ID isn't a valid one. If you reply to one of their messages, I'll be able to interact with them." {
+		t.Fatalf("bad id: %q", got)
+	}
+	m2 := &gogram.Message{ReplyToMessageID: 7}
+	if got := noTargetText(m2, ""); got != "Looks like I don't have control over that user, or the ID isn't a valid one. If you reply to one of their messages, I'll be able to interact with them." {
+		t.Fatalf("unresolvable reply: %q", got)
+	}
+}
+
+func TestHumanDuration(t *testing.T) {
+	cases := map[int64]string{21600: "6 hours", 3600: "1 hour", 300: "5 minutes", 60: "1 minute", 45: "45 seconds", 86400: "1 day", 172800: "2 days"}
+	for in, want := range cases {
+		if got := humanDuration(in); got != want {
+			t.Fatalf("humanDuration(%d) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestHelpPagesComplete(t *testing.T) {
+	for _, name := range helpMenuOrder {
+		if name == "Docs Website" {
+			continue // URL button, no page
+		}
+		if _, ok := helpPageText(name); !ok {
+			t.Fatalf("no help page for menu entry %q", name)
+		}
+	}
+	for name, links := range helpCrossLinks {
+		if _, ok := helpPageText(name); !ok {
+			t.Fatalf("cross-links from unknown page %q", name)
+		}
+		for _, l := range links {
+			if _, ok := helpPageText(l); !ok {
+				t.Fatalf("cross-link %q -> %q has no page", name, l)
+			}
+		}
+	}
+}
