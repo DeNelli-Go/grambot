@@ -13,7 +13,7 @@ import (
 
 // Register wires every module's commands onto the bot.
 func Register(b *core.Bot) {
-	registerMisc(b)
+	registerExtras(b)
 	registerBans(b)
 	registerMutes(b)
 	registerWarns(b)
@@ -31,6 +31,11 @@ func Register(b *core.Bot) {
 	registerGBan(b)
 	registerLocks(b)
 	registerLogChannel(b)
+	registerDisable(b)
+	registerRSS(b)
+	registerTranslations(b)
+	registerUsers(b)
+	registerExtras(b)
 }
 
 func registerMisc(b *core.Bot) {
