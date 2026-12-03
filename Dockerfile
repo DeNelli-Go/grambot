@@ -6,8 +6,9 @@ COPY . .
 RUN CGO_ENABLED=0 go build -mod=vendor -trimpath -ldflags="-s -w" -o /grambot .
 
 FROM alpine:3.20
-RUN apk add --no-cache ca-certificates tzdata && adduser -D -u 10001 bot && mkdir /data && chown bot /data
-USER bot
+# Runs as root on purpose: a mounted volume at /data is root-owned, and a
+# non-root user cannot write the JSON store there (connections would fail).
+RUN apk add --no-cache ca-certificates tzdata && mkdir -p /data
 ENV GRAMBOT_DB=/data/grambot.json GRAMBOT_SESSION=/data/grambot.session
 COPY --from=build /grambot /grambot
 ENTRYPOINT ["/grambot"]
