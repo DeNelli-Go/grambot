@@ -6,6 +6,7 @@ package modules
 import (
 	"context"
 	"fmt"
+	"log"
 	"sort"
 	"strings"
 	"time"
@@ -17,11 +18,27 @@ import (
 func registerFilters(b *core.Bot) {
 	b.OnCommand("filter", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		name, text, _ := strings.Cut(strings.TrimSpace(args), " ")
-		if name == "" || strings.TrimSpace(text) == "" {
+		text = strings.TrimSpace(text)
+		if name == "" {
 			m.Reply(ctx, "You didn't specify what to reply with!")
 			return
 		}
-		if err := b.Store.SetFilter(scopedChat(b, m), strings.ToLower(name), text); err != nil {
+		caption, md, err := filterContent(ctx, b, m, text)
+		if err != nil {
+			m.Reply(ctx, "Could not save: "+err.Error())
+			return
+		}
+		if caption == "" && md == nil {
+			m.Reply(ctx, "You didn't specify what to reply with!")
+			return
+		}
+		word := strings.ToLower(name)
+		if md != nil {
+			err = b.Store.SetFilterMedia(scopedChat(b, m), word, caption, *md)
+		} else {
+			err = b.Store.SetFilter(scopedChat(b, m), word, caption)
+		}
+		if err != nil {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
@@ -62,6 +79,12 @@ func registerFilters(b *core.Bot) {
 		words := strings.Fields(strings.ToLower(m.Text))
 		for _, w := range words {
 			if r, ok := b.Store.Filter(m.ChatID, w); ok {
+				if md, has := b.Store.FilterMedia(m.ChatID, w); has {
+					if err := sendStoredMedia(ctx, b, m, md, r); err != nil {
+						log.Printf("filter %q media reply failed: %v", w, err)
+					}
+					return
+				}
 				m.Reply(ctx, r)
 				return
 			}
