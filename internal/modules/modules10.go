@@ -32,7 +32,7 @@ const (
 	donateIntro = "Hey, thanks for wanting to donate! Clara is entirely run by volunteers, so this means a lot.\nWe accept the following donation methods:"
 
 	// Placeholders: the owner's real donation details are still to come.
-	donateCrypto = "We currently accept the following cryptocurrencies.\nIf you need us to add another one, let us know and we can investigate adding it to the list.\n\nBTC: coming soon, see @ClaraSupportChannel\nETH: coming soon, see @ClaraSupportChannel\nSOL: coming soon, see @ClaraSupportChannel\nXRP: coming soon, see @ClaraSupportChannel"
+	donateCrypto = "We currently accept the following cryptocurrencies.\nIf you need us to add another one, let us know and we can investigate adding it to the list.\n\nBTC: bc1q2f3yvgcq4nuqf7dlr93dznmy23g62ukqfp58q3"
 
 	donateLink = "https://t.me/ClaraSupportChannel"
 
