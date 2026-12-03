@@ -149,9 +149,24 @@ func (b *Bot) isAdminLive(ctx context.Context, chatID, userID int64) bool {
 	if b.IsOwner(userID) {
 		return true
 	}
+	admin, _ := b.roleLive(ctx, chatID, userID)
+	return admin
+}
+
+// IsCreator reports whether a user created the chat (bot owners count).
+func (b *Bot) IsCreator(ctx context.Context, chatID, userID int64) bool {
+	if b.IsOwner(userID) {
+		return true
+	}
+	_, creator := b.roleLive(ctx, chatID, userID)
+	return creator
+}
+
+// roleLive asks Telegram for a user's role: admin (includes creator) and creator.
+func (b *Bot) roleLive(ctx context.Context, chatID, userID int64) (admin, creator bool) {
 	ch, err := b.GetChat(ctx, chatID)
 	if err != nil || ch.Raw == nil {
-		return false
+		return false, false
 	}
 	if ch.Raw.Name == "channel" {
 		v, err := b.Invoke(ctx, gogram.TL("channels.getParticipant",
@@ -160,41 +175,41 @@ func (b *Bot) isAdminLive(ctx context.Context, chatID, userID int64) bool {
 			// access hash may be required; resolve the user properly
 			u, uerr := b.GetUser(ctx, userID)
 			if uerr != nil || u.Raw == nil {
-				return false
+				return false, false
 			}
 			v, err = b.Invoke(ctx, gogram.TL("channels.getParticipant",
 				"channel", inputChannel(ch.Raw),
 				"participant", gogram.TL("inputPeerUser", "user_id", userID, "access_hash", u.Raw.Int("access_hash"))))
 			if err != nil {
-				return false
+				return false, false
 			}
 		}
 		p, ok := v.(*gogram.Object)
 		if !ok {
-			return false
+			return false, false
 		}
 		part, _ := p.Get("participant").(*gogram.Object)
 		if part == nil {
-			return false
+			return false, false
 		}
-		return strings.HasPrefix(part.Name, "channelParticipantAdmin") || part.Name == "channelParticipantCreator"
+		return strings.HasPrefix(part.Name, "channelParticipantAdmin") || part.Name == "channelParticipantCreator", part.Name == "channelParticipantCreator"
 	}
 	// basic group
 	v, err := b.Invoke(ctx, gogram.TL("messages.getFullChat", "chat_id", -chatID))
 	if err != nil {
-		return false
+		return false, false
 	}
 	full, ok := v.(*gogram.Object)
 	if !ok {
-		return false
+		return false, false
 	}
 	fc, _ := full.Get("full_chat").(*gogram.Object)
 	if fc == nil {
-		return false
+		return false, false
 	}
 	parts, _ := fc.Get("participants").(*gogram.Object)
 	if parts == nil {
-		return false
+		return false, false
 	}
 	list, _ := parts.Get("participants").([]any)
 	for _, p := range list {
@@ -203,10 +218,10 @@ func (b *Bot) isAdminLive(ctx context.Context, chatID, userID int64) bool {
 			continue
 		}
 		if po.Int("user_id") == userID {
-			return po.Name == "chatParticipantAdmin" || po.Name == "chatParticipantCreator"
+			return po.Name == "chatParticipantAdmin" || po.Name == "chatParticipantCreator", po.Name == "chatParticipantCreator"
 		}
 	}
-	return false
+	return false, false
 }
 
 func inputChannel(raw *gogram.Object) *gogram.Object {
