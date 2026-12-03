@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strconv"
 	"sync"
+	"time"
 )
 
 // Media points at a file kept next to the database, so a filter or note can
@@ -88,6 +89,12 @@ type Settings struct {
 	// Cleaning (Rose clean_command / clean_service modules).
 	CleanCommands []string `json:"clean_commands,omitempty"` // command types deleted: all|admin|user|other
 	CleanServices []string `json:"clean_services,omitempty"` // service types deleted: all|join|leave|other|photo|pin|title|videochat
+	// Warn settings (Rose warns module).
+	WarnLimit    int    `json:"warn_limit,omitempty"`     // warns before the action; 0 = default 3
+	WarnMode     string `json:"warn_mode,omitempty"`      // ban|mute|kick|tban|tmute; empty = ban
+	WarnModeTime int64  `json:"warn_mode_time,omitempty"` // seconds for tban/tmute
+	WarnTime     int64  `json:"warn_time,omitempty"`      // seconds a warn lasts; 0 = forever
+	LockWarns    bool   `json:"lock_warns,omitempty"`     // warn users who send locked content
 }
 
 // Connection links a user's PM session to a group they administer.
@@ -101,6 +108,8 @@ type data struct {
 	FilterMedia map[int64]map[string]Media   `json:"filter_media,omitempty"`
 	Warns       map[int64]map[int64]int      `json:"warns"`
 	WarnReasons map[int64]map[int64][]string `json:"warn_reasons"`
+	WarnTimes   map[int64]map[int64][]int64  `json:"warn_times,omitempty"`
+	Approved    map[int64]map[int64]bool     `json:"approved,omitempty"`
 	AFK         map[int64]map[int64]AFK      `json:"afk"`
 	Blacklist   map[int64][]string           `json:"blacklist"`
 	GBans       map[int64]bool               `json:"gbans"`
@@ -156,6 +165,12 @@ func Open(path string) (*Store, error) {
 	}
 	if s.d.WarnReasons == nil {
 		s.d.WarnReasons = map[int64]map[int64][]string{}
+	}
+	if s.d.WarnTimes == nil {
+		s.d.WarnTimes = map[int64]map[int64][]int64{}
+	}
+	if s.d.Approved == nil {
+		s.d.Approved = map[int64]map[int64]bool{}
 	}
 	if s.d.Settings == nil {
 		s.d.Settings = map[int64]Settings{}
@@ -289,14 +304,18 @@ func (s *Store) AddWarnReason(chat, user int64, reason string) (int, error) {
 		s.d.Warns[chat] = m
 	}
 	m[user]++
-	if reason != "" {
-		rm := s.d.WarnReasons[chat]
-		if rm == nil {
-			rm = map[int64][]string{}
-			s.d.WarnReasons[chat] = rm
-		}
-		rm[user] = append(rm[user], reason)
+	rm := s.d.WarnReasons[chat]
+	if rm == nil {
+		rm = map[int64][]string{}
+		s.d.WarnReasons[chat] = rm
 	}
+	rm[user] = append(rm[user], reason)
+	tm := s.d.WarnTimes[chat]
+	if tm == nil {
+		tm = map[int64][]int64{}
+		s.d.WarnTimes[chat] = tm
+	}
+	tm[user] = append(tm[user], time.Now().Unix())
 	return m[user], s.saveLocked()
 }
 
@@ -326,6 +345,12 @@ func (s *Store) RemoveWarn(chat, user int64) (bool, error) {
 			delete(rm, user)
 		}
 	}
+	if tm := s.d.WarnTimes[chat]; tm != nil && len(tm[user]) > 0 {
+		tm[user] = tm[user][:len(tm[user])-1]
+		if len(tm[user]) == 0 {
+			delete(tm, user)
+		}
+	}
 	return true, s.saveLocked()
 }
 
@@ -345,6 +370,9 @@ func (s *Store) ResetWarns(chat, user int64) error {
 	}
 	if rm := s.d.WarnReasons[chat]; rm != nil {
 		delete(rm, user)
+	}
+	if tm := s.d.WarnTimes[chat]; tm != nil {
+		delete(tm, user)
 	}
 	return s.saveLocked()
 }
