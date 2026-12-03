@@ -160,3 +160,14 @@ func parseChatRef(s string) (int64, error) {
 	}
 	return id, nil
 }
+
+// htmlReplyNoPreview is htmlReply without a link preview card.
+func htmlReplyNoPreview(ctx context.Context, m *gogram.Message, text string, kb *gogram.InlineKeyboard) {
+	opts := []gogram.SendOption{gogram.Parse("html"), gogram.DisablePreview()}
+	if kb != nil {
+		opts = append(opts, gogram.Markup(kb.Object()))
+	}
+	if _, err := m.Reply(ctx, text, opts...); err != nil {
+		logf("reply to %d failed: %v", m.ChatID, err)
+	}
+}
