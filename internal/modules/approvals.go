@@ -70,8 +70,8 @@ func registerApprovals(b *core.Bot) {
 		htmlReply(ctx, m, sb.String(), nil)
 	}))
 	confirmAll(b, "unapproveall", "Are you sure you would like to unapprove ALL users in %s? This action cannot be undone.",
-		"Unapprove all users", "unapproveall", func(ctx context.Context, chat int64) string {
-			b.Store.UnapproveAll(chat)
-			return "Unapproved all users."
-		})
+		"Unapprove all users", "unapproveall",
+		"Unapproved all users in chat. All users will now be affected by locks, blocklists, and antiflood.",
+		"Unapproval of all approved users has been cancelled",
+		func(ctx context.Context, chat int64) { b.Store.UnapproveAll(chat) })
 }
