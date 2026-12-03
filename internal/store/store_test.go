@@ -1,0 +1,70 @@
+package store
+
+import (
+	"path/filepath"
+	"testing"
+)
+
+func TestNoteRoundTrip(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "db.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetNote(-100, "rules", "be nice"); err != nil {
+		t.Fatal(err)
+	}
+	n, ok := s.Note(-100, "rules")
+	if !ok || n.Text != "be nice" {
+		t.Fatalf("note not saved: %+v", n)
+	}
+	// a fresh open must see the same data
+	s2, err := Open(s.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, ok := s2.Note(-100, "rules"); !ok || n.Text != "be nice" {
+		t.Fatalf("note did not persist: %+v", n)
+	}
+	if ok, _ := s2.DeleteNote(-100, "rules"); !ok {
+		t.Fatal("delete failed")
+	}
+	if _, ok := s2.Note(-100, "rules"); ok {
+		t.Fatal("note survived delete")
+	}
+}
+
+func TestWarns(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "db.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for want := 1; want <= 2; want++ {
+		got, err := s.AddWarn(-7, 42)
+		if err != nil || got != want {
+			t.Fatalf("warn %d: got %d err %v", want, got, err)
+		}
+	}
+	if got := s.Warns(-7, 42); got != 2 {
+		t.Fatalf("warns = %d", got)
+	}
+	if err := s.ResetWarns(-7, 42); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Warns(-7, 42); got != 0 {
+		t.Fatalf("reset failed: %d", got)
+	}
+}
+
+func TestSettings(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "db.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetSettings(-5, Settings{Welcome: true, WelcomeText: "hi", Rules: "r"}); err != nil {
+		t.Fatal(err)
+	}
+	got := s.Settings(-5)
+	if !got.Welcome || got.WelcomeText != "hi" || got.Rules != "r" {
+		t.Fatalf("settings: %+v", got)
+	}
+}
