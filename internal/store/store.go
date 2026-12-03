@@ -5,12 +5,51 @@ package store
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"sync"
 )
+
+// Media points at a file kept next to the database, so a filter or note can
+// answer with a photo, video, document and so on.
+type Media struct {
+	Kind string `json:"kind"` // photo, video, audio, voice, document, ...
+	File string `json:"file"` // file name inside the media directory
+	Name string `json:"name,omitempty"`
+	Mime string `json:"mime,omitempty"`
+}
+
+// MaxMediaSize caps a stored file; bigger ones are refused.
+const MaxMediaSize = 20 << 20
+
+// SaveMedia stores data in the media directory and returns its file name. The
+// name is the SHA-256 of the content, so identical files are kept once.
+func (s *Store) SaveMedia(data []byte) (string, error) {
+	sum := sha256.Sum256(data)
+	name := hex.EncodeToString(sum[:])
+	dir := filepath.Join(filepath.Dir(s.path), "media")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return "", err
+	}
+	full := filepath.Join(dir, name)
+	if _, err := os.Stat(full); err == nil {
+		return name, nil
+	}
+	return name, os.WriteFile(full, data, 0o600)
+}
+
+// ReadMedia loads a stored file by the name SaveMedia returned.
+func (s *Store) ReadMedia(name string) ([]byte, error) {
+	if name != filepath.Base(name) {
+		return nil, os.ErrInvalid
+	}
+	return os.ReadFile(filepath.Join(filepath.Dir(s.path), "media", name))
+}
 
 // Note is one saved reply a chat can recall with "/get name" or "#name".
 type Note struct {
@@ -59,6 +98,7 @@ type Connection struct {
 type data struct {
 	Notes       map[int64]map[string]Note    `json:"notes"`
 	Filters     map[int64]map[string]string  `json:"filters"`
+	FilterMedia map[int64]map[string]Media   `json:"filter_media,omitempty"`
 	Warns       map[int64]map[int64]int      `json:"warns"`
 	WarnReasons map[int64]map[int64][]string `json:"warn_reasons"`
 	AFK         map[int64]map[int64]AFK      `json:"afk"`
@@ -107,6 +147,9 @@ func Open(path string) (*Store, error) {
 	}
 	if s.d.Filters == nil {
 		s.d.Filters = map[int64]map[string]string{}
+	}
+	if s.d.FilterMedia == nil {
+		s.d.FilterMedia = map[int64]map[string]Media{}
 	}
 	if s.d.Warns == nil {
 		s.d.Warns = map[int64]map[int64]int{}
@@ -316,7 +359,33 @@ func (s *Store) SetFilter(chat int64, word, reply string) error {
 		s.d.Filters[chat] = m
 	}
 	m[word] = reply
+	delete(s.d.FilterMedia[chat], word)
 	return s.saveLocked()
+}
+
+// SetFilterMedia saves a filter whose reply is a file with an optional caption.
+func (s *Store) SetFilterMedia(chat int64, word, caption string, md Media) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	m := s.d.Filters[chat]
+	if m == nil {
+		m = map[string]string{}
+		s.d.Filters[chat] = m
+	}
+	m[word] = caption
+	if s.d.FilterMedia[chat] == nil {
+		s.d.FilterMedia[chat] = map[string]Media{}
+	}
+	s.d.FilterMedia[chat][word] = md
+	return s.saveLocked()
+}
+
+// FilterMedia returns the file attached to a filter, if it has one.
+func (s *Store) FilterMedia(chat int64, word string) (Media, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	md, ok := s.d.FilterMedia[chat][word]
+	return md, ok
 }
 
 // Filter looks a filter up.
@@ -336,6 +405,7 @@ func (s *Store) DeleteFilter(chat int64, word string) (bool, error) {
 		return false, nil
 	}
 	delete(m, word)
+	delete(s.d.FilterMedia[chat], word)
 	return true, s.saveLocked()
 }
 
