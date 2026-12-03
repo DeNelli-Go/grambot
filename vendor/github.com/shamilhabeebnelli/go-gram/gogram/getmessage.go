@@ -7,11 +7,22 @@ import (
 
 // GetMessage fetches one message by id from a chat, channel or private chat.
 func (c *Client) GetMessage(ctx context.Context, peer any, id int) (*Message, error) {
+	return c.fetchMessage(ctx, peer, TL("inputMessageID", "id", id))
+}
+
+// GetReplyTarget fetches the message that msgID replies to. Unlike GetMessage
+// it lets Telegram resolve the reply, which also works for messages the bot
+// could not otherwise read (for example another bot's post in a group).
+func (c *Client) GetReplyTarget(ctx context.Context, peer any, msgID int) (*Message, error) {
+	return c.fetchMessage(ctx, peer, TL("inputMessageReplyTo", "id", msgID))
+}
+
+func (c *Client) fetchMessage(ctx context.Context, peer any, ref *Object) (*Message, error) {
 	ip, err := c.inputPeer(ctx, peer)
 	if err != nil {
 		return nil, err
 	}
-	ids := []any{TL("inputMessageID", "id", id)}
+	ids := []any{ref}
 	var req *Object
 	if ip.Name == "inputPeerChannel" {
 		ic, err := c.inputChannel(ctx, peer)
