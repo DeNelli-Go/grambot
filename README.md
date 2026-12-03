@@ -6,12 +6,25 @@ our own MTProto client. No Bot API server: the bot talks MTProto directly.
 
 ## Features
 
-- Moderation: `/ban` `/unban` `/kick`, `/mute` `/unmute` (reply, @username or id)
+- Moderation: `/ban` `/unban` `/kick` `/tban`, `/mute` `/unmute` `/tmute` (reply, @username or id)
 - Warnings: `/warn` `/warns` `/resetwarns` - auto-ban at 3 warns
+- Admins: `/promote` `/demote` `/adminlist`
+- Cleanup: `/purge` (reply to a message), `/del`
+- Antiflood: `/setflood <n>` mutes flooding users
+- Blacklist: `/addblacklist` `/unblacklist` `/blacklist` deletes matching messages
+- Filters: `/filter` `/stop` `/filters` - custom auto replies
+- Locks: `/lock` `/unlock` `/locks` (photo, video, audio, voice, document, sticker, url)
+- Global bans: `/gban` `/ungban` `/gbanlist` (bot owner)
 - Notes: `/save` `/get` `#tag` `/clear` `/notes`
 - Greetings: `/welcome on|off [text]`, greets members who join or are added
 - Rules: `/setrules` `/rules`
-- Info: `/start` `/help` `/id`
+- AFK: `/afk [reason]`, answers mentions of AFK users
+- Reports: `/report [reason]` pings the admins
+- RSS: `/addrss` `/delrss` `/rss` posts new feed items every 5 minutes
+- Languages: `/setlang en|ml|hi`
+- Disable: `/disable` `/enable` `/disabled` per-chat command toggles
+- Log channel: `/setlog` `/unsetlog`
+- Misc: `/id` `/info` `/users` `/echo` `/ping`
 - Owner override: ids in `GRAMBOT_OWNERS` count as admins everywhere
 
 ## Run
