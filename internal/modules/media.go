@@ -75,7 +75,7 @@ func docOptions(md store.Media) []gogram.DocumentOption {
 func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text string) (caption string, md *store.Media, err error) {
 	caption = text
 	src := m
-	if !hasMedia(m) && text == "" && m.ReplyToMessageID != 0 {
+	if !hasMedia(m) && m.ReplyToMessageID != 0 {
 		r, gerr := b.GetReplyTarget(ctx, m.ChatID, m.ID)
 		if gerr != nil {
 			log.Printf("reply target of %d in %d via reply lookup failed: %v", m.ID, m.ChatID, gerr)
@@ -83,10 +83,18 @@ func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text str
 		}
 		if gerr != nil {
 			log.Printf("replied message %d in %d fetch failed: %v", m.ReplyToMessageID, m.ChatID, gerr)
-			return "", nil, errors.New("I couldn't read the message you replied to")
+			if text == "" {
+				return "", nil, errors.New("I couldn't read the message you replied to")
+			}
+		} else if text == "" {
+			// "/filter name" as a reply: answer with the replied message.
+			src = r
+			caption = r.Text
+		} else if hasMedia(r) {
+			// "/filter name text" as a reply to media: the media is kept and
+			// the typed text becomes its caption, as Rose does.
+			src = r
 		}
-		src = r
-		caption = r.Text
 	}
 	if hasMedia(src) {
 		saved, serr := saveMessageMedia(ctx, b, src)
