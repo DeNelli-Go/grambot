@@ -190,3 +190,34 @@ func TestOwnerLogAndFirstSeen(t *testing.T) {
 		t.Fatal("FirstSeen must be true once per pair")
 	}
 }
+
+func TestUserDataExportAndDelete(t *testing.T) {
+	s, err := Open(t.TempDir() + "/db.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const u = int64(7)
+	s.SetNote(u, "n", "text")
+	s.SetFilter(u, "w", "r")
+	s.TouchUser(-100, u)
+	s.TouchUser(-100, 8)
+	s.SetConnection(u, -100)
+	s.AddWarn(-100, u)
+	ud := s.UserData(u)
+	if len(ud.Notes) != 1 || len(ud.Filters) != 1 || len(ud.ChatsSeenIn) != 1 || ud.Connection != -100 || ud.Warns[-100] != 1 {
+		t.Fatalf("user data: %+v", ud)
+	}
+	if err := s.SetRetrieved(u, 123); err != nil || s.LastRetrieved(u) != 123 {
+		t.Fatal("retrieval time")
+	}
+	if err := s.DeleteUserData(u); err != nil {
+		t.Fatal(err)
+	}
+	ud = s.UserData(u)
+	if len(ud.Notes)+len(ud.Filters)+len(ud.ChatsSeenIn)+len(ud.Warns) != 0 || ud.Connection != 0 {
+		t.Fatalf("data left after delete: %+v", ud)
+	}
+	if s.UserCount(-100) != 1 {
+		t.Fatal("other users must be untouched")
+	}
+}
