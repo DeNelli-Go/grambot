@@ -256,7 +256,9 @@ func registerWarns(b *core.Bot) {
 }
 
 // confirmAll asks the chat creator to confirm a destructive "all" command.
-func confirmAll(b *core.Bot, cmd, prompt, yes, yesData string, do func(ctx context.Context, chatID int64) string) {
+// The buttons are stacked, as Rose shows them. done and cancelled are the
+// texts the prompt is edited to.
+func confirmAll(b *core.Bot, cmd, prompt, yes, yesData, done, cancelled string, do func(ctx context.Context, chatID int64)) {
 	b.OnCommand(cmd, func(ctx context.Context, m *gogram.Message, _ string) {
 		if m.ChatID >= 0 {
 			m.Reply(ctx, "This command is made to be used in group chats.")
@@ -277,19 +279,18 @@ func confirmAll(b *core.Bot, cmd, prompt, yes, yesData string, do func(ctx conte
 			return
 		}
 		if string(q.Data) == yesData {
-			b.EditMessage(ctx, q.ChatID, q.MessageID, do(ctx, q.ChatID))
+			do(ctx, q.ChatID)
+			b.EditMessage(ctx, q.ChatID, q.MessageID, done)
 			return
 		}
-		b.EditMessage(ctx, q.ChatID, q.MessageID, "Cancelled")
+		b.EditMessage(ctx, q.ChatID, q.MessageID, cancelled)
 	}, yesData)
 }
 
 func registerWarnSettings(b *core.Bot) {
 	confirmAll(b, "resetallwarns", "Are you sure you would like to reset ALL warnings in %s? This action cannot be undone.",
-		"Reset all warnings", "resetallwarns", func(ctx context.Context, chat int64) string {
-			b.Store.ResetAllWarns(chat)
-			return "Reset all warnings."
-		})
+		"Reset all warnings", "resetallwarns", "Reset all chat warnings.", "Resetting of all warnings has been cancelled.",
+		func(ctx context.Context, chat int64) { b.Store.ResetAllWarns(chat) })
 	b.OnCommand("warnings", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
 		s := b.Store.Settings(m.ChatID)
 		mode := strings.TrimPrefix(modeWord(s.WarnMode, s.WarnModeTime), "temporarily ")
