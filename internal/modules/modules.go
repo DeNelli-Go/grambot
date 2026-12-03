@@ -72,8 +72,8 @@ func registerMisc(b *core.Bot) {
 		}
 		kb := gogram.NewInlineKeyboard().Row(
 			gogram.URLButton("Add me to your chat!", fmt.Sprintf("https://t.me/%s?startgroup=true", b.Me().Username)),
-			gogram.URLButton("Get your own Ruby", "https://github.com/shamilhabeebnelli"))
-		if _, err := m.Reply(ctx, "Hey there! My name is Ruby - I'm here to help you manage your groups! Use /help to find out how to use me to my full potential.", gogram.Markup(kb.Object())); err != nil {
+			gogram.URLButton("Get your own Clara", "https://github.com/shamilhabeebnelli"))
+		if _, err := m.Reply(ctx, "Hey there! My name is Clara - I'm here to help you manage your groups! Use /help to find out how to use me to my full potential.", gogram.Markup(kb.Object())); err != nil {
 			log.Printf("/start reply to %d failed: %v", m.ChatID, err)
 		}
 	})
