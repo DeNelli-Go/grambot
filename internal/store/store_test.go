@@ -156,3 +156,21 @@ func TestConnHistory(t *testing.T) {
 		t.Fatalf("last %d %v", c, ok)
 	}
 }
+
+func TestNotesFiltersCopies(t *testing.T) {
+	s, err := Open(t.TempDir() + "/db.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetNote(-1, "a", "hello"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetFilter(-1, "hi", "yo"); err != nil {
+		t.Fatal(err)
+	}
+	n := s.Notes(-1)
+	n["zzz"] = Note{}
+	if len(s.Notes(-1)) != 1 || s.Filters(-1)["hi"] != "yo" {
+		t.Fatal("copy leaked or data missing")
+	}
+}
