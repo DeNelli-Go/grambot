@@ -173,7 +173,7 @@ func TestCleanTypeHelpers(t *testing.T) {
 	}
 }
 
-func TestRubyBranding(t *testing.T) {
+func TestClaraBranding(t *testing.T) {
 	for name, page := range helpPages {
 		if strings.Contains(strings.ReplaceAll(page, "@RoseSupportChat", ""), "Rose") {
 			t.Errorf("help page %q still says Rose", name)
