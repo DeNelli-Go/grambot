@@ -344,12 +344,16 @@ func parseDuration(s string) (int64, bool) {
 	}
 	var mult int64
 	switch s[len(s)-1] {
+	case 's':
+		mult = 1
 	case 'm':
 		mult = 60
 	case 'h':
 		mult = 3600
 	case 'd':
 		mult = 86400
+	case 'w':
+		mult = 604800
 	default:
 		return 0, false
 	}
