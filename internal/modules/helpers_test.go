@@ -180,3 +180,24 @@ func TestClaraBranding(t *testing.T) {
 		}
 	}
 }
+
+func TestPMTexts(t *testing.T) {
+	for name, txt := range map[string]string{"help": helpMenuText, "start": startText} {
+		if strings.Contains(txt, "Rose") {
+			t.Errorf("%s text still says Rose", name)
+		}
+		if strings.Count(txt, "<a ") != strings.Count(txt, "</a>") || strings.Count(txt, "<b>") != strings.Count(txt, "</b>") {
+			t.Errorf("%s text has unbalanced HTML", name)
+		}
+	}
+	for _, want := range []string{"Helpful commands:", "/donate", "@ClaraSupportChannel", "goclara.denelli.in", "All commands can be used with the following: / !"} {
+		if !strings.Contains(helpMenuText, want) {
+			t.Errorf("help text missing %q", want)
+		}
+	}
+	for _, want := range []string{"news channel", "/privacy"} {
+		if !strings.Contains(startText, want) {
+			t.Errorf("start text missing %q", want)
+		}
+	}
+}
