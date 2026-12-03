@@ -41,6 +41,7 @@ func Register(b *core.Bot) {
 	registerAntiraid(b)
 	registerCaptcha(b)
 	registerHelp(b)
+	registerConnections(b)
 }
 
 func registerMisc(b *core.Bot) {
@@ -52,6 +53,10 @@ func registerMisc(b *core.Bot) {
 		}
 		if strings.TrimSpace(args) == "help" {
 			htmlReply(ctx, m, helpMenuText, helpMenuKeyboard())
+			return
+		}
+		if cid, ok := parseConnPayload(args); ok {
+			handleConnDeepLink(ctx, b, m, cid)
 			return
 		}
 		if chatID, err := strconv.ParseInt(strings.TrimSpace(args), 10, 64); err == nil && chatID < 0 {
@@ -323,13 +328,13 @@ func registerWarns(b *core.Bot) {
 }
 
 func registerNotes(b *core.Bot) {
-	b.OnCommand("save", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+	b.OnCommand("save", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		name, text, _ := strings.Cut(strings.TrimSpace(args), " ")
 		if name == "" || strings.TrimSpace(text) == "" {
 			m.Reply(ctx, "Dude, there's no note")
 			return
 		}
-		if err := b.Store.SetNote(m.ChatID, name, text); err != nil {
+		if err := b.Store.SetNote(scopedChat(b, m), name, text); err != nil {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
@@ -341,15 +346,15 @@ func registerNotes(b *core.Bot) {
 			m.Reply(ctx, "Get rekt")
 			return
 		}
-		n, ok := b.Store.Note(m.ChatID, name)
+		n, ok := b.Store.Note(scopedChat(b, m), name)
 		if !ok {
 			m.Reply(ctx, "This note doesn't exist")
 			return
 		}
 		m.Reply(ctx, n.Text)
 	})
-	b.OnCommand("clear", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		ok, err := b.Store.DeleteNote(m.ChatID, strings.TrimSpace(args))
+	b.OnCommand("clear", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+		ok, err := b.Store.DeleteNote(scopedChat(b, m), strings.TrimSpace(args))
 		if err != nil {
 			m.Reply(ctx, "Could not clear: "+err.Error())
 			return
@@ -361,13 +366,13 @@ func registerNotes(b *core.Bot) {
 		m.Reply(ctx, "Successfully removed note.")
 	}))
 	b.OnCommand("notes", func(ctx context.Context, m *gogram.Message, _ string) {
-		names := b.Store.NoteNames(m.ChatID)
+		names := b.Store.NoteNames(scopedChat(b, m))
 		if len(names) == 0 {
 			m.Reply(ctx, "No notes in this chat!")
 			return
 		}
 		sort.Strings(names)
-		m.Reply(ctx, fmt.Sprintf("List of notes in %s:\n - %s\nYou can retrieve these notes by using /get notename, or #notename", chatTitle(ctx, b, m.ChatID), strings.Join(names, "\n - ")))
+		m.Reply(ctx, fmt.Sprintf("List of notes in %s:\n - %s\nYou can retrieve these notes by using /get notename, or #notename", chatTitle(ctx, b, scopedChat(b, m)), strings.Join(names, "\n - ")))
 	})
 	// "#name" recalls a note.
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
