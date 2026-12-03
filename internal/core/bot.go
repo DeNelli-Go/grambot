@@ -347,6 +347,65 @@ func (b *Bot) AdminList(ctx context.Context, chatID int64) ([]string, error) {
 	return out, nil
 }
 
+// AdminEntry is one chat admin: username (or id string) plus creator flag.
+type AdminEntry struct {
+	Name  string
+	Owner bool
+}
+
+// AdminListDetailed lists the chat's admins with the owner marked.
+func (b *Bot) AdminListDetailed(ctx context.Context, chatID int64) ([]AdminEntry, error) {
+	ch, err := b.GetChat(ctx, chatID)
+	if err != nil || ch.Raw == nil {
+		return nil, fmt.Errorf("cannot resolve chat: %w", err)
+	}
+	if ch.Raw.Name != "channel" {
+		return nil, fmt.Errorf("admin list works in supergroups")
+	}
+	v, err := b.Invoke(ctx, gogram.TL("channels.getParticipants",
+		"channel", inputChannel(ch.Raw),
+		"filter", gogram.TL("channelParticipantsAdmins"),
+		"offset", 0, "limit", 100, "hash", 0))
+	if err != nil {
+		return nil, err
+	}
+	o, ok := v.(*gogram.Object)
+	if !ok {
+		return nil, fmt.Errorf("unexpected answer")
+	}
+	names := map[int64]string{}
+	for _, uo := range o.List("users") {
+		if u, ok := uo.(*gogram.Object); ok {
+			name := u.Str("username")
+			if name == "" {
+				name = fmt.Sprintf("%d", u.Int("id"))
+			}
+			names[u.Int("id")] = name
+		}
+	}
+	seen := map[int64]bool{}
+	var out []AdminEntry
+	for _, po := range o.List("participants") {
+		p, ok := po.(*gogram.Object)
+		if !ok {
+			continue
+		}
+		id := p.Int("user_id")
+		name, ok := names[id]
+		if !ok {
+			continue
+		}
+		seen[id] = true
+		out = append(out, AdminEntry{Name: name, Owner: p.Name == "channelParticipantCreator"})
+	}
+	for id, name := range names {
+		if !seen[id] {
+			out = append(out, AdminEntry{Name: name})
+		}
+	}
+	return out, nil
+}
+
 // BanFor bans a user until a time (0 means forever).
 func (b *Bot) BanFor(ctx context.Context, chatID, userID, until int64) error {
 	return b.editBannedUntil(ctx, chatID, userID, until, true, true)
