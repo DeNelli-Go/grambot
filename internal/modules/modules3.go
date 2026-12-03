@@ -5,6 +5,7 @@ package modules
 import (
 	"context"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -35,8 +36,16 @@ func registerAntiflood(b *core.Bot) {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("Flood limit set to %d.", n))
+		m.Reply(ctx, fmt.Sprintf("Antiflood settings for %s have been updated to %d", chatTitle(ctx, b, m.ChatID), n))
 	}))
+	b.OnCommand("antiflood", func(ctx context.Context, m *gogram.Message, _ string) {
+		n := b.Store.Settings(m.ChatID).FloodLimit
+		if n <= 0 {
+			m.Reply(ctx, "This chat is not currently enforcing flood control.")
+			return
+		}
+		m.Reply(ctx, fmt.Sprintf("This chat is currently enforcing flood control after %d messages.", n))
+	})
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
 		if m.Out || m.Service || m.ChatID >= 0 || limit(m.ChatID) == 0 {
 			return
@@ -220,10 +229,11 @@ func registerLocks(b *core.Bot) {
 			}
 		}
 		if len(out) == 0 {
-			m.Reply(ctx, "Nothing locked here.")
+			m.Reply(ctx, fmt.Sprintf("There are no locks active in %s.", chatTitle(ctx, b, m.ChatID)))
 			return
 		}
-		m.Reply(ctx, "Locked: "+strings.Join(out, ", "))
+		sort.Strings(out)
+		m.Reply(ctx, "These are the currently locked values:\n- "+strings.Join(out, "\n- ")+"\nTo see which other locks are available, check /locktypes.")
 	})
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
 		if m.Out || m.Service || m.ChatID >= 0 {
