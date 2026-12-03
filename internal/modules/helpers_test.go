@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/shamilhabeebnelli/go-gram/gogram"
@@ -131,5 +132,51 @@ func TestParseChatRef(t *testing.T) {
 	}
 	if _, err := parseChatRef("42"); err == nil {
 		t.Fatal("positive id accepted")
+	}
+}
+
+func TestServiceKind(t *testing.T) {
+	cases := map[string]string{
+		"messageActionChatAddUser":      "join",
+		"messageActionChatDeleteUser":   "leave",
+		"messageActionPinMessage":       "pin",
+		"messageActionChatEditTitle":    "title",
+		"messageActionChatEditPhoto":    "photo",
+		"messageActionGroupCall":        "videochat",
+		"messageActionSomethingNew":     "other",
+		"messageActionChatJoinedByLink": "join",
+	}
+	for in, want := range cases {
+		if got := serviceKind(in); got != want {
+			t.Errorf("serviceKind(%q)=%q want %q", in, got, want)
+		}
+	}
+}
+
+func TestCleanTypeHelpers(t *testing.T) {
+	if got, ok := validTypes("User Other", cleanCommandTypes); !ok || len(got) != 2 || got[0] != "user" {
+		t.Fatalf("validTypes: %v %v", got, ok)
+	}
+	if _, ok := validTypes("bogus", cleanCommandTypes); ok {
+		t.Fatal("accepted bogus type")
+	}
+	if _, ok := validTypes("", cleanCommandTypes); ok {
+		t.Fatal("accepted empty")
+	}
+	cur := addStrings([]string{"user"}, "user", "admin")
+	if len(cur) != 2 {
+		t.Fatalf("addStrings: %v", cur)
+	}
+	cur = removeStrings(cur, "user")
+	if len(cur) != 1 || cur[0] != "admin" {
+		t.Fatalf("removeStrings: %v", cur)
+	}
+}
+
+func TestRubyBranding(t *testing.T) {
+	for name, page := range helpPages {
+		if strings.Contains(strings.ReplaceAll(page, "@RoseSupportChat", ""), "Rose") {
+			t.Errorf("help page %q still says Rose", name)
+		}
 	}
 }
