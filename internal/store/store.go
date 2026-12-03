@@ -31,6 +31,24 @@ type Settings struct {
 	Welcome     bool            `json:"welcome"`
 	WelcomeText string          `json:"welcome_text,omitempty"`
 	Rules       string          `json:"rules,omitempty"`
+	// Captcha for new members (Rose captcha module).
+	Captcha         bool   `json:"captcha,omitempty"`
+	CaptchaMode     string `json:"captcha_mode,omitempty"`      // button|math|text|text2 (default button)
+	CaptchaKick     bool   `json:"captcha_kick,omitempty"`      // kick when the captcha is not solved in time
+	CaptchaKickTime int64  `json:"captcha_kick_time,omitempty"` // seconds before the kick (default 120)
+	CaptchaMuteTime int64  `json:"captcha_mute_time,omitempty"` // seconds before an automatic unmute; 0 = never
+	CaptchaText     string `json:"captcha_text,omitempty"`      // custom captcha message
+	CaptchaRules    bool   `json:"captcha_rules,omitempty"`     // attach a rules button to the captcha
+	// Antiraid (Rose antiraid module).
+	AntiraidUntil  int64 `json:"antiraid_until,omitempty"`   // raid mode active until this unix time; 0 = off
+	RaidTime       int64 `json:"raid_time,omitempty"`        // default raid duration in seconds (default 6h)
+	RaidActionTime int64 `json:"raid_action_time,omitempty"` // seconds a raider is banned for (default 3600)
+	AutoAntiraid   int   `json:"autoantiraid,omitempty"`     // joins per minute that auto-enable raid; 0 = off
+}
+
+// Connection links a user's PM session to a group they administer.
+type Connection struct {
+	ChatID int64 `json:"chat_id"`
 }
 
 type data struct {
@@ -41,6 +59,7 @@ type data struct {
 	AFK         map[int64]map[int64]AFK      `json:"afk"`
 	Blacklist   map[int64][]string           `json:"blacklist"`
 	GBans       map[int64]bool               `json:"gbans"`
+	Connections map[int64]int64              `json:"connections"` // user id -> chat id
 	RSS         map[int64][]string           `json:"rss"`
 	RSSSeen     map[int64]map[string]string  `json:"rss_seen"`
 	Users       map[int64]map[int64]bool     `json:"users"`
@@ -400,6 +419,32 @@ func (s *Store) GBanList() []int64 {
 }
 
 // AddRSS subscribes a chat to a feed.
+// SetConnection links a user's PM to a chat; ClearConnection removes the link.
+func (s *Store) SetConnection(user, chat int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.d.Connections == nil {
+		s.d.Connections = map[int64]int64{}
+	}
+	s.d.Connections[user] = chat
+	return s.saveLocked()
+}
+
+// Connection returns the chat a user is connected to from PM.
+func (s *Store) Connection(user int64) (int64, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c, ok := s.d.Connections[user]
+	return c, ok
+}
+
+func (s *Store) ClearConnection(user int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.d.Connections, user)
+	return s.saveLocked()
+}
+
 func (s *Store) AddRSS(chat int64, url string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
