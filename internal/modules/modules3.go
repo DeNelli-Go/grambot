@@ -119,7 +119,7 @@ func registerBlacklist(b *core.Bot) {
 		if m.Out || m.Service || m.Text == "" || m.ChatID >= 0 {
 			return
 		}
-		if b.IsAdmin(ctx, m.ChatID, m.FromID) {
+		if b.Store.IsApproved(m.ChatID, m.FromID) || b.IsAdmin(ctx, m.ChatID, m.FromID) {
 			return
 		}
 		text := strings.ToLower(m.Text)
@@ -259,8 +259,13 @@ func registerLocks(b *core.Bot) {
 		if kind == "" && strings.Contains(m.Text, "://") {
 			kind = "url"
 		}
-		if s.Locks[kind] {
+		if s.Locks[kind] && !b.Store.IsApproved(m.ChatID, m.FromID) {
 			b.DeleteMessages(ctx, m.ChatID, m.ID)
+			if s.LockWarns {
+				if u, err := b.GetUser(ctx, m.FromID); err == nil && u != nil {
+					warnUser(ctx, b, m, m.ChatID, u, "Sent a locked message type: "+kind, false)
+				}
+			}
 		}
 	})
 }
