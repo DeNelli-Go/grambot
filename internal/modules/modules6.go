@@ -19,7 +19,7 @@ func helpPageText(name string) (string, bool) {
 	if t, ok := helpPages[name]; ok {
 		return t, true
 	}
-	t, ok := helpPages["â­ "+name]
+	t, ok := helpPages["⭐ "+name]
 	return t, ok
 }
 
