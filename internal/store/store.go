@@ -4,6 +4,7 @@
 package store
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"sync"
@@ -22,24 +23,40 @@ type AFK struct {
 
 // Settings are a chat's toggles and texts.
 type Settings struct {
-	Welcome     bool   `json:"welcome"`
-	WelcomeText string `json:"welcome_text,omitempty"`
-	Rules       string `json:"rules,omitempty"`
+	FloodLimit  int             `json:"flood_limit,omitempty"`
+	LogChannel  int64           `json:"log_channel,omitempty"`
+	Locks       map[string]bool `json:"locks,omitempty"`
+	Welcome     bool            `json:"welcome"`
+	WelcomeText string          `json:"welcome_text,omitempty"`
+	Rules       string          `json:"rules,omitempty"`
 }
 
 type data struct {
-	Notes    map[int64]map[string]Note   `json:"notes"`
-	Filters  map[int64]map[string]string `json:"filters"`
-	Warns    map[int64]map[int64]int     `json:"warns"`
-	AFK      map[int64]map[int64]AFK     `json:"afk"`
-	Settings map[int64]Settings          `json:"settings"`
+	Notes     map[int64]map[string]Note   `json:"notes"`
+	Filters   map[int64]map[string]string `json:"filters"`
+	Warns     map[int64]map[int64]int     `json:"warns"`
+	AFK       map[int64]map[int64]AFK     `json:"afk"`
+	Blacklist map[int64][]string          `json:"blacklist"`
+	GBans     map[int64]bool              `json:"gbans"`
+	Settings  map[int64]Settings          `json:"settings"`
 }
 
 // Store is the open database.
 type Store struct {
-	path string
-	mu   sync.Mutex
-	d    data
+	path   string
+	mu     sync.Mutex
+	d      data
+	logger func(ctx context.Context, chat int64, text string)
+}
+
+// SetLogger installs the mod-log sink used by the store's helpers.
+func (s *Store) SetLogger(f func(ctx context.Context, chat int64, text string)) { s.logger = f }
+
+// Log sends a line to a chat's log channel when one is set.
+func (s *Store) Log(ctx context.Context, chat int64, text string) {
+	if s.logger != nil {
+		s.logger(ctx, chat, text)
+	}
 }
 
 // Open loads the database file, or starts an empty one.
@@ -65,6 +82,12 @@ func Open(path string) (*Store, error) {
 	}
 	if s.d.AFK == nil {
 		s.d.AFK = map[int64]map[int64]AFK{}
+	}
+	if s.d.Blacklist == nil {
+		s.d.Blacklist = map[int64][]string{}
+	}
+	if s.d.GBans == nil {
+		s.d.GBans = map[int64]bool{}
 	}
 	if s.d.AFK == nil {
 		s.d.AFK = map[int64]map[int64]AFK{}
@@ -242,4 +265,72 @@ func (s *Store) ClearAFK(chat, user int64) error {
 		delete(m, user)
 	}
 	return s.saveLocked()
+}
+
+// AddBlacklist blacklists a word in a chat.
+func (s *Store) AddBlacklist(chat int64, word string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, w := range s.d.Blacklist[chat] {
+		if w == word {
+			return nil
+		}
+	}
+	s.d.Blacklist[chat] = append(s.d.Blacklist[chat], word)
+	return s.saveLocked()
+}
+
+// DeleteBlacklist removes a word; false when it was not blacklisted.
+func (s *Store) DeleteBlacklist(chat int64, word string) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	l := s.d.Blacklist[chat]
+	for i, w := range l {
+		if w == word {
+			s.d.Blacklist[chat] = append(l[:i], l[i+1:]...)
+			return true, s.saveLocked()
+		}
+	}
+	return false, nil
+}
+
+// Blacklist lists a chat's blacklisted words.
+func (s *Store) Blacklist(chat int64) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]string(nil), s.d.Blacklist[chat]...)
+}
+
+// AddGBan globally bans a user.
+func (s *Store) AddGBan(user int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.d.GBans[user] = true
+	return s.saveLocked()
+}
+
+// DeleteGBan lifts a global ban.
+func (s *Store) DeleteGBan(user int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.d.GBans, user)
+	return s.saveLocked()
+}
+
+// GBanned reports whether a user is globally banned.
+func (s *Store) GBanned(user int64) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.d.GBans[user]
+}
+
+// GBanList lists globally banned users.
+func (s *Store) GBanList() []int64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []int64
+	for id := range s.d.GBans {
+		out = append(out, id)
+	}
+	return out
 }
