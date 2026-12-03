@@ -13,6 +13,9 @@ import (
 	"github.com/shamilhabeebnelli/grambot/internal/core"
 )
 
+// startText is the PM /start greeting (Rose's wording, bot name swapped).
+const startText = "Hey there! My name is Clara - I'm here to help you manage your groups! Use /help to find out how to use me to my full potential.\n\nJoin my <a href=\"https://t.me/ClaraSupportChannel\">news channel</a> to get information on all the latest updates.\n\nCheck /privacy to view the privacy policy, and interact with your data."
+
 // Register wires every module's commands onto the bot.
 func Register(b *core.Bot) {
 	registerMisc(b)
@@ -45,6 +48,7 @@ func Register(b *core.Bot) {
 	registerCleaning(b)
 	registerExport(b)
 	registerOwnerLog(b)
+	registerPrivacy(b)
 }
 
 func registerMisc(b *core.Bot) {
@@ -55,7 +59,7 @@ func registerMisc(b *core.Bot) {
 			return
 		}
 		if strings.TrimSpace(args) == "help" {
-			htmlReply(ctx, m, helpMenuText, helpMenuKeyboard())
+			htmlReplyNoPreview(ctx, m, helpMenuText, helpMenuKeyboard())
 			return
 		}
 		if cid, ok := parseConnPayload(args); ok {
@@ -73,8 +77,8 @@ func registerMisc(b *core.Bot) {
 		}
 		kb := gogram.NewInlineKeyboard().Row(
 			gogram.URLButton("Add me to your chat!", fmt.Sprintf("https://t.me/%s?startgroup=true", b.Me().Username)),
-			gogram.URLButton("Get your own Clara", "https://github.com/shamilhabeebnelli"))
-		if _, err := m.Reply(ctx, "Hey there! My name is Clara - I'm here to help you manage your groups! Use /help to find out how to use me to my full potential.", gogram.Markup(kb.Object())); err != nil {
+			gogram.URLButton("⭐ Get your own Clara", "https://github.com/shamilhabeebnelli"))
+		if _, err := m.Reply(ctx, startText, gogram.Parse("html"), gogram.DisablePreview(), gogram.Markup(kb.Object())); err != nil {
 			log.Printf("/start reply to %d failed: %v", m.ChatID, err)
 		}
 	})
@@ -96,7 +100,7 @@ func registerMisc(b *core.Bot) {
 			htmlReply(ctx, m, fmt.Sprintf("Contact me in PM for help on %s!", topic), kb)
 			return
 		}
-		htmlReply(ctx, m, helpMenuText, helpMenuKeyboard())
+		htmlReplyNoPreview(ctx, m, helpMenuText, helpMenuKeyboard())
 	})
 }
 
