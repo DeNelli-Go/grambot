@@ -53,7 +53,9 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	log.Printf("grambot is up as @%s", b.Me().Username)
-	<-ctx.Done()
+	if err := b.Run(ctx); err != nil && ctx.Err() == nil {
+		log.Fatal(err)
+	}
 }
 
 func owners(s string) map[int64]bool {
