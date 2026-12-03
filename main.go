@@ -12,6 +12,7 @@ import (
 	"os/signal"
 	"strconv"
 	"strings"
+	"syscall"
 
 	"github.com/shamilhabeebnelli/grambot/internal/core"
 	"github.com/shamilhabeebnelli/grambot/internal/modules"
@@ -50,8 +51,15 @@ func main() {
 	}
 	modules.Register(b)
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if port := os.Getenv("PORT"); port != "" {
+		go func() {
+			if err := serveHealth(ctx, ":"+port); err != nil {
+				log.Printf("health endpoint: %v", err)
+			}
+		}()
+	}
 	log.Printf("grambot is up as @%s", b.Me().Username)
 	if err := b.Run(ctx); err != nil && ctx.Err() == nil {
 		log.Fatal(err)
