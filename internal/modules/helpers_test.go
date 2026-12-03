@@ -113,3 +113,23 @@ func TestHelpPagesComplete(t *testing.T) {
 		}
 	}
 }
+
+func TestParseConnPayload(t *testing.T) {
+	if id, ok := parseConnPayload("connect_-100123"); !ok || id != -100123 {
+		t.Fatalf("got %d %v", id, ok)
+	}
+	for _, bad := range []string{"connect_5", "connect_x", "help", ""} {
+		if _, ok := parseConnPayload(bad); ok {
+			t.Fatalf("accepted %q", bad)
+		}
+	}
+}
+
+func TestParseChatRef(t *testing.T) {
+	if id, err := parseChatRef(" -1001 "); err != nil || id != -1001 {
+		t.Fatalf("got %d %v", id, err)
+	}
+	if _, err := parseChatRef("42"); err == nil {
+		t.Fatal("positive id accepted")
+	}
+}
