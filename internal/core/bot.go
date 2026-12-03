@@ -30,6 +30,10 @@ type Bot struct {
 	Store  *store.Store
 	Owners map[int64]bool
 	me     *gogram.User
+
+	admins ttlCache[adminKey, bool]
+	chats  ttlCache[string, *gogram.Chat]
+	users  ttlCache[string, *gogram.User]
 }
 
 // New connects, logs the bot in and fetches its identity.
@@ -140,8 +144,8 @@ func peerID(v any) int64 {
 	return 0
 }
 
-// IsAdmin reports whether a user is an admin (or creator) of a chat.
-func (b *Bot) IsAdmin(ctx context.Context, chatID, userID int64) bool {
+// isAdminLive asks Telegram whether a user is an admin (or creator) of a chat.
+func (b *Bot) isAdminLive(ctx context.Context, chatID, userID int64) bool {
 	if b.IsOwner(userID) {
 		return true
 	}
@@ -289,6 +293,7 @@ func (b *Bot) Demote(ctx context.Context, chatID, userID int64) error {
 }
 
 func (b *Bot) editAdmin(ctx context.Context, chatID, userID int64, admin bool) error {
+	b.admins.drop(adminKey{chatID, userID})
 	ch, err := b.GetChat(ctx, chatID)
 	if err != nil || ch.Raw == nil {
 		return fmt.Errorf("cannot resolve chat: %w", err)
