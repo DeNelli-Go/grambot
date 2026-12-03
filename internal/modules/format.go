@@ -56,7 +56,8 @@ func renderRose(raw string, f fillInfo) Rendered {
 	if parts := reRandomSplit.Split(raw, -1); len(parts) > 1 {
 		raw = strings.TrimSpace(parts[rand.Intn(len(parts))])
 	}
-	flags := map[string]*bool{"{preview}": &out.Preview, "{nonotif}": &out.Silent, "{protect}": &out.Protect}
+	flags := map[string]*bool{"{preview}": &out.Preview, "{nonotif}": &out.Silent, "{protect}": &out.Protect,
+		"{user}": new(bool), "{admin}": new(bool), "{replytag}": new(bool)}
 	for tag, p := range flags {
 		if strings.Contains(raw, tag) {
 			*p = true
@@ -227,13 +228,23 @@ func fillFor(ctx context.Context, b *core.Bot, userID, chatID int64) fillInfo {
 
 // replyRose answers m with formatted text and an optional stored file.
 func replyRose(ctx context.Context, b *core.Bot, m *gogram.Message, raw string, md *store.Media, chatID int64) error {
-	r := renderRose(raw, fillFor(ctx, b, m.FromID, chatID))
+	return replyRoseTo(ctx, b, m, raw, md, chatID, m.FromID, 0)
+}
+
+// replyRoseTo is replyRose with the {fillings} user and the message being
+// answered chosen by the caller (the {replytag} filling targets the user the
+// trigger replied to). replyTo 0 means m itself.
+func replyRoseTo(ctx context.Context, b *core.Bot, m *gogram.Message, raw string, md *store.Media, chatID, fillUser int64, replyTo int) error {
+	r := renderRose(raw, fillFor(ctx, b, fillUser, chatID))
+	if replyTo == 0 {
+		replyTo = m.ID
+	}
 	if md != nil {
-		return sendStoredMedia(ctx, b, m, *md, r.HTML, r.sendOpts(m.ID)...)
+		return sendStoredMedia(ctx, b, m, *md, r.HTML, r.sendOpts(replyTo)...)
 	}
 	if r.HTML == "" {
 		return nil
 	}
-	_, err := m.Reply(ctx, r.HTML, r.sendOpts(0)...)
+	_, err := b.SendMessage(ctx, m.ChatID, r.HTML, r.sendOpts(replyTo)...)
 	return err
 }
