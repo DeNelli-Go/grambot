@@ -34,16 +34,17 @@ type Settings struct {
 }
 
 type data struct {
-	Notes     map[int64]map[string]Note   `json:"notes"`
-	Filters   map[int64]map[string]string `json:"filters"`
-	Warns     map[int64]map[int64]int     `json:"warns"`
-	AFK       map[int64]map[int64]AFK     `json:"afk"`
-	Blacklist map[int64][]string          `json:"blacklist"`
-	GBans     map[int64]bool              `json:"gbans"`
-	RSS       map[int64][]string          `json:"rss"`
-	RSSSeen   map[int64]map[string]string `json:"rss_seen"`
-	Users     map[int64]map[int64]bool    `json:"users"`
-	Settings  map[int64]Settings          `json:"settings"`
+	Notes       map[int64]map[string]Note    `json:"notes"`
+	Filters     map[int64]map[string]string  `json:"filters"`
+	Warns       map[int64]map[int64]int      `json:"warns"`
+	WarnReasons map[int64]map[int64][]string `json:"warn_reasons"`
+	AFK         map[int64]map[int64]AFK      `json:"afk"`
+	Blacklist   map[int64][]string           `json:"blacklist"`
+	GBans       map[int64]bool               `json:"gbans"`
+	RSS         map[int64][]string           `json:"rss"`
+	RSSSeen     map[int64]map[string]string  `json:"rss_seen"`
+	Users       map[int64]map[int64]bool     `json:"users"`
+	Settings    map[int64]Settings           `json:"settings"`
 }
 
 // Store is the open database.
@@ -81,6 +82,9 @@ func Open(path string) (*Store, error) {
 	}
 	if s.d.Warns == nil {
 		s.d.Warns = map[int64]map[int64]int{}
+	}
+	if s.d.WarnReasons == nil {
+		s.d.WarnReasons = map[int64]map[int64][]string{}
 	}
 	if s.d.Settings == nil {
 		s.d.Settings = map[int64]Settings{}
@@ -178,6 +182,12 @@ func (s *Store) NoteNames(chat int64) []string {
 
 // AddWarn bumps a user's warn count and returns the new total.
 func (s *Store) AddWarn(chat, user int64) (int, error) {
+	return s.AddWarnReason(chat, user, "")
+}
+
+// AddWarnReason bumps a user's warn count, recording the reason, and returns
+// the new total.
+func (s *Store) AddWarnReason(chat, user int64, reason string) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	m := s.d.Warns[chat]
@@ -186,7 +196,44 @@ func (s *Store) AddWarn(chat, user int64) (int, error) {
 		s.d.Warns[chat] = m
 	}
 	m[user]++
+	if reason != "" {
+		rm := s.d.WarnReasons[chat]
+		if rm == nil {
+			rm = map[int64][]string{}
+			s.d.WarnReasons[chat] = rm
+		}
+		rm[user] = append(rm[user], reason)
+	}
 	return m[user], s.saveLocked()
+}
+
+// Reasons returns a user's recorded warn reasons.
+func (s *Store) Reasons(chat, user int64) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]string(nil), s.d.WarnReasons[chat][user]...)
+}
+
+// RemoveWarn drops one warn (and its latest reason). It reports whether a
+// warn was removed.
+func (s *Store) RemoveWarn(chat, user int64) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	m := s.d.Warns[chat]
+	if m == nil || m[user] == 0 {
+		return false, nil
+	}
+	m[user]--
+	if m[user] == 0 {
+		delete(m, user)
+	}
+	if rm := s.d.WarnReasons[chat]; rm != nil && len(rm[user]) > 0 {
+		rm[user] = rm[user][:len(rm[user])-1]
+		if len(rm[user]) == 0 {
+			delete(rm, user)
+		}
+	}
+	return true, s.saveLocked()
 }
 
 // Warns returns a user's warn count.
@@ -202,6 +249,9 @@ func (s *Store) ResetWarns(chat, user int64) error {
 	defer s.mu.Unlock()
 	if m := s.d.Warns[chat]; m != nil {
 		delete(m, user)
+	}
+	if rm := s.d.WarnReasons[chat]; rm != nil {
+		delete(rm, user)
 	}
 	return s.saveLocked()
 }
