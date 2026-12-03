@@ -2,13 +2,11 @@ package modules
 
 import (
 	"context"
-	"fmt"
 	"regexp"
 	"sort"
 	"strings"
 	"sync"
 
-	"github.com/shamilhabeebnelli/go-gram/gogram"
 	"github.com/shamilhabeebnelli/grambot/internal/core"
 )
 
@@ -134,41 +132,9 @@ func findFilter(names []string, text string) (string, bool) {
 }
 
 // registerStopAll adds /stopall: the chat creator removes every filter, after
-// a confirmation with buttons.
+// a confirmation with stacked buttons.
 func registerStopAll(b *core.Bot) {
-	b.OnCommand("stopall", func(ctx context.Context, m *gogram.Message, _ string) {
-		chatID := scopedChat(b, m)
-		if chatID > 0 {
-			m.Reply(ctx, "This command works in groups, or in PM while connected to a chat.")
-			return
-		}
-		if !b.IsCreator(ctx, chatID, m.FromID) {
-			m.Reply(ctx, "Only the chat creator can do that.")
-			return
-		}
-		if len(b.Store.FilterNames(chatID)) == 0 {
-			m.Reply(ctx, fmt.Sprintf("No filters in %s!", chatTitle(ctx, b, chatID)))
-			return
-		}
-		kb := gogram.NewInlineKeyboard().Row(
-			gogram.CallbackButton("Delete all filters", "stopall_yes"),
-			gogram.CallbackButton("Cancel", "stopall_no"))
-		m.Reply(ctx, fmt.Sprintf("Are you sure you would like to stop ALL filters in %s? This action cannot be undone.", chatTitle(ctx, b, chatID)), gogram.Markup(kb.Object()))
-	})
-	b.OnCallbackQuery(func(ctx context.Context, q *gogram.CallbackQuery) {
-		if !b.IsCreator(ctx, q.ChatID, q.FromID) {
-			q.Answer(ctx, "Only the chat creator can do that.", true)
-			return
-		}
-		switch string(q.Data) {
-		case "stopall_yes":
-			if _, err := b.Store.DeleteAllFilters(q.ChatID); err != nil {
-				q.Answer(ctx, "Could not save.", true)
-				return
-			}
-			b.EditMessage(ctx, q.ChatID, q.MessageID, "Deleted all chat filters.")
-		case "stopall_no":
-			b.EditMessage(ctx, q.ChatID, q.MessageID, "Cancelled")
-		}
-	}, "stopall_")
+	confirmAll(b, "stopall", "Are you sure you would like to stop ALL filters in %s? This action cannot be undone.",
+		"Delete all filters", "stopall", "Deleted all chat filters.", "Cancelled",
+		func(ctx context.Context, chat int64) { b.Store.DeleteAllFilters(chat) })
 }
