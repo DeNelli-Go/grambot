@@ -2,6 +2,8 @@ package gogram
 
 import (
 	"bytes"
+	"crypto/md5"
+	"encoding/hex"
 	"context"
 	"encoding/binary"
 	"errors"
@@ -58,11 +60,13 @@ func (c *Client) upload(ctx context.Context, data []byte, savePart func(ctx cont
 			return nil, err
 		}
 	}
-	name := "inputFile"
 	if big {
-		name = "inputFileBig"
+		return TL("inputFileBig", "id", id, "parts", parts, "name", "file"), nil
 	}
-	return TL(name, "id", id, "parts", parts, "name", "file"), nil
+	// inputFile carries the md5 of the data; the TL layer needs the field
+	// present even though Telegram does not verify it.
+	sum := md5.Sum(data)
+	return TL("inputFile", "id", id, "parts", parts, "name", "file", "md5_checksum", hex.EncodeToString(sum[:])), nil
 }
 
 // partSaver returns the function uploading one chunk with the right method.
