@@ -4,6 +4,7 @@ package modules
 import (
 	"context"
 	"fmt"
+	"log"
 	"sort"
 	"strings"
 
@@ -13,7 +14,7 @@ import (
 
 // Register wires every module's commands onto the bot.
 func Register(b *core.Bot) {
-	registerExtras(b)
+	registerMisc(b)
 	registerBans(b)
 	registerMutes(b)
 	registerWarns(b)
@@ -40,6 +41,7 @@ func Register(b *core.Bot) {
 
 func registerMisc(b *core.Bot) {
 	b.OnCommand("start", func(ctx context.Context, m *gogram.Message, _ string) {
+		log.Printf("/start from %d in chat %d", m.FromID, m.ChatID)
 		m.Reply(ctx, fmt.Sprintf("Hi! I am @%s, a group manager running on go-gram. /help lists what I can do.", b.Me().Username))
 	})
 	b.OnCommand("help", func(ctx context.Context, m *gogram.Message, _ string) {
