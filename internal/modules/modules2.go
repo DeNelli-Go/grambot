@@ -15,21 +15,21 @@ import (
 )
 
 func registerFilters(b *core.Bot) {
-	b.OnCommand("filter", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+	b.OnCommand("filter", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		name, text, _ := strings.Cut(strings.TrimSpace(args), " ")
 		if name == "" || strings.TrimSpace(text) == "" {
 			m.Reply(ctx, "You didn't specify what to reply with!")
 			return
 		}
-		if err := b.Store.SetFilter(m.ChatID, strings.ToLower(name), text); err != nil {
+		if err := b.Store.SetFilter(scopedChat(b, m), strings.ToLower(name), text); err != nil {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("Saved 1 filters in %s:\n- %s", chatTitle(ctx, b, m.ChatID), name))
+		m.Reply(ctx, fmt.Sprintf("Saved 1 filters in %s:\n- %s", chatTitle(ctx, b, scopedChat(b, m)), name))
 	}))
-	b.OnCommand("stop", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+	b.OnCommand("stop", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		name := strings.ToLower(strings.TrimSpace(args))
-		ok, err := b.Store.DeleteFilter(m.ChatID, name)
+		ok, err := b.Store.DeleteFilter(scopedChat(b, m), name)
 		if err != nil {
 			m.Reply(ctx, "Could not remove: "+err.Error())
 			return
@@ -41,7 +41,7 @@ func registerFilters(b *core.Bot) {
 		m.Reply(ctx, "Yep, I'll stop replying to that.")
 	}))
 	b.OnCommand("filters", func(ctx context.Context, m *gogram.Message, _ string) {
-		names := b.Store.FilterNames(m.ChatID)
+		names := b.Store.FilterNames(scopedChat(b, m))
 		if len(names) == 0 {
 			m.Reply(ctx, "No filters are active here!")
 			return
