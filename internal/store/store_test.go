@@ -111,3 +111,48 @@ func TestSettings(t *testing.T) {
 		t.Fatalf("settings: %+v", got)
 	}
 }
+
+func TestConnections(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "db.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := s.Connection(42); ok {
+		t.Fatal("unexpected connection")
+	}
+	if err := s.SetConnection(42, -100); err != nil {
+		t.Fatal(err)
+	}
+	s2, err := Open(s.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c, ok := s2.Connection(42); !ok || c != -100 {
+		t.Fatalf("connection did not persist: %d %v", c, ok)
+	}
+	if err := s2.ClearConnection(42); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := s2.Connection(42); ok {
+		t.Fatal("connection survived clear")
+	}
+}
+
+func TestConnHistory(t *testing.T) {
+	s, err := Open(t.TempDir() + "/db.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []int64{-1, -2, -1} {
+		if err := s.PushConnHistory(7, c); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h := s.ConnHistory(7)
+	if len(h) != 2 || h[0] != -1 || h[1] != -2 {
+		t.Fatalf("history %v", h)
+	}
+	if c, ok := s.LastConnection(7); !ok || c != -1 {
+		t.Fatalf("last %d %v", c, ok)
+	}
+}
