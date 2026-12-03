@@ -19,6 +19,13 @@ func Register(b *core.Bot) {
 	registerWarns(b)
 	registerNotes(b)
 	registerWelcome(b)
+	registerFilters(b)
+	registerAdmin(b)
+	registerPurge(b)
+	registerAFK(b)
+	registerUserInfo(b)
+	registerReports(b)
+	registerTimed(b)
 }
 
 func registerMisc(b *core.Bot) {
@@ -27,13 +34,18 @@ func registerMisc(b *core.Bot) {
 	})
 	b.OnCommand("help", func(ctx context.Context, m *gogram.Message, _ string) {
 		m.Reply(ctx, "Commands:\n"+
-			"/id - your id and this chat's id\n"+
-			"/ban /unban /kick - reply or @user (admins)\n"+
-			"/mute /unmute - silence a user (admins)\n"+
+			"/id /info - user info\n"+
+			"/ban /unban /kick /tban - ban tools (admins)\n"+
+			"/mute /unmute /tmute - silence tools (admins)\n"+
 			"/warn /warns /resetwarns - warnings, ban at 3 (admins)\n"+
-			"/save <name> <text> - save a note; /get <name>, #name, /clear <name>, /notes\n"+
+			"/promote /demote /adminlist - admin tools\n"+
+			"/purge /del - message cleanup (admins)\n"+
+			"/save /get #tag /clear /notes - notes\n"+
+			"/filter /stop /filters - auto replies\n"+
+			"/afk [reason] - away status\n"+
+			"/report [reason] - alert the admins\n"+
 			"/welcome on|off [text] - greet new members\n"+
-			"/setrules <text> /rules - group rules")
+			"/setrules /rules - group rules")
 	})
 	b.OnCommand("id", func(ctx context.Context, m *gogram.Message, _ string) {
 		m.Reply(ctx, fmt.Sprintf("Your id: %d\nThis chat: %d", m.FromID, m.ChatID))
