@@ -24,6 +24,8 @@ type AFK struct {
 // Settings are a chat's toggles and texts.
 type Settings struct {
 	FloodLimit  int             `json:"flood_limit,omitempty"`
+	Lang        string          `json:"lang,omitempty"`
+	Disabled    map[string]bool `json:"disabled,omitempty"`
 	LogChannel  int64           `json:"log_channel,omitempty"`
 	Locks       map[string]bool `json:"locks,omitempty"`
 	Welcome     bool            `json:"welcome"`
@@ -38,6 +40,9 @@ type data struct {
 	AFK       map[int64]map[int64]AFK     `json:"afk"`
 	Blacklist map[int64][]string          `json:"blacklist"`
 	GBans     map[int64]bool              `json:"gbans"`
+	RSS       map[int64][]string          `json:"rss"`
+	RSSSeen   map[int64]map[string]string `json:"rss_seen"`
+	Users     map[int64]map[int64]bool    `json:"users"`
 	Settings  map[int64]Settings          `json:"settings"`
 }
 
@@ -88,6 +93,15 @@ func Open(path string) (*Store, error) {
 	}
 	if s.d.GBans == nil {
 		s.d.GBans = map[int64]bool{}
+	}
+	if s.d.RSS == nil {
+		s.d.RSS = map[int64][]string{}
+	}
+	if s.d.RSSSeen == nil {
+		s.d.RSSSeen = map[int64]map[string]string{}
+	}
+	if s.d.Users == nil {
+		s.d.Users = map[int64]map[int64]bool{}
 	}
 	if s.d.AFK == nil {
 		s.d.AFK = map[int64]map[int64]AFK{}
@@ -333,4 +347,85 @@ func (s *Store) GBanList() []int64 {
 		out = append(out, id)
 	}
 	return out
+}
+
+// AddRSS subscribes a chat to a feed.
+func (s *Store) AddRSS(chat int64, url string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, u := range s.d.RSS[chat] {
+		if u == url {
+			return nil
+		}
+	}
+	s.d.RSS[chat] = append(s.d.RSS[chat], url)
+	return s.saveLocked()
+}
+
+// DeleteRSS removes a feed; false when unknown.
+func (s *Store) DeleteRSS(chat int64, url string) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	l := s.d.RSS[chat]
+	for i, u := range l {
+		if u == url {
+			s.d.RSS[chat] = append(l[:i], l[i+1:]...)
+			return true, s.saveLocked()
+		}
+	}
+	return false, nil
+}
+
+// RSSFeeds lists a chat's feeds.
+func (s *Store) RSSFeeds(chat int64) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]string(nil), s.d.RSS[chat]...)
+}
+
+// AllRSS lists every chat's feeds.
+func (s *Store) AllRSS() map[int64][]string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := map[int64][]string{}
+	for c, l := range s.d.RSS {
+		out[c] = append([]string(nil), l...)
+	}
+	return out
+}
+
+// RSSSeen reports whether a feed item was already posted.
+func (s *Store) RSSSeen(chat int64, url, guid string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.d.RSSSeen[chat][url+":"+guid] != ""
+}
+
+// MarkRSS remembers a posted feed item.
+func (s *Store) MarkRSS(chat int64, url, guid string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.d.RSSSeen[chat] == nil {
+		s.d.RSSSeen[chat] = map[string]string{}
+	}
+	s.d.RSSSeen[chat][url+":"+guid] = "1"
+	_ = s.saveLocked()
+}
+
+// TouchUser records a user as seen in a chat.
+func (s *Store) TouchUser(chat, user int64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.d.Users[chat] == nil {
+		s.d.Users[chat] = map[int64]bool{}
+	}
+	s.d.Users[chat][user] = true
+	_ = s.saveLocked()
+}
+
+// UserCount returns how many users a chat has seen.
+func (s *Store) UserCount(chat int64) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return len(s.d.Users[chat])
 }
