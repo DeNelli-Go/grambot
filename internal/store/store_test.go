@@ -55,6 +55,49 @@ func TestWarns(t *testing.T) {
 	}
 }
 
+func TestWarnReasons(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "db.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := s.AddWarnReason(-7, 42, "spam"); err != nil || n != 1 {
+		t.Fatalf("warn 1: %d %v", n, err)
+	}
+	if n, err := s.AddWarnReason(-7, 42, "flooding"); err != nil || n != 2 {
+		t.Fatalf("warn 2: %d %v", n, err)
+	}
+	reasons := s.Reasons(-7, 42)
+	if len(reasons) != 2 || reasons[0] != "spam" || reasons[1] != "flooding" {
+		t.Fatalf("reasons: %v", reasons)
+	}
+	// removing one warn drops the newest reason
+	ok, err := s.RemoveWarn(-7, 42)
+	if err != nil || !ok {
+		t.Fatalf("remove warn: %v %v", ok, err)
+	}
+	if got := s.Warns(-7, 42); got != 1 {
+		t.Fatalf("warns after remove: %d", got)
+	}
+	if reasons = s.Reasons(-7, 42); len(reasons) != 1 || reasons[0] != "spam" {
+		t.Fatalf("reasons after remove: %v", reasons)
+	}
+	// removing the last warn leaves none, and removing again reports not-ok
+	if ok, _ := s.RemoveWarn(-7, 42); !ok {
+		t.Fatal("second remove failed")
+	}
+	if ok, _ := s.RemoveWarn(-7, 42); ok {
+		t.Fatal("remove with no warns should report false")
+	}
+	// reset clears reasons too
+	s.AddWarnReason(-7, 42, "again")
+	if err := s.ResetWarns(-7, 42); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Reasons(-7, 42); len(got) != 0 {
+		t.Fatalf("reasons after reset: %v", got)
+	}
+}
+
 func TestSettings(t *testing.T) {
 	s, err := Open(filepath.Join(t.TempDir(), "db.json"))
 	if err != nil {
