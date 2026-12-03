@@ -55,8 +55,29 @@ func (b *Bot) OnMessage(h func(context.Context, *gogram.Message), filters ...gog
 func (b *Bot) OnCommand(name string, h func(ctx context.Context, m *gogram.Message, args string)) {
 	name = strings.ToLower(strings.TrimPrefix(name, "/"))
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
-		if n, a, ok := m.Command(); ok && n == name {
+		if n, a, ok := b.Command(m); ok && n == name {
 			h(ctx, m, a)
 		}
 	})
+}
+
+// Command is Message.Command, except that a command addressed to another
+// bot ("/warn@OtherBot") is not ours and returns ok=false.
+func (b *Bot) Command(m *gogram.Message) (name, args string, ok bool) {
+	name, args, ok = m.Command()
+	if !ok {
+		return
+	}
+	if !commandForUs(m.Text, b.Me().Username) {
+		return "", "", false
+	}
+	return
+}
+
+// commandForUs reports whether the command in text is meant for the bot with
+// this username: no @suffix, or a suffix that names it.
+func commandForUs(text, username string) bool {
+	first, _, _ := strings.Cut(strings.TrimPrefix(text, "/"), " ")
+	_, target, has := strings.Cut(first, "@")
+	return !has || strings.EqualFold(target, username)
 }
