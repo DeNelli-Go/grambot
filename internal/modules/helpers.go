@@ -67,6 +67,14 @@ func firstName(ctx context.Context, b *core.Bot, id int64) string {
 	return u.FirstName
 }
 
+// firstOf returns a user's first name, falling back to the numeric id.
+func firstOf(u *gogram.User) string {
+	if u.FirstName != "" {
+		return u.FirstName
+	}
+	return strconv.FormatInt(u.ID, 10)
+}
+
 // chatTitle fetches a chat's title; empty in PM or on failure.
 func chatTitle(ctx context.Context, b *core.Bot, chatID int64) string {
 	if chatID > 0 {
