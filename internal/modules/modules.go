@@ -22,6 +22,7 @@ func Register(b *core.Bot) {
 	registerBans(b)
 	registerMutes(b)
 	registerWarns(b)
+	registerApprovals(b)
 	registerNotes(b)
 	registerWelcome(b)
 	registerFilters(b)
@@ -244,113 +245,6 @@ func registerMutes(b *core.Bot) {
 		}
 		m.Reply(ctx, fmt.Sprintf("Fine, %s can speak again.", name))
 	}))
-}
-
-func registerWarns(b *core.Bot) {
-	const limit = 3
-	b.OnCommand("warn", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		u, err := targetUser(ctx, b, m, args)
-		if err != nil {
-			m.Reply(ctx, noTargetText(m, args))
-			return
-		}
-		if b.IsAdmin(ctx, m.ChatID, u.ID) {
-			m.Reply(ctx, "Damn admins, can't even be warned!")
-			return
-		}
-		reason := strings.TrimSpace(args)
-		n, err := b.Store.AddWarnReason(m.ChatID, u.ID, reason)
-		if err != nil {
-			m.Reply(ctx, "Could not save the warn: "+err.Error())
-			return
-		}
-		if n >= limit {
-			b.Store.ResetWarns(m.ChatID, u.ID)
-			if err := b.Ban(ctx, m.ChatID, u.ID); err != nil {
-				htmlReply(ctx, m, fmt.Sprintf("%d warnings, %s should have been banned, but I couldn't ban them!", limit, mentionUser(u)), nil)
-				return
-			}
-			reply := fmt.Sprintf("%d warnings, %s has been banned!", limit, mentionUser(u))
-			for _, r := range b.Store.Reasons(m.ChatID, u.ID) {
-				reply += "\n - " + esc(r)
-			}
-			htmlReply(ctx, m, reply, nil)
-			return
-		}
-		reply := fmt.Sprintf("User %s has %d/%d warnings; be careful!", esc(firstOf(u)), n, limit)
-		if reason != "" {
-			reply += "\nReason:\n" + esc(reason)
-		}
-		kb := gogram.NewInlineKeyboard().Row(gogram.CallbackButton("Remove warn (admin only)", fmt.Sprintf("rm_warn(%d)", u.ID)))
-		htmlReply(ctx, m, reply, kb)
-	}))
-	b.OnCallbackQuery(func(ctx context.Context, q *gogram.CallbackQuery) {
-		data := string(q.Data)
-		if !strings.HasPrefix(data, "rm_warn(") || !strings.HasSuffix(data, ")") {
-			return
-		}
-		id, _ := strconv.ParseInt(data[len("rm_warn("):len(data)-1], 10, 64)
-		if !b.IsAdmin(ctx, q.ChatID, q.FromID) {
-			q.Answer(ctx, "You need to be an admin to do this.", true)
-			return
-		}
-		admin, _ := b.GetUser(ctx, q.FromID)
-		name := ""
-		if admin != nil {
-			name = admin.FirstName
-		}
-		ok, err := b.Store.RemoveWarn(q.ChatID, id)
-		if err != nil || !ok {
-			b.EditMessage(ctx, q.ChatID, q.MessageID, "User has already has no warns.", gogram.Parse("html"))
-			return
-		}
-		b.EditMessage(ctx, q.ChatID, q.MessageID, fmt.Sprintf("Warn removed by %s.", mention(q.FromID, name)), gogram.Parse("html"))
-	}, "rm_warn(")
-	b.OnCommand("warns", func(ctx context.Context, m *gogram.Message, args string) {
-		u, err := targetUser(ctx, b, m, args)
-		if err != nil {
-			u = &gogram.User{ID: m.FromID}
-			if fu, ferr := b.GetUser(ctx, m.FromID); ferr == nil && fu != nil {
-				u = fu
-			}
-		}
-		n := b.Store.Warns(m.ChatID, u.ID)
-		if n == 0 {
-			name := u.FirstName
-			if name == "" {
-				name = "that user"
-			}
-			htmlReply(ctx, m, fmt.Sprintf("User %s has no warnings!", esc(name)), nil)
-			return
-		}
-		reply := fmt.Sprintf("User %s has %d/%d warnings.", esc(firstOf(u)), n, limit)
-		reasons := b.Store.Reasons(m.ChatID, u.ID)
-		if len(reasons) > 0 {
-			reply += " Reasons are:"
-			for _, r := range reasons {
-				reply += "\n - " + esc(r)
-			}
-		}
-		htmlReply(ctx, m, reply, nil)
-	})
-	for _, name := range []string{"resetwarn", "resetwarns"} {
-		b.OnCommand(name, needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-			u, err := targetUser(ctx, b, m, args)
-			if err != nil {
-				m.Reply(ctx, noTargetText(m, args))
-				return
-			}
-			if b.Store.Warns(m.ChatID, u.ID) == 0 {
-				htmlReply(ctx, m, fmt.Sprintf("User %s has no warnings to delete!", esc(firstOf(u))), nil)
-				return
-			}
-			if err := b.Store.ResetWarns(m.ChatID, u.ID); err != nil {
-				m.Reply(ctx, "Could not reset: "+err.Error())
-				return
-			}
-			htmlReply(ctx, m, fmt.Sprintf("User %s has had all their previous warns removed.", esc(firstOf(u))), nil)
-		}))
-	}
 }
 
 func registerNotes(b *core.Bot) {
