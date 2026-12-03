@@ -14,6 +14,12 @@ type Note struct {
 	Text string `json:"text"`
 }
 
+// AFK is a user's away status in a chat.
+type AFK struct {
+	Reason string `json:"reason,omitempty"`
+	Since  int64  `json:"since"`
+}
+
 // Settings are a chat's toggles and texts.
 type Settings struct {
 	Welcome     bool   `json:"welcome"`
@@ -25,6 +31,7 @@ type data struct {
 	Notes    map[int64]map[string]Note   `json:"notes"`
 	Filters  map[int64]map[string]string `json:"filters"`
 	Warns    map[int64]map[int64]int     `json:"warns"`
+	AFK      map[int64]map[int64]AFK     `json:"afk"`
 	Settings map[int64]Settings          `json:"settings"`
 }
 
@@ -55,6 +62,12 @@ func Open(path string) (*Store, error) {
 	}
 	if s.d.Settings == nil {
 		s.d.Settings = map[int64]Settings{}
+	}
+	if s.d.AFK == nil {
+		s.d.AFK = map[int64]map[int64]AFK{}
+	}
+	if s.d.AFK == nil {
+		s.d.AFK = map[int64]map[int64]AFK{}
 	}
 	return s, nil
 }
@@ -151,6 +164,81 @@ func (s *Store) ResetWarns(chat, user int64) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if m := s.d.Warns[chat]; m != nil {
+		delete(m, user)
+	}
+	return s.saveLocked()
+}
+
+// SetFilter saves a word filter: the reply sent when the word appears.
+func (s *Store) SetFilter(chat int64, word, reply string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	m := s.d.Filters[chat]
+	if m == nil {
+		m = map[string]string{}
+		s.d.Filters[chat] = m
+	}
+	m[word] = reply
+	return s.saveLocked()
+}
+
+// Filter looks a filter up.
+func (s *Store) Filter(chat int64, word string) (string, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	r, ok := s.d.Filters[chat][word]
+	return r, ok
+}
+
+// DeleteFilter removes a filter; false when it did not exist.
+func (s *Store) DeleteFilter(chat int64, word string) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	m := s.d.Filters[chat]
+	if _, ok := m[word]; !ok {
+		return false, nil
+	}
+	delete(m, word)
+	return true, s.saveLocked()
+}
+
+// FilterNames lists a chat's filter words.
+func (s *Store) FilterNames(chat int64) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []string
+	for w := range s.d.Filters[chat] {
+		out = append(out, w)
+	}
+	return out
+}
+
+// SetAFK marks a user away in a chat.
+func (s *Store) SetAFK(chat, user int64, reason string, since int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	m := s.d.AFK[chat]
+	if m == nil {
+		m = map[int64]AFK{}
+		s.d.AFK[chat] = m
+	}
+	m[user] = AFK{Reason: reason, Since: since}
+	return s.saveLocked()
+}
+
+// AFK looks a user's away status up.
+func (s *Store) AFK(chat, user int64) (AFK, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	a, ok := s.d.AFK[chat][user]
+	return a, ok
+}
+
+// ClearAFK removes a user's away status.
+func (s *Store) ClearAFK(chat, user int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if m := s.d.AFK[chat]; m != nil {
 		delete(m, user)
 	}
 	return s.saveLocked()
