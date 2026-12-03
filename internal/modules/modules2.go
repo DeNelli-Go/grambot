@@ -18,14 +18,14 @@ func registerFilters(b *core.Bot) {
 	b.OnCommand("filter", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		name, text, _ := strings.Cut(strings.TrimSpace(args), " ")
 		if name == "" || strings.TrimSpace(text) == "" {
-			m.Reply(ctx, "Usage: /filter <word> <reply>")
+			m.Reply(ctx, "You didn't specify what to reply with!")
 			return
 		}
 		if err := b.Store.SetFilter(m.ChatID, strings.ToLower(name), text); err != nil {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("Filter %q saved.", name))
+		m.Reply(ctx, fmt.Sprintf("Handler '%s' added!", name))
 	}))
 	b.OnCommand("stop", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		name := strings.ToLower(strings.TrimSpace(args))
@@ -35,19 +35,24 @@ func registerFilters(b *core.Bot) {
 			return
 		}
 		if !ok {
-			m.Reply(ctx, "No filter with that word.")
+			m.Reply(ctx, "That's not a current filter - run /filters for all active filters.")
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("Filter %q removed.", name))
+		m.Reply(ctx, "Yep, I'll stop replying to that.")
 	}))
 	b.OnCommand("filters", func(ctx context.Context, m *gogram.Message, _ string) {
 		names := b.Store.FilterNames(m.ChatID)
 		if len(names) == 0 {
-			m.Reply(ctx, "No filters set here.")
+			m.Reply(ctx, "No filters are active here!")
 			return
 		}
 		sort.Strings(names)
-		m.Reply(ctx, "Filters in this chat:\n- "+strings.Join(names, "\n- "))
+		var sb strings.Builder
+		sb.WriteString("<b>Filters in chat:</b>")
+		for _, w := range names {
+			sb.WriteString("\n - <code>" + esc(w) + "</code>")
+		}
+		htmlReply(ctx, m, sb.String(), nil)
 	})
 	// Answer messages that contain a filter word.
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
@@ -133,20 +138,39 @@ func registerAFK(b *core.Bot) {
 			m.Reply(ctx, "Could not set AFK: "+err.Error())
 			return
 		}
-		if reason == "" {
-			m.Reply(ctx, "You are now AFK.")
-		} else {
-			m.Reply(ctx, "You are now AFK: "+reason)
+		name := firstName(ctx, b, m.FromID)
+		if name == "" {
+			name = "You"
 		}
+		m.Reply(ctx, fmt.Sprintf("%s is now AFK!", name))
 	})
-	// Clear AFK when a marked user speaks; answer mentions of AFK users.
+	// Clear AFK when a marked user speaks; "brb" sets AFK; answer mentions of AFK users.
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
 		if m.Out || m.Service {
 			return
 		}
-		if a, ok := b.Store.AFK(m.ChatID, m.FromID); ok {
+		if cmd, _, ok := m.Command(); ok && cmd == "afk" {
+			return // the /afk command handler sets the status
+		}
+		lower := strings.ToLower(m.Text)
+		if lower == "brb" || strings.HasPrefix(lower, "brb ") {
+			reason := strings.TrimSpace(m.Text[3:])
+			if err := b.Store.SetAFK(m.ChatID, m.FromID, reason, time.Now().Unix()); err == nil {
+				name := firstName(ctx, b, m.FromID)
+				if name == "" {
+					name = "You"
+				}
+				m.Reply(ctx, fmt.Sprintf("%s is now AFK!", name))
+			}
+			return
+		}
+		if _, ok := b.Store.AFK(m.ChatID, m.FromID); ok {
 			b.Store.ClearAFK(m.ChatID, m.FromID)
-			m.Reply(ctx, fmt.Sprintf("Welcome back! You were away for %s.", since(a.Since)), gogram.Silent())
+			name := firstName(ctx, b, m.FromID)
+			if name == "" {
+				name = "You"
+			}
+			m.Reply(ctx, fmt.Sprintf("%s is no longer AFK!", name), gogram.Silent())
 			return
 		}
 		for _, e := range m.Entities {
@@ -156,11 +180,15 @@ func registerAFK(b *core.Bot) {
 			un := mentionText(m, e)
 			if id, err := b.ResolveUser(ctx, m, "@"+un); err == nil {
 				if a, ok := b.Store.AFK(m.ChatID, id); ok {
-					msg := fmt.Sprintf("%s is AFK (%s)", un, since(a.Since))
-					if a.Reason != "" {
-						msg += ": " + a.Reason
+					name := firstName(ctx, b, id)
+					if name == "" {
+						name = un
 					}
-					m.Reply(ctx, msg, gogram.Silent())
+					if a.Reason == "" {
+						m.Reply(ctx, fmt.Sprintf("%s is AFK!", name), gogram.Silent())
+					} else {
+						m.Reply(ctx, fmt.Sprintf("%s is AFK! says its because of:\n%s", name, a.Reason), gogram.Silent())
+					}
 				}
 			}
 		}
@@ -206,10 +234,18 @@ func registerUserInfo(b *core.Bot) {
 	})
 	b.OnCommand("id", func(ctx context.Context, m *gogram.Message, args string) {
 		if id, err := b.ResolveUser(ctx, m, args); err == nil && id != m.FromID {
-			m.Reply(ctx, fmt.Sprintf("That user: %d\nThis chat: %d", id, m.ChatID))
+			name := "That user"
+			if u, uerr := b.GetUser(ctx, id); uerr == nil && u != nil && u.FirstName != "" {
+				name = u.FirstName
+			}
+			htmlReply(ctx, m, fmt.Sprintf("%s's id is <code>%d</code>.", esc(name), id), nil)
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("Your id: %d\nThis chat: %d", m.FromID, m.ChatID))
+		if m.ChatID > 0 {
+			htmlReply(ctx, m, fmt.Sprintf("Your id is <code>%d</code>.", m.FromID), nil)
+			return
+		}
+		htmlReply(ctx, m, fmt.Sprintf("This group's id is <code>%d</code>.", m.ChatID), nil)
 	})
 }
 
@@ -261,40 +297,45 @@ func parseDuration(s string) (int64, bool) {
 
 func registerTimed(b *core.Bot) {
 	b.OnCommand("tban", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		dur, id, err := timedArgs(b, ctx, m, args)
+		dur, id, timeVal, err := timedArgs(b, ctx, m, args, "ban")
 		if err != nil {
 			m.Reply(ctx, err.Error())
 			return
 		}
 		if err := b.BanFor(ctx, m.ChatID, id, time.Now().Unix()+dur); err != nil {
-			m.Reply(ctx, "Temp ban failed: "+err.Error())
+			m.Reply(ctx, "Well damn, I can't ban that user.")
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("Banned %d for %s.", id, args))
+		m.Reply(ctx, fmt.Sprintf("Banned! User will be banned for %s.", timeVal))
 	}))
 	b.OnCommand("tmute", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		dur, id, err := timedArgs(b, ctx, m, args)
+		dur, id, timeVal, err := timedArgs(b, ctx, m, args, "mute")
 		if err != nil {
 			m.Reply(ctx, err.Error())
 			return
 		}
 		if err := b.MuteFor(ctx, m.ChatID, id, time.Now().Unix()+dur); err != nil {
-			m.Reply(ctx, "Temp mute failed: "+err.Error())
+			m.Reply(ctx, "Well damn, I can't mute that user.")
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("Muted %d for %s.", id, args))
+		m.Reply(ctx, fmt.Sprintf("Muted for %s!", timeVal))
 	}))
 }
 
 // timedArgs reads "<duration> [@user]" (or a reply plus "<duration>").
-func timedArgs(b *core.Bot, ctx context.Context, m *gogram.Message, args string) (int64, int64, error) {
+func timedArgs(b *core.Bot, ctx context.Context, m *gogram.Message, args, action string) (int64, int64, string, error) {
 	f := strings.Fields(args)
 	if len(f) == 0 {
-		return 0, 0, fmt.Errorf("usage: /tban 1h (reply) or /tban 1h @user")
+		return 0, 0, "", fmt.Errorf("You haven't specified a time to %s this user for!", action)
 	}
-	dur, ok := parseDuration(f[0])
+	timeVal := strings.ToLower(f[0])
+	dur, ok := parseDuration(timeVal)
 	if !ok {
-		return 0, 0, fmt.Errorf("bad duration %q, try 30m, 2h or 7d", f[0])
+		last := timeVal[len(timeVal)-1]
+		if last != 'm' && last != 'h' && last != 'd' {
+			return 0, 0, "", fmt.Errorf("Invalid time type specified. Expected m,h, or d, got: %c", last)
+		}
+		return 0, 0, "", fmt.Errorf("Invalid time amount specified.")
 	}
 	rest := ""
 	if len(f) > 1 {
@@ -302,7 +343,7 @@ func timedArgs(b *core.Bot, ctx context.Context, m *gogram.Message, args string)
 	}
 	id, err := b.ResolveUser(ctx, m, rest)
 	if err != nil {
-		return 0, 0, err
+		return 0, 0, "", err
 	}
-	return dur, id, nil
+	return dur, id, timeVal, nil
 }
