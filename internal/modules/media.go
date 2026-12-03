@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 
 	"github.com/shamilhabeebnelli/go-gram/gogram"
 	"github.com/shamilhabeebnelli/grambot/internal/core"
@@ -75,8 +76,13 @@ func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text str
 	caption = text
 	src := m
 	if !hasMedia(m) && text == "" && m.ReplyToMessageID != 0 {
-		r, gerr := b.GetMessage(ctx, m.ChatID, m.ReplyToMessageID)
+		r, gerr := b.GetReplyTarget(ctx, m.ChatID, m.ID)
 		if gerr != nil {
+			log.Printf("reply target of %d in %d via reply lookup failed: %v", m.ID, m.ChatID, gerr)
+			r, gerr = b.GetMessage(ctx, m.ChatID, m.ReplyToMessageID)
+		}
+		if gerr != nil {
+			log.Printf("replied message %d in %d fetch failed: %v", m.ReplyToMessageID, m.ChatID, gerr)
 			return "", nil, errors.New("I couldn't read the message you replied to")
 		}
 		src = r
