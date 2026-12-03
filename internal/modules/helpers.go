@@ -67,6 +67,27 @@ func firstName(ctx context.Context, b *core.Bot, id int64) string {
 	return u.FirstName
 }
 
+// chatTitle fetches a chat's title; empty in PM or on failure.
+func chatTitle(ctx context.Context, b *core.Bot, chatID int64) string {
+	if chatID > 0 {
+		return ""
+	}
+	ch, err := b.GetChat(ctx, chatID)
+	if err != nil || ch == nil {
+		return ""
+	}
+	return ch.Title
+}
+
+// noTargetText picks between Rose's two "can't find the user" replies:
+// nothing given at all, or a target that could not be resolved.
+func noTargetText(m *gogram.Message, args string) string {
+	if strings.TrimSpace(args) == "" && m.ReplyToMessageID == 0 {
+		return "I don't know who you're talking about, you're going to need to specify a user...!"
+	}
+	return "Looks like I don't have control over that user, or the ID isn't a valid one. If you reply to one of their messages, I'll be able to interact with them."
+}
+
 // htmlReply sends an HTML-formatted reply, optionally with an inline keyboard.
 func htmlReply(ctx context.Context, m *gogram.Message, text string, kb *gogram.InlineKeyboard) {
 	opts := []gogram.SendOption{gogram.Parse("html")}
