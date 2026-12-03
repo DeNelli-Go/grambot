@@ -40,3 +40,11 @@ func TestUploadedFileMarshals(t *testing.T) {
 		t.Fatalf("md5 = %q", f.Str("md5_checksum"))
 	}
 }
+
+func TestReplyTargetRequestMarshals(t *testing.T) {
+	req := TL("channels.getMessages", "channel", TL("inputChannel", "channel_id", int64(1), "access_hash", int64(2)),
+		"id", []any{TL("inputMessageReplyTo", "id", 5)})
+	if _, err := tl.Marshal(req); err != nil {
+		t.Fatalf("reply-target request must serialise: %v", err)
+	}
+}
