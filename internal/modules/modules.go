@@ -43,6 +43,10 @@ func Register(b *core.Bot) {
 func registerMisc(b *core.Bot) {
 	b.OnCommand("start", func(ctx context.Context, m *gogram.Message, args string) {
 		log.Printf("/start from %d in chat %d", m.FromID, m.ChatID)
+		if m.ChatID < 0 {
+			m.Reply(ctx, "Heya :) PM me if you have any questions on how to use me!")
+			return
+		}
 		if chatID, err := strconv.ParseInt(strings.TrimSpace(args), 10, 64); err == nil && chatID < 0 {
 			// Deep link from a group's "Rules" button: DM that chat's rules.
 			if rules := b.Store.Settings(chatID).Rules; rules != "" {
@@ -56,7 +60,24 @@ func registerMisc(b *core.Bot) {
 			log.Printf("/start reply to %d failed: %v", m.ChatID, err)
 		}
 	})
-	b.OnCommand("help", func(ctx context.Context, m *gogram.Message, _ string) {
+	b.OnCommand("help", func(ctx context.Context, m *gogram.Message, args string) {
+		if m.ChatID < 0 {
+			helpURL := fmt.Sprintf("https://t.me/%s?start=help", b.Me().Username)
+			topic := strings.TrimSpace(args)
+			if topic == "" {
+				kb := gogram.NewInlineKeyboard().Row(
+					gogram.URLButton("Click me for help!", helpURL),
+					gogram.URLButton("Website", "https://t.me/"+b.Me().Username))
+				htmlReply(ctx, m, "Contact me in PM for help!", kb)
+				return
+			}
+			if topic == "warns" {
+				topic = "/warns"
+			}
+			kb := gogram.NewInlineKeyboard().Row(gogram.URLButton("Click me for help!", helpURL))
+			htmlReply(ctx, m, fmt.Sprintf("Contact me in PM for help on %s!", topic), kb)
+			return
+		}
 		m.Reply(ctx, "Commands:\n"+
 			"/id /info - user info\n"+
 			"/ban /unban /kick /tban - ban tools (admins)\n"+
@@ -92,7 +113,7 @@ func registerBans(b *core.Bot) {
 	b.OnCommand("ban", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		u, err := targetUser(ctx, b, m, args)
 		if err != nil {
-			m.Reply(ctx, "You don't seem to be referring to a user.")
+			m.Reply(ctx, noTargetText(m, args))
 			return
 		}
 		if u.ID == b.Me().ID {
@@ -112,7 +133,7 @@ func registerBans(b *core.Bot) {
 	b.OnCommand("unban", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		u, err := targetUser(ctx, b, m, args)
 		if err != nil {
-			m.Reply(ctx, "You don't seem to be referring to a user.")
+			m.Reply(ctx, noTargetText(m, args))
 			return
 		}
 		if u.ID == b.Me().ID {
@@ -128,7 +149,7 @@ func registerBans(b *core.Bot) {
 	b.OnCommand("kick", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		u, err := targetUser(ctx, b, m, args)
 		if err != nil {
-			m.Reply(ctx, "You don't seem to be referring to a user.")
+			m.Reply(ctx, noTargetText(m, args))
 			return
 		}
 		if u.ID == b.Me().ID {
@@ -162,7 +183,7 @@ func registerMutes(b *core.Bot) {
 	b.OnCommand("mute", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		u, err := targetUser(ctx, b, m, args)
 		if err != nil {
-			m.Reply(ctx, "You'll need to either give me a username to mute, or reply to someone to be muted.")
+			m.Reply(ctx, noTargetText(m, args))
 			return
 		}
 		if u.ID == b.Me().ID {
@@ -182,7 +203,7 @@ func registerMutes(b *core.Bot) {
 	b.OnCommand("unmute", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		u, err := targetUser(ctx, b, m, args)
 		if err != nil {
-			m.Reply(ctx, "You'll need to either give me a username to unmute, or reply to someone to be unmuted.")
+			m.Reply(ctx, noTargetText(m, args))
 			return
 		}
 		if b.IsAdmin(ctx, m.ChatID, u.ID) {
@@ -193,7 +214,11 @@ func registerMutes(b *core.Bot) {
 			m.Reply(ctx, "This user isn't even in the chat, unmuting them won't make them talk more than they already do!")
 			return
 		}
-		m.Reply(ctx, "Unmuted!")
+		name := u.FirstName
+		if name == "" {
+			name = "this user"
+		}
+		m.Reply(ctx, fmt.Sprintf("Fine, %s can speak again.", name))
 	}))
 }
 
@@ -202,7 +227,7 @@ func registerWarns(b *core.Bot) {
 	b.OnCommand("warn", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		u, err := targetUser(ctx, b, m, args)
 		if err != nil {
-			m.Reply(ctx, "No user was designated!")
+			m.Reply(ctx, noTargetText(m, args))
 			return
 		}
 		if b.IsAdmin(ctx, m.ChatID, u.ID) {
@@ -267,7 +292,11 @@ func registerWarns(b *core.Bot) {
 		}
 		n := b.Store.Warns(m.ChatID, u.ID)
 		if n == 0 {
-			htmlReply(ctx, m, fmt.Sprintf("%s hasn't got any warnings!", mentionUser(u)), nil)
+			name := u.FirstName
+			if name == "" {
+				name = "that user"
+			}
+			htmlReply(ctx, m, fmt.Sprintf("User %s has no warnings!", esc(name)), nil)
 			return
 		}
 		reply := fmt.Sprintf("%s has %d/%d warning.", mentionUser(u), n, limit)
@@ -283,7 +312,7 @@ func registerWarns(b *core.Bot) {
 	b.OnCommand("resetwarns", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		u, err := targetUser(ctx, b, m, args)
 		if err != nil {
-			m.Reply(ctx, "No user has been designated!")
+			m.Reply(ctx, noTargetText(m, args))
 			return
 		}
 		if err := b.Store.ResetWarns(m.ChatID, u.ID); err != nil {
@@ -305,7 +334,7 @@ func registerNotes(b *core.Bot) {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("Yas! Added %s.\nGet it with /get %s, or #%s", name, name, name))
+		m.Reply(ctx, fmt.Sprintf("Saved note %s.", name))
 	}))
 	b.OnCommand("get", func(ctx context.Context, m *gogram.Message, args string) {
 		name := strings.TrimSpace(args)
@@ -339,7 +368,7 @@ func registerNotes(b *core.Bot) {
 			return
 		}
 		sort.Strings(names)
-		htmlReply(ctx, m, "<b>Notes in chat:</b>\n - "+strings.Join(names, "\n - "), nil)
+		m.Reply(ctx, fmt.Sprintf("List of notes in %s:\n - %s\nYou can retrieve these notes by using /get notename, or #notename", chatTitle(ctx, b, m.ChatID), strings.Join(names, "\n - ")))
 	})
 	// "#name" recalls a note.
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
@@ -378,7 +407,7 @@ func registerWelcome(b *core.Bot) {
 			return
 		}
 		if s.Welcome {
-			m.Reply(ctx, "I'll be polite!")
+			m.Reply(ctx, "I'll be welcoming all new members from now on!")
 		} else {
 			m.Reply(ctx, "I'm sulking, not saying hello anymore.")
 		}
@@ -394,7 +423,7 @@ func registerWelcome(b *core.Bot) {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
-		m.Reply(ctx, "Successfully set custom welcome message!")
+		m.Reply(ctx, "The new welcome message has been saved!")
 	}))
 	b.OnCommand("setrules", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		if strings.TrimSpace(args) == "" {
@@ -407,7 +436,7 @@ func registerWelcome(b *core.Bot) {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
-		m.Reply(ctx, "Successfully set rules for this group.")
+		m.Reply(ctx, fmt.Sprintf("New rules for %s set successfully!", chatTitle(ctx, b, m.ChatID)))
 	}))
 	b.OnCommand("clearrules", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
 		s := b.Store.Settings(m.ChatID)
@@ -429,7 +458,7 @@ func registerWelcome(b *core.Bot) {
 			return
 		}
 		kb := gogram.NewInlineKeyboard().Row(gogram.URLButton("Rules", fmt.Sprintf("https://t.me/%s?start=%d", b.Me().Username, m.ChatID)))
-		htmlReply(ctx, m, "Contact me in PM to get this group's rules.", kb)
+		htmlReply(ctx, m, "Click on the button to see the chat rules!", kb)
 	})
 	// Greet new members: joins arrive as service messages.
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
