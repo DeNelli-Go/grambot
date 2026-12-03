@@ -17,10 +17,10 @@ import (
 )
 
 func registerFilters(b *core.Bot) {
+	registerStopAll(b)
 	b.OnCommand("filter", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		name, text, _ := strings.Cut(strings.TrimSpace(args), " ")
-		text = strings.TrimSpace(text)
-		if name == "" {
+		names, text := parseFilterArgs(args)
+		if len(names) == 0 {
 			m.Reply(ctx, "You didn't specify what to reply with!")
 			return
 		}
@@ -33,24 +33,27 @@ func registerFilters(b *core.Bot) {
 			m.Reply(ctx, "You didn't specify what to reply with!")
 			return
 		}
-		word := strings.ToLower(name)
-		if md != nil {
-			err = b.Store.SetFilterMedia(scopedChat(b, m), word, caption, *md)
-		} else {
-			err = b.Store.SetFilter(scopedChat(b, m), word, caption)
+		for _, word := range names {
+			if md != nil {
+				err = b.Store.SetFilterMedia(scopedChat(b, m), word, caption, *md)
+			} else {
+				err = b.Store.SetFilter(scopedChat(b, m), word, caption)
+			}
+			if err != nil {
+				m.Reply(ctx, "Could not save: "+err.Error())
+				return
+			}
 		}
-		if err != nil {
-			m.Reply(ctx, "Could not save: "+err.Error())
-			return
-		}
-		m.Reply(ctx, fmt.Sprintf("Saved 1 filters in %s:\n- %s", chatTitle(ctx, b, scopedChat(b, m)), name))
+		list := "- " + strings.Join(names, "\n- ")
+		m.Reply(ctx, fmt.Sprintf("Saved %d filters in %s:\n%s", len(names), chatTitle(ctx, b, scopedChat(b, m)), list))
 	}))
 	b.OnCommand("stop", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		name := strings.ToLower(strings.TrimSpace(args))
-		if name == "" {
+		stops, _ := parseFilterArgs(args)
+		if len(stops) == 0 {
 			m.Reply(ctx, "Not enough arguments provided.")
 			return
 		}
+		name := stops[0]
 		ok, err := b.Store.DeleteFilter(scopedChat(b, m), name)
 		if err != nil {
 			m.Reply(ctx, "Could not remove: "+err.Error())
@@ -81,18 +84,35 @@ func registerFilters(b *core.Bot) {
 		if m.Out || m.Service || strings.HasPrefix(m.Text, "/") {
 			return
 		}
-		words := strings.Fields(strings.ToLower(m.Text))
-		for _, w := range words {
-			if r, ok := b.Store.Filter(m.ChatID, w); ok {
-				var mdp *store.Media
-				if md, has := b.Store.FilterMedia(m.ChatID, w); has {
-					mdp = &md
-				}
-				if err := replyRose(ctx, b, m, r, mdp, m.ChatID); err != nil {
-					log.Printf("filter %q reply failed: %v", w, err)
-				}
-				return
+		names := b.Store.FilterNames(m.ChatID)
+		if len(names) == 0 {
+			return
+		}
+		w, ok := findFilter(names, m.Text)
+		if !ok {
+			return
+		}
+		r, _ := b.Store.Filter(m.ChatID, w)
+		// {user} lets only users trigger a filter, {admin} only admins.
+		if strings.Contains(r, "{user}") && b.IsAdmin(ctx, m.ChatID, m.FromID) {
+			return
+		}
+		if strings.Contains(r, "{admin}") && !b.IsAdmin(ctx, m.ChatID, m.FromID) {
+			return
+		}
+		var mdp *store.Media
+		if md, has := b.Store.FilterMedia(m.ChatID, w); has {
+			mdp = &md
+		}
+		fillUser, replyTo := m.FromID, 0
+		if strings.Contains(r, "{replytag}") && m.ReplyToMessageID != 0 {
+			// {replytag}: answer the user that was replied to, if any.
+			if rm, err := b.GetReplyTarget(ctx, m.ChatID, m.ID); err == nil && rm.FromID != 0 {
+				fillUser, replyTo = rm.FromID, m.ReplyToMessageID
 			}
+		}
+		if err := replyRoseTo(ctx, b, m, r, mdp, m.ChatID, fillUser, replyTo); err != nil {
+			log.Printf("filter %q reply failed: %v", w, err)
 		}
 	})
 }
