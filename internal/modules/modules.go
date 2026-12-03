@@ -62,6 +62,19 @@ func registerMisc(b *core.Bot) {
 			htmlReplyNoPreview(ctx, m, helpMenuText, helpMenuKeyboard())
 			return
 		}
+		if rest, ok := strings.CutPrefix(strings.TrimSpace(args), "note_"); ok {
+			// "[button](buttonurl://#note)" opens the note in PM.
+			if cs, name, ok := strings.Cut(rest, "_"); ok {
+				if cid, err := strconv.ParseInt(cs, 10, 64); err == nil {
+					if n, found := b.Store.Note(cid, name); found {
+						replyRose(ctx, b, m, n.Text, nil, cid)
+					} else {
+						m.Reply(ctx, "This note does not exist!")
+					}
+					return
+				}
+			}
+		}
 		if cid, ok := parseConnPayload(args); ok {
 			handleConnDeepLink(ctx, b, m, cid)
 			return
@@ -320,25 +333,35 @@ func registerWarns(b *core.Bot) {
 		}
 		htmlReply(ctx, m, reply, nil)
 	})
-	b.OnCommand("resetwarns", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		u, err := targetUser(ctx, b, m, args)
-		if err != nil {
-			m.Reply(ctx, noTargetText(m, args))
-			return
-		}
-		if err := b.Store.ResetWarns(m.ChatID, u.ID); err != nil {
-			m.Reply(ctx, "Could not reset: "+err.Error())
-			return
-		}
-		htmlReply(ctx, m, fmt.Sprintf("User %s has had all their previous warns removed.", esc(firstOf(u))), nil)
-	}))
+	for _, name := range []string{"resetwarn", "resetwarns"} {
+		b.OnCommand(name, needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+			u, err := targetUser(ctx, b, m, args)
+			if err != nil {
+				m.Reply(ctx, noTargetText(m, args))
+				return
+			}
+			if b.Store.Warns(m.ChatID, u.ID) == 0 {
+				htmlReply(ctx, m, fmt.Sprintf("User %s has no warnings to delete!", esc(firstOf(u))), nil)
+				return
+			}
+			if err := b.Store.ResetWarns(m.ChatID, u.ID); err != nil {
+				m.Reply(ctx, "Could not reset: "+err.Error())
+				return
+			}
+			htmlReply(ctx, m, fmt.Sprintf("User %s has had all their previous warns removed.", esc(firstOf(u))), nil)
+		}))
+	}
 }
 
 func registerNotes(b *core.Bot) {
 	b.OnCommand("save", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		name, text, _ := strings.Cut(strings.TrimSpace(args), " ")
-		if name == "" || strings.TrimSpace(text) == "" {
-			m.Reply(ctx, "Dude, there's no note")
+		if name == "" {
+			m.Reply(ctx, "You need to give the note a name!")
+			return
+		}
+		if strings.TrimSpace(text) == "" {
+			m.Reply(ctx, "You need to give the note some content!")
 			return
 		}
 		if err := b.Store.SetNote(scopedChat(b, m), name, text); err != nil {
@@ -350,32 +373,37 @@ func registerNotes(b *core.Bot) {
 	b.OnCommand("get", func(ctx context.Context, m *gogram.Message, args string) {
 		name := strings.TrimSpace(args)
 		if name == "" {
-			m.Reply(ctx, "Get rekt")
+			m.Reply(ctx, "Not enough arguments!")
 			return
 		}
 		n, ok := b.Store.Note(scopedChat(b, m), name)
 		if !ok {
-			m.Reply(ctx, "This note doesn't exist")
+			m.Reply(ctx, "This note does not exist!")
 			return
 		}
-		m.Reply(ctx, n.Text)
+		replyRose(ctx, b, m, n.Text, nil, scopedChat(b, m))
 	})
 	b.OnCommand("clear", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		ok, err := b.Store.DeleteNote(scopedChat(b, m), strings.TrimSpace(args))
+		name := strings.TrimSpace(args)
+		if name == "" {
+			m.Reply(ctx, "Not enough arguments!")
+			return
+		}
+		ok, err := b.Store.DeleteNote(scopedChat(b, m), name)
 		if err != nil {
 			m.Reply(ctx, "Could not clear: "+err.Error())
 			return
 		}
 		if !ok {
-			m.Reply(ctx, "That's not a note in my database!")
+			m.Reply(ctx, "You haven't saved any notes with this name yet!")
 			return
 		}
-		m.Reply(ctx, "Successfully removed note.")
+		m.Reply(ctx, fmt.Sprintf("Note '%s' deleted!", name))
 	}))
 	b.OnCommand("notes", func(ctx context.Context, m *gogram.Message, _ string) {
 		names := b.Store.NoteNames(scopedChat(b, m))
 		if len(names) == 0 {
-			m.Reply(ctx, "No notes in this chat!")
+			m.Reply(ctx, fmt.Sprintf("No notes in %s!", chatTitle(ctx, b, scopedChat(b, m))))
 			return
 		}
 		sort.Strings(names)
@@ -387,7 +415,7 @@ func registerNotes(b *core.Bot) {
 			return
 		}
 		if n, ok := b.Store.Note(m.ChatID, m.Text[1:]); ok {
-			m.Reply(ctx, n.Text)
+			replyRose(ctx, b, m, n.Text, nil, m.ChatID)
 		}
 	})
 }
@@ -397,11 +425,16 @@ func registerWelcome(b *core.Bot) {
 		f := strings.Fields(args)
 		s := b.Store.Settings(m.ChatID)
 		if len(f) == 0 {
-			state := "off"
-			if s.Welcome {
-				state = "on"
+			cap := "CAPTCHAs are disabled."
+			if s.Captcha {
+				cap = "CAPTCHAs are enabled."
 			}
-			htmlReply(ctx, m, fmt.Sprintf("This chat has it's welcome setting set to: <code>%s</code>.\n<b>The welcome message (not filling the {}) is:</b>\n%s", state, esc(s.WelcomeText)), nil)
+			m.Reply(ctx, fmt.Sprintf("I am currently welcoming users: %t\nI am currently deleting old welcomes: false\nI am currently deleting service messages: false\n%s\n\nMembers are currently welcomed with:", s.Welcome, cap))
+			wt := s.WelcomeText
+			if wt == "" {
+				wt = "Welcome {first}!"
+			}
+			m.Reply(ctx, wt)
 			return
 		}
 		switch strings.ToLower(f[0]) {
@@ -420,7 +453,7 @@ func registerWelcome(b *core.Bot) {
 		if s.Welcome {
 			m.Reply(ctx, "I'll be welcoming all new members from now on!")
 		} else {
-			m.Reply(ctx, "I'm sulking, not saying hello anymore.")
+			m.Reply(ctx, "I'll stay quiet when new members join.")
 		}
 	}))
 	b.OnCommand("setwelcome", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
@@ -495,15 +528,16 @@ func registerWelcome(b *core.Bot) {
 		}
 		text := s.WelcomeText
 		if text == "" {
-			text = "Welcome!"
+			text = "Welcome {first}!"
 		}
 		for _, id := range joined {
-			u, err := b.GetUser(ctx, id)
-			if err != nil || u == nil {
-				b.SendMessage(ctx, m.ChatID, text)
+			r := renderRose(text, fillFor(ctx, b, id, m.ChatID))
+			if r.HTML == "" {
 				continue
 			}
-			b.SendMessage(ctx, m.ChatID, fillPlaceholders(text, u, ""))
+			if _, err := b.SendMessage(ctx, m.ChatID, r.HTML, r.sendOpts(0)...); err != nil {
+				logf("welcome in %d failed: %v", m.ChatID, err)
+			}
 		}
 	})
 }
