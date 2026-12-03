@@ -409,6 +409,19 @@ func (s *Store) DeleteFilter(chat int64, word string) (bool, error) {
 	return true, s.saveLocked()
 }
 
+// DeleteAllFilters removes every filter of a chat and returns how many it had.
+func (s *Store) DeleteAllFilters(chat int64) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	n := len(s.d.Filters[chat])
+	if n == 0 {
+		return 0, nil
+	}
+	delete(s.d.Filters, chat)
+	delete(s.d.FilterMedia, chat)
+	return n, s.saveLocked()
+}
+
 // FilterNames lists a chat's filter words.
 func (s *Store) FilterNames(chat int64) []string {
 	s.mu.Lock()
