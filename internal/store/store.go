@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"sort"
 	"strconv"
 	"sync"
 )
@@ -71,6 +72,7 @@ type data struct {
 	Settings    map[int64]Settings           `json:"settings"`
 	OwnerLog    int64                        `json:"owner_log,omitempty"`  // private channel for the owner activity log
 	OwnerSeen   map[string]bool              `json:"owner_seen,omitempty"` // "user:chat" pairs already logged
+	Retrieved   map[int64]int64              `json:"retrieved,omitempty"`  // user id -> unix time of the last data retrieval
 }
 
 // Store is the open database.
@@ -624,4 +626,122 @@ func (s *Store) FirstSeen(user, chat int64) bool {
 	s.d.OwnerSeen[k] = true
 	_ = s.saveLocked()
 	return true
+}
+
+// UserData is everything the store holds about one user, for the privacy
+// data report.
+type UserData struct {
+	UserID      int64              `json:"user_id"`
+	Notes       map[string]Note    `json:"notes,omitempty"`
+	Filters     map[string]string  `json:"filters,omitempty"`
+	Settings    *Settings          `json:"settings,omitempty"`
+	Connection  int64              `json:"connection,omitempty"`
+	ConnHistory []int64            `json:"connection_history,omitempty"`
+	ChatsSeenIn []int64            `json:"chats_seen_in,omitempty"`
+	AFK         map[int64]AFK      `json:"afk,omitempty"`
+	Warns       map[int64]int      `json:"warns,omitempty"`
+	WarnReasons map[int64][]string `json:"warn_reasons,omitempty"`
+	GBanned     bool               `json:"gbanned,omitempty"`
+}
+
+// UserData collects what is stored about a user: their private-chat notes,
+// filters and settings, connections, and per-chat records.
+func (s *Store) UserData(user int64) UserData {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	ud := UserData{UserID: user, Connection: s.d.Connections[user], GBanned: s.d.GBans[user]}
+	if n := s.d.Notes[user]; len(n) > 0 {
+		ud.Notes = map[string]Note{}
+		for k, v := range n {
+			ud.Notes[k] = v
+		}
+	}
+	if f := s.d.Filters[user]; len(f) > 0 {
+		ud.Filters = map[string]string{}
+		for k, v := range f {
+			ud.Filters[k] = v
+		}
+	}
+	if st, ok := s.d.Settings[user]; ok {
+		c := st
+		ud.Settings = &c
+	}
+	ud.ConnHistory = append(ud.ConnHistory, s.d.ConnHistory[user]...)
+	for chat, users := range s.d.Users {
+		if users[user] {
+			ud.ChatsSeenIn = append(ud.ChatsSeenIn, chat)
+		}
+	}
+	sort.Slice(ud.ChatsSeenIn, func(i, j int) bool { return ud.ChatsSeenIn[i] < ud.ChatsSeenIn[j] })
+	for chat, m := range s.d.AFK {
+		if a, ok := m[user]; ok {
+			if ud.AFK == nil {
+				ud.AFK = map[int64]AFK{}
+			}
+			ud.AFK[chat] = a
+		}
+	}
+	for chat, m := range s.d.Warns {
+		if n := m[user]; n > 0 {
+			if ud.Warns == nil {
+				ud.Warns = map[int64]int{}
+			}
+			ud.Warns[chat] = n
+		}
+	}
+	for chat, m := range s.d.WarnReasons {
+		if r := m[user]; len(r) > 0 {
+			if ud.WarnReasons == nil {
+				ud.WarnReasons = map[int64][]string{}
+			}
+			ud.WarnReasons[chat] = append([]string(nil), r...)
+		}
+	}
+	return ud
+}
+
+// DeleteUserData removes what the privacy flow promises to delete: the user's
+// private-chat notes, filters and settings, their connections, and their
+// per-chat records. Moderation records like gbans are kept.
+func (s *Store) DeleteUserData(user int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.d.Notes, user)
+	delete(s.d.Filters, user)
+	delete(s.d.Settings, user)
+	delete(s.d.Blacklist, user)
+	delete(s.d.Connections, user)
+	delete(s.d.ConnHistory, user)
+	delete(s.d.Retrieved, user)
+	for _, m := range s.d.Users {
+		delete(m, user)
+	}
+	for _, m := range s.d.AFK {
+		delete(m, user)
+	}
+	for _, m := range s.d.Warns {
+		delete(m, user)
+	}
+	for _, m := range s.d.WarnReasons {
+		delete(m, user)
+	}
+	return s.saveLocked()
+}
+
+// LastRetrieved returns when the user last retrieved their data (0 if never).
+func (s *Store) LastRetrieved(user int64) int64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.d.Retrieved[user]
+}
+
+// SetRetrieved records a data retrieval time.
+func (s *Store) SetRetrieved(user, at int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.d.Retrieved == nil {
+		s.d.Retrieved = map[int64]int64{}
+	}
+	s.d.Retrieved[user] = at
+	return s.saveLocked()
 }
