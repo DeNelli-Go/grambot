@@ -44,6 +44,7 @@ func Register(b *core.Bot) {
 	registerConnections(b)
 	registerCleaning(b)
 	registerExport(b)
+	registerOwnerLog(b)
 }
 
 func registerMisc(b *core.Bot) {
