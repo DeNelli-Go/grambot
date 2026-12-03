@@ -13,6 +13,7 @@ import (
 
 	"github.com/shamilhabeebnelli/go-gram/gogram"
 	"github.com/shamilhabeebnelli/grambot/internal/core"
+	"github.com/shamilhabeebnelli/grambot/internal/store"
 )
 
 func registerFilters(b *core.Bot) {
@@ -46,13 +47,17 @@ func registerFilters(b *core.Bot) {
 	}))
 	b.OnCommand("stop", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		name := strings.ToLower(strings.TrimSpace(args))
+		if name == "" {
+			m.Reply(ctx, "Not enough arguments provided.")
+			return
+		}
 		ok, err := b.Store.DeleteFilter(scopedChat(b, m), name)
 		if err != nil {
 			m.Reply(ctx, "Could not remove: "+err.Error())
 			return
 		}
 		if !ok {
-			m.Reply(ctx, "That's not a current filter - run /filters for all active filters.")
+			m.Reply(ctx, fmt.Sprintf("Looks like the following filters don't exist in %s:\n- %s", chatTitle(ctx, b, scopedChat(b, m)), name))
 			return
 		}
 		m.Reply(ctx, fmt.Sprintf("Filter '%s' has been stopped!", name))
@@ -60,16 +65,16 @@ func registerFilters(b *core.Bot) {
 	b.OnCommand("filters", func(ctx context.Context, m *gogram.Message, _ string) {
 		names := b.Store.FilterNames(scopedChat(b, m))
 		if len(names) == 0 {
-			m.Reply(ctx, "No filters are active here!")
+			m.Reply(ctx, fmt.Sprintf("No filters in %s!", chatTitle(ctx, b, scopedChat(b, m))))
 			return
 		}
 		sort.Strings(names)
 		var sb strings.Builder
-		sb.WriteString("<b>Filters in chat:</b>")
+		sb.WriteString("List of filters in " + chatTitle(ctx, b, scopedChat(b, m)) + ":")
 		for _, w := range names {
-			sb.WriteString("\n - <code>" + esc(w) + "</code>")
+			sb.WriteString("\n - " + w)
 		}
-		htmlReply(ctx, m, sb.String(), nil)
+		m.Reply(ctx, sb.String())
 	})
 	// Answer messages that contain a filter word.
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
@@ -79,13 +84,13 @@ func registerFilters(b *core.Bot) {
 		words := strings.Fields(strings.ToLower(m.Text))
 		for _, w := range words {
 			if r, ok := b.Store.Filter(m.ChatID, w); ok {
+				var mdp *store.Media
 				if md, has := b.Store.FilterMedia(m.ChatID, w); has {
-					if err := sendStoredMedia(ctx, b, m, md, r); err != nil {
-						log.Printf("filter %q media reply failed: %v", w, err)
-					}
-					return
+					mdp = &md
 				}
-				m.Reply(ctx, r)
+				if err := replyRose(ctx, b, m, r, mdp, m.ChatID); err != nil {
+					log.Printf("filter %q reply failed: %v", w, err)
+				}
 				return
 			}
 		}
