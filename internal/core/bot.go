@@ -277,3 +277,103 @@ func (b *Bot) editBannedSend(ctx context.Context, chatID, userID int64, muted bo
 		"banned_rights", rights))
 	return err
 }
+
+// Promote makes a user an admin with the usual rights.
+func (b *Bot) Promote(ctx context.Context, chatID, userID int64) error {
+	return b.editAdmin(ctx, chatID, userID, true)
+}
+
+// Demote strips a user's admin rights.
+func (b *Bot) Demote(ctx context.Context, chatID, userID int64) error {
+	return b.editAdmin(ctx, chatID, userID, false)
+}
+
+func (b *Bot) editAdmin(ctx context.Context, chatID, userID int64, admin bool) error {
+	ch, err := b.GetChat(ctx, chatID)
+	if err != nil || ch.Raw == nil {
+		return fmt.Errorf("cannot resolve chat: %w", err)
+	}
+	u, err := b.GetUser(ctx, userID)
+	if err != nil || u.Raw == nil {
+		return fmt.Errorf("cannot resolve user: %w", err)
+	}
+	rights := gogram.TL("chatAdminRights")
+	if admin {
+		rights = gogram.TL("chatAdminRights",
+			"change_info", true, "delete_messages", true, "ban_users", true,
+			"invite_users", true, "pin_messages", true, "manage_call", true)
+	}
+	_, err = b.Invoke(ctx, gogram.TL("channels.editAdmin",
+		"channel", inputChannel(ch.Raw),
+		"user_id", gogram.TL("inputUser", "user_id", userID, "access_hash", u.Raw.Int("access_hash")),
+		"admin_rights", rights, "rank", ""))
+	return err
+}
+
+// AdminList returns the usernames (or ids) of a chat's admins.
+func (b *Bot) AdminList(ctx context.Context, chatID int64) ([]string, error) {
+	ch, err := b.GetChat(ctx, chatID)
+	if err != nil || ch.Raw == nil {
+		return nil, fmt.Errorf("cannot resolve chat: %w", err)
+	}
+	if ch.Raw.Name != "channel" {
+		return nil, fmt.Errorf("admin list works in supergroups")
+	}
+	v, err := b.Invoke(ctx, gogram.TL("channels.getParticipants",
+		"channel", inputChannel(ch.Raw),
+		"filter", gogram.TL("channelParticipantsAdmins"),
+		"offset", 0, "limit", 100, "hash", 0))
+	if err != nil {
+		return nil, err
+	}
+	o, ok := v.(*gogram.Object)
+	if !ok {
+		return nil, fmt.Errorf("unexpected answer")
+	}
+	users := map[int64]string{}
+	for _, uo := range o.List("users") {
+		if u, ok := uo.(*gogram.Object); ok {
+			name := u.Str("username")
+			if name == "" {
+				name = fmt.Sprintf("%d", u.Int("id"))
+			}
+			users[u.Int("id")] = name
+		}
+	}
+	var out []string
+	for _, n := range users {
+		out = append(out, n)
+	}
+	return out, nil
+}
+
+// BanFor bans a user until a time (0 means forever).
+func (b *Bot) BanFor(ctx context.Context, chatID, userID, until int64) error {
+	return b.editBannedUntil(ctx, chatID, userID, until, true, true)
+}
+
+// MuteFor mutes a user until a time (0 means forever).
+func (b *Bot) MuteFor(ctx context.Context, chatID, userID, until int64) error {
+	return b.editBannedUntil(ctx, chatID, userID, until, false, true)
+}
+
+func (b *Bot) editBannedUntil(ctx context.Context, chatID, userID, until int64, view, send bool) error {
+	ch, err := b.GetChat(ctx, chatID)
+	if err != nil || ch.Raw == nil {
+		return fmt.Errorf("cannot resolve chat: %w", err)
+	}
+	u, err := b.GetUser(ctx, userID)
+	if err != nil || u.Raw == nil {
+		return fmt.Errorf("cannot resolve user: %w", err)
+	}
+	if until == 0 {
+		until = 0x7fffffff
+	}
+	rights := gogram.TL("chatBannedRights", "until_date", int32(until),
+		"view_messages", view, "send_messages", send)
+	_, err = b.Invoke(ctx, gogram.TL("channels.editBanned",
+		"channel", inputChannel(ch.Raw),
+		"participant", gogram.TL("inputPeerUser", "user_id", userID, "access_hash", u.Raw.Int("access_hash")),
+		"banned_rights", rights))
+	return err
+}
