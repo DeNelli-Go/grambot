@@ -1,0 +1,279 @@
+// Package core wraps a go-gram client with the group-management helpers the
+// bot's modules share: identity, admin checks and moderation actions.
+package core
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/shamilhabeebnelli/go-gram/gogram"
+	"github.com/shamilhabeebnelli/grambot/internal/store"
+)
+
+// Config is everything a bot needs to come online.
+type Config struct {
+	APIID             int
+	APIHash           string
+	Token             string
+	SessionFile       string
+	SessionPassphrase string
+	Store             *store.Store
+	Owners            map[int64]bool
+}
+
+// Bot is the management bot.
+type Bot struct {
+	*gogram.Client
+	Store  *store.Store
+	Owners map[int64]bool
+	me     *gogram.User
+}
+
+// New connects, logs the bot in and fetches its identity.
+func New(cfg Config) (*Bot, error) {
+	c := gogram.NewClient(gogram.Config{
+		APIID:             cfg.APIID,
+		APIHash:           cfg.APIHash,
+		SessionFile:       cfg.SessionFile,
+		SessionPassphrase: cfg.SessionPassphrase,
+	})
+	ctx := context.Background()
+	if err := c.LoginBot(ctx, cfg.Token); err != nil {
+		return nil, err
+	}
+	me, err := c.GetMe(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &Bot{Client: c, Store: cfg.Store, Owners: cfg.Owners, me: me}, nil
+}
+
+// Me is the bot's own user record.
+func (b *Bot) Me() *gogram.User { return b.me }
+
+// IsOwner reports whether a user is a configured bot owner.
+func (b *Bot) IsOwner(id int64) bool { return b.Owners[id] }
+
+// ResolveUser turns a command target into a user id: the sender of the
+// replied-to message, or an @username / numeric id given as argument.
+func (b *Bot) ResolveUser(ctx context.Context, m *gogram.Message, args string) (int64, error) {
+	if m.ReplyToMessageID != 0 {
+		if id, err := b.messageSender(ctx, m.ChatID, m.ReplyToMessageID); err == nil && id != 0 {
+			return id, nil
+		}
+	}
+	args = strings.TrimSpace(args)
+	if i := strings.IndexAny(args, " \n"); i >= 0 {
+		args = args[:i]
+	}
+	if args == "" {
+		return 0, errors.New("reply to a message or give an @username or id")
+	}
+	if id, err := strconv.ParseInt(strings.TrimPrefix(args, "@"), 10, 64); err == nil {
+		return id, nil
+	}
+	u, err := b.GetUser(ctx, args)
+	if err != nil {
+		return 0, err
+	}
+	return u.ID, nil
+}
+
+// messageSender finds the author of a message in a chat.
+func (b *Bot) messageSender(ctx context.Context, chatID int64, msgID int) (int64, error) {
+	v, err := b.Invoke(ctx, gogram.TL("messages.getMessages", "id", []any{gogram.TL("inputMessageID", "id", msgID)}))
+	if err != nil {
+		return 0, err
+	}
+	if id := senderFromMessages(v, chatID); id != 0 {
+		return id, nil
+	}
+	return 0, errors.New("could not find the replied message's sender")
+}
+
+func senderFromMessages(v any, chatID int64) int64 {
+	o, ok := v.(*gogram.Object)
+	if !ok {
+		return 0
+	}
+	msgs, _ := o.Get("messages").([]any)
+	for _, m := range msgs {
+		mo, ok := m.(*gogram.Object)
+		if !ok {
+			continue
+		}
+		fid := fromID(mo.Get("from_id"))
+		if fid != 0 {
+			return fid
+		}
+		if pid := peerID(mo.Get("peer_id")); pid != 0 && pid != chatID {
+			return pid
+		}
+	}
+	return 0
+}
+
+func fromID(v any) int64 {
+	o, ok := v.(*gogram.Object)
+	if !ok {
+		return 0
+	}
+	return o.Int("user_id")
+}
+
+func peerID(v any) int64 {
+	o, ok := v.(*gogram.Object)
+	if !ok {
+		return 0
+	}
+	switch o.Name {
+	case "peerUser":
+		return o.Int("user_id")
+	case "peerChat":
+		return -o.Int("chat_id")
+	case "peerChannel":
+		return -1_000_000_000_000 - o.Int("channel_id")
+	}
+	return 0
+}
+
+// IsAdmin reports whether a user is an admin (or creator) of a chat.
+func (b *Bot) IsAdmin(ctx context.Context, chatID, userID int64) bool {
+	if b.IsOwner(userID) {
+		return true
+	}
+	ch, err := b.GetChat(ctx, chatID)
+	if err != nil || ch.Raw == nil {
+		return false
+	}
+	if ch.Raw.Name == "channel" {
+		v, err := b.Invoke(ctx, gogram.TL("channels.getParticipant",
+			"channel", inputChannel(ch.Raw), "participant", gogram.TL("inputPeerUser", "user_id", userID, "access_hash", 0)))
+		if err != nil {
+			// access hash may be required; resolve the user properly
+			u, uerr := b.GetUser(ctx, userID)
+			if uerr != nil || u.Raw == nil {
+				return false
+			}
+			v, err = b.Invoke(ctx, gogram.TL("channels.getParticipant",
+				"channel", inputChannel(ch.Raw),
+				"participant", gogram.TL("inputPeerUser", "user_id", userID, "access_hash", u.Raw.Int("access_hash"))))
+			if err != nil {
+				return false
+			}
+		}
+		p, ok := v.(*gogram.Object)
+		if !ok {
+			return false
+		}
+		part, _ := p.Get("participant").(*gogram.Object)
+		if part == nil {
+			return false
+		}
+		return strings.HasPrefix(part.Name, "channelParticipantAdmin") || part.Name == "channelParticipantCreator"
+	}
+	// basic group
+	v, err := b.Invoke(ctx, gogram.TL("messages.getFullChat", "chat_id", -chatID))
+	if err != nil {
+		return false
+	}
+	full, ok := v.(*gogram.Object)
+	if !ok {
+		return false
+	}
+	fc, _ := full.Get("full_chat").(*gogram.Object)
+	if fc == nil {
+		return false
+	}
+	parts, _ := fc.Get("participants").(*gogram.Object)
+	if parts == nil {
+		return false
+	}
+	list, _ := parts.Get("participants").([]any)
+	for _, p := range list {
+		po, _ := p.(*gogram.Object)
+		if po == nil {
+			continue
+		}
+		if po.Int("user_id") == userID {
+			return po.Name == "chatParticipantAdmin" || po.Name == "chatParticipantCreator"
+		}
+	}
+	return false
+}
+
+func inputChannel(raw *gogram.Object) *gogram.Object {
+	return gogram.TL("inputChannel", "channel_id", raw.Int("id"), "access_hash", raw.Int("access_hash"))
+}
+
+// Ban removes a user from a chat and deletes their recent messages.
+func (b *Bot) Ban(ctx context.Context, chatID, userID int64) error {
+	return b.editBanned(ctx, chatID, userID, true)
+}
+
+// Unban lifts a ban so the user can rejoin.
+func (b *Bot) Unban(ctx context.Context, chatID, userID int64) error {
+	return b.editBanned(ctx, chatID, userID, false)
+}
+
+// Kick removes a user but lets them rejoin.
+func (b *Bot) Kick(ctx context.Context, chatID, userID int64) error {
+	if err := b.editBanned(ctx, chatID, userID, true); err != nil {
+		return err
+	}
+	return b.editBanned(ctx, chatID, userID, false)
+}
+
+// Mute stops a user from sending messages.
+func (b *Bot) Mute(ctx context.Context, chatID, userID int64) error {
+	return b.editBannedSend(ctx, chatID, userID, true)
+}
+
+// Unmute lets a muted user speak again.
+func (b *Bot) Unmute(ctx context.Context, chatID, userID int64) error {
+	return b.editBannedSend(ctx, chatID, userID, false)
+}
+
+func (b *Bot) editBanned(ctx context.Context, chatID, userID int64, banned bool) error {
+	ch, err := b.GetChat(ctx, chatID)
+	if err != nil || ch.Raw == nil {
+		return fmt.Errorf("cannot resolve chat: %w", err)
+	}
+	u, err := b.GetUser(ctx, userID)
+	if err != nil || u.Raw == nil {
+		return fmt.Errorf("cannot resolve user: %w", err)
+	}
+	rights := gogram.TL("chatBannedRights", "until_date", int32(0))
+	if banned {
+		rights = gogram.TL("chatBannedRights", "until_date", int32(0x7fffffff),
+			"view_messages", true, "send_messages", true)
+	}
+	_, err = b.Invoke(ctx, gogram.TL("channels.editBanned",
+		"channel", inputChannel(ch.Raw),
+		"participant", gogram.TL("inputPeerUser", "user_id", userID, "access_hash", u.Raw.Int("access_hash")),
+		"banned_rights", rights))
+	return err
+}
+
+func (b *Bot) editBannedSend(ctx context.Context, chatID, userID int64, muted bool) error {
+	ch, err := b.GetChat(ctx, chatID)
+	if err != nil || ch.Raw == nil {
+		return fmt.Errorf("cannot resolve chat: %w", err)
+	}
+	u, err := b.GetUser(ctx, userID)
+	if err != nil || u.Raw == nil {
+		return fmt.Errorf("cannot resolve user: %w", err)
+	}
+	rights := gogram.TL("chatBannedRights", "until_date", int32(0))
+	if muted {
+		rights = gogram.TL("chatBannedRights", "until_date", int32(0x7fffffff), "send_messages", true)
+	}
+	_, err = b.Invoke(ctx, gogram.TL("channels.editBanned",
+		"channel", inputChannel(ch.Raw),
+		"participant", gogram.TL("inputPeerUser", "user_id", userID, "access_hash", u.Raw.Int("access_hash")),
+		"banned_rights", rights))
+	return err
+}
