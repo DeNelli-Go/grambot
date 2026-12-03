@@ -174,3 +174,19 @@ func TestNotesFiltersCopies(t *testing.T) {
 		t.Fatal("copy leaked or data missing")
 	}
 }
+
+func TestOwnerLogAndFirstSeen(t *testing.T) {
+	s, err := Open(t.TempDir() + "/db.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.OwnerLog() != 0 {
+		t.Fatal("owner log should start unset")
+	}
+	if err := s.SetOwnerLog(-100123); err != nil || s.OwnerLog() != -100123 {
+		t.Fatal("set owner log")
+	}
+	if !s.FirstSeen(1, 2) || s.FirstSeen(1, 2) || !s.FirstSeen(1, 3) {
+		t.Fatal("FirstSeen must be true once per pair")
+	}
+}
