@@ -55,7 +55,7 @@ func registerFilters(b *core.Bot) {
 			m.Reply(ctx, "That's not a current filter - run /filters for all active filters.")
 			return
 		}
-		m.Reply(ctx, "Yep, I'll stop replying to that.")
+		m.Reply(ctx, fmt.Sprintf("Filter '%s' has been stopped!", name))
 	}))
 	b.OnCommand("filters", func(ctx context.Context, m *gogram.Message, _ string) {
 		names := b.Store.FilterNames(scopedChat(b, m))
