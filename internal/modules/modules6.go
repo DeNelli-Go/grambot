@@ -10,9 +10,9 @@ import (
 	"github.com/shamilhabeebnelli/grambot/internal/core"
 )
 
-// helpMenuText heads the PM help menu. Rose's own menu intro has not been
-// captured; this is the functional equivalent.
-const helpMenuText = "Here are the things I can help you with:"
+// helpMenuText is the PM help intro, in Rose's own wording with the bot name
+// swapped. It is sent as HTML.
+const helpMenuText = "<b>Help</b>\n\nHey! My name is Clara. I am a group management bot, here to help you get around and keep the order in your groups!\nI have lots of handy features, such as flood control, a warning system, a note keeping system, and even predetermined replies on certain keywords.\n\n<b>Helpful commands:</b>\n- /start: Starts me! You've probably already used this.\n- /help: Sends this message; I'll tell you more about myself!\n- /donate: Gives you info on how to support me and my creator.\n\nIf you have any bugs or questions on how to use me, have a look at my <a href=\"https://goclara.denelli.in\">website</a>, or head to @ClaraSupportChannel.\n\nAll commands can be used with the following: / !"
 
 // helpPageText resolves a menu entry to its page, tolerating the star prefix.
 func helpPageText(name string) (string, bool) {
@@ -30,10 +30,14 @@ func helpMenuKeyboard() *gogram.InlineKeyboard {
 		if name == "Docs Website" {
 			kb.Row(row...)
 			row = nil
-			kb.Row(gogram.URLButton("Docs Website", "https://missrose.org/docs/"))
+			kb.Row(gogram.URLButton("🔍 Docs Website", "https://goclara.denelli.in/docs"))
 			continue
 		}
-		row = append(row, gogram.CallbackButton(name, "help:"+name))
+		label := name
+		if name == "Custom Instances" {
+			label = "⭐ " + name
+		}
+		row = append(row, gogram.CallbackButton(label, "help:"+name))
 		if len(row) == 3 {
 			kb.Row(row...)
 			row = nil
@@ -63,7 +67,7 @@ func registerHelp(b *core.Bot) {
 		name := strings.TrimPrefix(string(q.Data), "help:")
 		if name == "main" {
 			b.EditMessage(ctx, q.ChatID, q.MessageID, helpMenuText,
-				gogram.Markup(helpMenuKeyboard().Object()))
+				gogram.Parse("html"), gogram.DisablePreview(), gogram.Markup(helpMenuKeyboard().Object()))
 			q.Answer(ctx, "", false)
 			return
 		}
