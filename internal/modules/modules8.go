@@ -149,7 +149,7 @@ func registerCleaning(b *core.Bot) {
 			"- all: Delete ALL commands sent to the group.\n"+
 			"- admin: Delete any admin-only commands sent to the group (eg /ban, /mute, or any settings changes).\n"+
 			"- user: Delete any user commands sent to the group (eg /id, /info, or /get). These commands will also be cleaned when admins use them.\n"+
-			"- other: Delete any commands which aren't recognised as being valid Ruby commands.")
+			"- other: Delete any commands which aren't recognised as being valid Clara commands.")
 	})
 
 	b.OnCommand("cleanservice", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
