@@ -38,12 +38,12 @@ func saveMessageMedia(ctx context.Context, b *core.Bot, m *gogram.Message) (stor
 }
 
 // sendStoredMedia replies to m with a stored file and a caption.
-func sendStoredMedia(ctx context.Context, b *core.Bot, m *gogram.Message, md store.Media, caption string) error {
+func sendStoredMedia(ctx context.Context, b *core.Bot, m *gogram.Message, md store.Media, caption string, extra ...gogram.SendOption) error {
 	data, err := b.Store.ReadMedia(md.File)
 	if err != nil {
 		return err
 	}
-	opts := []gogram.SendOption{gogram.ReplyTo(m.ID)}
+	opts := append([]gogram.SendOption{gogram.ReplyTo(m.ID)}, extra...)
 	switch md.Kind {
 	case "photo":
 		_, err = b.SendPhoto(ctx, m.ChatID, data, caption, opts...)
