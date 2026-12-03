@@ -195,8 +195,12 @@ func registerGBan(b *core.Bot) {
 func registerLocks(b *core.Bot) {
 	b.OnCommand("lock", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		what := strings.ToLower(strings.TrimSpace(args))
+		if what == "" {
+			m.Reply(ctx, "Failed to check for custom lock action: empty lock action input")
+			return
+		}
 		if !validLock(what) {
-			m.Reply(ctx, "Lockable: "+strings.Join(lockTypes(), ", "))
+			m.Reply(ctx, "Unknown lock types:\n- "+what+"\nCheck /locktypes!")
 			return
 		}
 		s := b.Store.Settings(m.ChatID)
@@ -212,6 +216,14 @@ func registerLocks(b *core.Bot) {
 	}))
 	b.OnCommand("unlock", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		what := strings.ToLower(strings.TrimSpace(args))
+		if what == "" {
+			m.Reply(ctx, "You haven't specified a type to unlock.")
+			return
+		}
+		if !validLock(what) {
+			m.Reply(ctx, "Unknown lock types:\n- "+what+"\nCheck /locktypes!")
+			return
+		}
 		s := b.Store.Settings(m.ChatID)
 		delete(s.Locks, what)
 		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
