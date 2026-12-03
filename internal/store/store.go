@@ -656,6 +656,9 @@ func (s *Store) TouchUser(chat, user int64) {
 	if s.d.Users[chat] == nil {
 		s.d.Users[chat] = map[int64]bool{}
 	}
+	if s.d.Users[chat][user] {
+		return // already known: skip rewriting the whole database
+	}
 	s.d.Users[chat][user] = true
 	_ = s.saveLocked()
 }
