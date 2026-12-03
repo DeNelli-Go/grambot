@@ -59,7 +59,8 @@ type data struct {
 	AFK         map[int64]map[int64]AFK      `json:"afk"`
 	Blacklist   map[int64][]string           `json:"blacklist"`
 	GBans       map[int64]bool               `json:"gbans"`
-	Connections map[int64]int64              `json:"connections"` // user id -> chat id
+	Connections map[int64]int64              `json:"connections"`  // user id -> chat id
+	ConnHistory map[int64][]int64            `json:"conn_history"` // user id -> recent chats, newest first
 	RSS         map[int64][]string           `json:"rss"`
 	RSSSeen     map[int64]map[string]string  `json:"rss_seen"`
 	Users       map[int64]map[int64]bool     `json:"users"`
@@ -443,6 +444,47 @@ func (s *Store) ClearConnection(user int64) error {
 	defer s.mu.Unlock()
 	delete(s.d.Connections, user)
 	return s.saveLocked()
+}
+
+// PushConnHistory records a chat in the user's recent-connection list (newest
+// first, de-duplicated, capped at 10).
+func (s *Store) PushConnHistory(user, chat int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.d.ConnHistory == nil {
+		s.d.ConnHistory = map[int64][]int64{}
+	}
+	hist := []int64{chat}
+	for _, c := range s.d.ConnHistory[user] {
+		if c != chat {
+			hist = append(hist, c)
+		}
+	}
+	if len(hist) > 10 {
+		hist = hist[:10]
+	}
+	s.d.ConnHistory[user] = hist
+	return s.saveLocked()
+}
+
+// ConnHistory returns the user's recent-connection list, newest first.
+func (s *Store) ConnHistory(user int64) []int64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := make([]int64, len(s.d.ConnHistory[user]))
+	copy(out, s.d.ConnHistory[user])
+	return out
+}
+
+// LastConnection returns the user's most recently connected chat.
+func (s *Store) LastConnection(user int64) (int64, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	hist := s.d.ConnHistory[user]
+	if len(hist) == 0 {
+		return 0, false
+	}
+	return hist[0], true
 }
 
 func (s *Store) AddRSS(chat int64, url string) error {
