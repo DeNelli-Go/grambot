@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"strconv"
 	"sync"
 )
 
@@ -68,6 +69,8 @@ type data struct {
 	RSSSeen     map[int64]map[string]string  `json:"rss_seen"`
 	Users       map[int64]map[int64]bool     `json:"users"`
 	Settings    map[int64]Settings           `json:"settings"`
+	OwnerLog    int64                        `json:"owner_log,omitempty"`  // private channel for the owner activity log
+	OwnerSeen   map[string]bool              `json:"owner_seen,omitempty"` // "user:chat" pairs already logged
 }
 
 // Store is the open database.
@@ -590,4 +593,35 @@ func (s *Store) UserCount(chat int64) int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return len(s.d.Users[chat])
+}
+
+// OwnerLog returns the owner activity log channel id, or 0 when unset.
+func (s *Store) OwnerLog() int64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.d.OwnerLog
+}
+
+// SetOwnerLog sets (or with 0 clears) the owner activity log channel.
+func (s *Store) SetOwnerLog(chat int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.d.OwnerLog = chat
+	return s.saveLocked()
+}
+
+// FirstSeen marks a user/chat pair as logged and reports whether it was new.
+func (s *Store) FirstSeen(user, chat int64) bool {
+	k := strconv.FormatInt(user, 10) + ":" + strconv.FormatInt(chat, 10)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.d.OwnerSeen == nil {
+		s.d.OwnerSeen = map[string]bool{}
+	}
+	if s.d.OwnerSeen[k] {
+		return false
+	}
+	s.d.OwnerSeen[k] = true
+	_ = s.saveLocked()
+	return true
 }
