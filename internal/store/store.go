@@ -44,6 +44,9 @@ type Settings struct {
 	RaidTime       int64 `json:"raid_time,omitempty"`        // default raid duration in seconds (default 6h)
 	RaidActionTime int64 `json:"raid_action_time,omitempty"` // seconds a raider is banned for (default 3600)
 	AutoAntiraid   int   `json:"autoantiraid,omitempty"`     // joins per minute that auto-enable raid; 0 = off
+	// Cleaning (Rose clean_command / clean_service modules).
+	CleanCommands []string `json:"clean_commands,omitempty"` // command types deleted: all|admin|user|other
+	CleanServices []string `json:"clean_services,omitempty"` // service types deleted: all|join|leave|other|photo|pin|title|videochat
 }
 
 // Connection links a user's PM session to a group they administer.
@@ -196,6 +199,28 @@ func (s *Store) NoteNames(chat int64) []string {
 	var out []string
 	for n := range s.d.Notes[chat] {
 		out = append(out, n)
+	}
+	return out
+}
+
+// Notes returns a copy of a chat's notes.
+func (s *Store) Notes(chat int64) map[string]Note {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := map[string]Note{}
+	for n, v := range s.d.Notes[chat] {
+		out[n] = v
+	}
+	return out
+}
+
+// Filters returns a copy of a chat's filters.
+func (s *Store) Filters(chat int64) map[string]string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := map[string]string{}
+	for w, v := range s.d.Filters[chat] {
+		out[w] = v
 	}
 	return out
 }
