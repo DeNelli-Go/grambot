@@ -26,6 +26,11 @@ func Register(b *core.Bot) {
 	registerUserInfo(b)
 	registerReports(b)
 	registerTimed(b)
+	registerAntiflood(b)
+	registerBlacklist(b)
+	registerGBan(b)
+	registerLocks(b)
+	registerLogChannel(b)
 }
 
 func registerMisc(b *core.Bot) {
