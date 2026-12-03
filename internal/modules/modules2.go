@@ -25,7 +25,7 @@ func registerFilters(b *core.Bot) {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("Handler '%s' added!", name))
+		m.Reply(ctx, fmt.Sprintf("Saved 1 filters in %s:\n- %s", chatTitle(ctx, b, m.ChatID), name))
 	}))
 	b.OnCommand("stop", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		name := strings.ToLower(strings.TrimSpace(args))
@@ -95,12 +95,22 @@ func registerAdmin(b *core.Bot) {
 		m.Reply(ctx, fmt.Sprintf("Demoted %d.", id))
 	}))
 	b.OnCommand("adminlist", func(ctx context.Context, m *gogram.Message, _ string) {
-		names, err := b.AdminList(ctx, m.ChatID)
+		admins, err := b.AdminListDetailed(ctx, m.ChatID)
 		if err != nil {
 			m.Reply(ctx, "Could not list admins: "+err.Error())
 			return
 		}
-		m.Reply(ctx, "Admins here:\n- "+strings.Join(names, "\n- "))
+		var sb strings.Builder
+		fmt.Fprintf(&sb, "Admins in %s:\n", chatTitle(ctx, b, m.ChatID))
+		for _, a := range admins {
+			sb.WriteString("- @" + a.Name)
+			if a.Owner {
+				sb.WriteString(", owner")
+			}
+			sb.WriteString("\n")
+		}
+		sb.WriteString("\nNote: These are up-to-date values")
+		m.Reply(ctx, sb.String())
 	})
 }
 
@@ -223,14 +233,17 @@ func registerUserInfo(b *core.Bot) {
 			return
 		}
 		var sb strings.Builder
-		fmt.Fprintf(&sb, "ID: %d\nName: %s", u.ID, u.Name())
+		fmt.Fprintf(&sb, "User info:\nID: %d\nFirst Name: %s", u.ID, esc(u.FirstName))
 		if u.Username != "" {
-			fmt.Fprintf(&sb, "\nUsername: @%s", u.Username)
+			fmt.Fprintf(&sb, "\nUsername: @%s", esc(u.Username))
 		}
-		if u.Bot {
-			sb.WriteString("\nBot: yes")
+		fmt.Fprintf(&sb, "\nUser link: <a href=\"tg://user?id=%d\">link</a>", u.ID)
+		status := "member"
+		if m.ChatID < 0 && b.IsAdmin(ctx, m.ChatID, u.ID) {
+			status = "admin"
 		}
-		m.Reply(ctx, sb.String())
+		fmt.Fprintf(&sb, "\nStatus: %s", status)
+		htmlReply(ctx, m, sb.String(), nil)
 	})
 	b.OnCommand("id", func(ctx context.Context, m *gogram.Message, args string) {
 		if id, err := b.ResolveUser(ctx, m, args); err == nil && id != m.FromID {
@@ -245,7 +258,7 @@ func registerUserInfo(b *core.Bot) {
 			htmlReply(ctx, m, fmt.Sprintf("Your id is <code>%d</code>.", m.FromID), nil)
 			return
 		}
-		htmlReply(ctx, m, fmt.Sprintf("This group's id is <code>%d</code>.", m.ChatID), nil)
+		m.Reply(ctx, fmt.Sprintf("This chat's ID is: %d", m.ChatID))
 	})
 }
 
