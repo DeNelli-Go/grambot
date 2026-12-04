@@ -35,8 +35,29 @@ func registerDisable(b *core.Bot) {
 		}
 		return true
 	}
-	cleanName := func(a string) string {
-		return strings.ToLower(strings.TrimPrefix(strings.TrimSpace(strings.Fields(a + " x")[0]), "/"))
+
+	// parse splits args into the command names to act on; "all" expands to the
+	// whole disableable list. Unknown names are returned separately.
+	parse := func(args string) (names, unknown []string, all bool) {
+		for _, n := range strings.Fields(strings.ToLower(args)) {
+			n = strings.TrimPrefix(n, "/")
+			if n == "all" {
+				return append([]string{}, core.DisableableList...), nil, true
+			}
+			if core.Disableable(n) {
+				names = append(names, n)
+			} else {
+				unknown = append(unknown, n)
+			}
+		}
+		return names, unknown, false
+	}
+	listReply := func(ctx context.Context, m *gogram.Message, verb string, names []string, all bool) {
+		if len(names) == 1 && !all {
+			htmlReply(ctx, m, verb+" <code>"+esc(names[0])+"</code>.", nil)
+			return
+		}
+		m.Reply(ctx, verb+":\n- "+strings.Join(names, "\n- "))
 	}
 
 	b.OnCommand("disable", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
@@ -44,39 +65,22 @@ func registerDisable(b *core.Bot) {
 			m.Reply(ctx, "You haven't specified a command to disable.")
 			return
 		}
-		names := strings.Fields(strings.ToLower(args))
-		var done []string
-		for _, n := range names {
-			n = strings.TrimPrefix(n, "/")
-			if n == "all" {
-				done = append(done[:0], core.DisableableList...)
-				break
-			}
-			if !core.Disableable(n) {
-				m.Reply(ctx, fmt.Sprintf("Unknown command '%s'. Use /disableable to see which commands can be disabled.", n))
-				return
-			}
-			done = append(done, n)
+		names, unknown, all := parse(args)
+		if len(unknown) > 0 {
+			m.Reply(ctx, "Unknown command to disable:\n- "+strings.Join(unknown, "\n- ")+"\nCheck /disableable!")
+			return
 		}
 		if !save(ctx, m, func(s *store.Settings) {
 			if s.Disabled == nil {
 				s.Disabled = map[string]bool{}
 			}
-			for _, n := range done {
+			for _, n := range names {
 				s.Disabled[n] = true
 			}
 		}) {
 			return
 		}
-		if len(names) == 1 && names[0] == "all" {
-			m.Reply(ctx, "Disabled all commands.")
-			return
-		}
-		var shown []string
-		for _, n := range done {
-			shown = append(shown, "<code>"+esc(n)+"</code>")
-		}
-		htmlReply(ctx, m, "Disabled "+strings.Join(shown, ", ")+".", nil)
+		listReply(ctx, m, "Disabled", names, all)
 	}))
 
 	b.OnCommand("enable", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
@@ -84,37 +88,19 @@ func registerDisable(b *core.Bot) {
 			m.Reply(ctx, "You haven't specified a type to reenable.")
 			return
 		}
-		names := strings.Fields(strings.ToLower(args))
-		var done []string
-		all := false
-		for _, n := range names {
-			n = strings.TrimPrefix(n, "/")
-			if n == "all" {
-				all = true
-				break
-			}
-			done = append(done, n)
+		names, unknown, all := parse(args)
+		if len(unknown) > 0 {
+			m.Reply(ctx, "Unknown command to reenable:\n- "+strings.Join(unknown, "\n- ")+"\nCheck /disableable!")
+			return
 		}
 		if !save(ctx, m, func(s *store.Settings) {
-			if all {
-				s.Disabled = nil
-				return
-			}
-			for _, n := range done {
+			for _, n := range names {
 				delete(s.Disabled, n)
 			}
 		}) {
 			return
 		}
-		if all {
-			m.Reply(ctx, "Enabled all commands.")
-			return
-		}
-		var shown []string
-		for _, n := range done {
-			shown = append(shown, "<code>"+esc(n)+"</code>")
-		}
-		htmlReply(ctx, m, "Enabled "+strings.Join(shown, ", ")+".", nil)
+		listReply(ctx, m, "Enabled", names, all)
 	}))
 
 	b.OnCommand("disableable", func(ctx context.Context, m *gogram.Message, _ string) {
@@ -145,13 +131,13 @@ func registerDisable(b *core.Bot) {
 		title := chatTitle(ctx, b, m.ChatID)
 		if strings.TrimSpace(args) == "" {
 			if b.Store.Settings(m.ChatID).DisableAdmin {
-				m.Reply(ctx, fmt.Sprintf("Disabled commands in %s will no longer work for admins.", title))
+				m.Reply(ctx, fmt.Sprintf("Disabled commands in %s cannot be used by admins.", title))
 			} else {
 				m.Reply(ctx, fmt.Sprintf("Disabled commands in %s can still be used by admins.", title))
 			}
 			return
 		}
-		v, ok := onOff(cleanName(args))
+		v, ok := onOff(firstWord(args))
 		if !ok {
 			m.Reply(ctx, "You need to give me a setting; yes/no/on/off")
 			return
@@ -167,7 +153,7 @@ func registerDisable(b *core.Bot) {
 	}))
 
 	b.OnCommand("disabledel", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		v, ok := onOff(cleanName(args))
+		v, ok := onOff(firstWord(args))
 		if !ok {
 			m.Reply(ctx, "You need to give me a setting; yes/no/on/off")
 			return
@@ -181,4 +167,12 @@ func registerDisable(b *core.Bot) {
 			m.Reply(ctx, "Disabled messages will no longer be deleted.")
 		}
 	}))
+}
+
+func firstWord(a string) string {
+	f := strings.Fields(a)
+	if len(f) == 0 {
+		return ""
+	}
+	return f[0]
 }
