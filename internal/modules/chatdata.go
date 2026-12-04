@@ -1,0 +1,171 @@
+package modules
+
+import (
+	"context"
+	"fmt"
+	"sync"
+
+	"github.com/shamilhabeebnelli/go-gram/gogram"
+
+	"github.com/shamilhabeebnelli/grambot/internal/core"
+)
+
+// purgeIDs lists the message ids from..to inclusive, in chunks of at most 100
+// (Telegram's per-call delete limit).
+func purgeIDs(from, to int) [][]int {
+	var out [][]int
+	for lo := from; lo <= to; lo += 100 {
+		hi := lo + 99
+		if hi > to {
+			hi = to
+		}
+		ids := make([]int, 0, hi-lo+1)
+		for i := lo; i <= hi; i++ {
+			ids = append(ids, i)
+		}
+		out = append(out, ids)
+	}
+	return out
+}
+
+func purgeRange(ctx context.Context, b *core.Bot, chatID int64, from, to int) error {
+	for _, ids := range purgeIDs(from, to) {
+		if _, err := b.DeleteMessages(ctx, chatID, ids...); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func registerPurge(b *core.Bot) {
+	var mu sync.Mutex
+	marks := map[int64]int{}
+
+	b.OnCommand("purge", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
+		if m.ReplyToMessageID == 0 {
+			m.Reply(ctx, "Reply to a message to show me where to purge from.")
+			return
+		}
+		if err := purgeRange(ctx, b, m.ChatID, m.ReplyToMessageID, m.ID); err != nil {
+			m.Reply(ctx, "Purge failed: "+err.Error())
+			return
+		}
+		b.SendMessage(ctx, m.ChatID, "Purge complete.")
+	}))
+	b.OnCommand("spurge", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
+		if m.ReplyToMessageID == 0 {
+			m.Reply(ctx, "Reply to a message to show me where to purge from.")
+			return
+		}
+		purgeRange(ctx, b, m.ChatID, m.ReplyToMessageID, m.ID)
+	}))
+	b.OnCommand("purgefrom", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
+		if m.ReplyToMessageID == 0 {
+			m.Reply(ctx, "Reply to a message to show me where to purge from.") // NOT CAPTURED
+			return
+		}
+		mu.Lock()
+		marks[m.ChatID] = m.ReplyToMessageID
+		mu.Unlock()
+		m.Reply(ctx, "Message marked for deletion. Reply to another message with /purgeto to delete all messages in between.")
+	}))
+	b.OnCommand("purgeto", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
+		mu.Lock()
+		from, ok := marks[m.ChatID]
+		mu.Unlock()
+		if !ok {
+			m.Reply(ctx, "Use /purgefrom on a message first, then reply to another message with /purgeto.") // NOT CAPTURED
+			return
+		}
+		if m.ReplyToMessageID == 0 {
+			m.Reply(ctx, "Reply to the message to purge up to.") // NOT CAPTURED
+			return
+		}
+		lo, hi := from, m.ReplyToMessageID
+		if lo > hi {
+			lo, hi = hi, lo
+		}
+		if err := purgeRange(ctx, b, m.ChatID, lo, hi); err != nil {
+			m.Reply(ctx, "Purge failed: "+err.Error())
+			return
+		}
+		mu.Lock()
+		delete(marks, m.ChatID)
+		mu.Unlock()
+		b.SendMessage(ctx, m.ChatID, "Purge complete.")
+	}))
+	b.OnCommand("del", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
+		if m.ReplyToMessageID == 0 {
+			m.Reply(ctx, "Reply to the message you want to delete.") // NOT CAPTURED
+			return
+		}
+		if _, err := b.DeleteMessages(ctx, m.ChatID, m.ReplyToMessageID, m.ID); err != nil {
+			m.Reply(ctx, "Delete failed: "+err.Error())
+			return
+		}
+		b.SendMessage(ctx, m.ChatID, "Purge complete.")
+	}))
+}
+
+func registerChatData(b *core.Bot) {
+	registerPurge(b)
+	b.OnCommand("clearall", func(ctx context.Context, m *gogram.Message, _ string) {
+		if m.ChatID > 0 {
+			m.Reply(ctx, "This command works in groups.")
+			return
+		}
+		if !b.IsCreator(ctx, m.ChatID, m.FromID) {
+			m.Reply(ctx, "Only the chat creator can do that.") // NOT CAPTURED
+			return
+		}
+		kb := gogram.NewInlineKeyboard().
+			Row(gogram.CallbackButton("Delete all notes", "clearall_yes")).
+			Row(gogram.CallbackButton("Cancel", "clearall_no"))
+		htmlReply(ctx, m, fmt.Sprintf("Are you sure you would like to clear <b>ALL</b> notes in %s? This action cannot be undone.", esc(chatTitle(ctx, b, m.ChatID))), kb)
+	})
+	b.OnCommand("reset", func(ctx context.Context, m *gogram.Message, _ string) {
+		if m.ChatID > 0 {
+			m.Reply(ctx, "This command works in groups.")
+			return
+		}
+		if !b.IsCreator(ctx, m.ChatID, m.FromID) {
+			m.Reply(ctx, "Only the chat creator can do that.") // NOT CAPTURED
+			return
+		}
+		kb := gogram.NewInlineKeyboard().Row(
+			gogram.CallbackButton("Confirm", "reset_yes"),
+			gogram.CallbackButton("Cancel", "reset_no"))
+		htmlReply(ctx, m, fmt.Sprintf("Are you sure you want to reset all the chat settings for '%s'?\n\nThis will remove the federation, as well as all blocklists, filters, notes, warnings, etc.", esc(chatTitle(ctx, b, m.ChatID))), kb)
+	})
+	b.OnCallbackQuery(func(ctx context.Context, q *gogram.CallbackQuery) {
+		data := string(q.Data)
+		if q.ChatID == 0 || !b.IsCreator(ctx, q.ChatID, q.FromID) {
+			q.Answer(ctx, "Only the chat creator can do that.", true)
+			return
+		}
+		switch data {
+		case "clearall_no":
+			b.EditMessage(ctx, q.ChatID, q.MessageID, "Clearing all notes has been cancelled.") // NOT CAPTURED
+		case "clearall_yes":
+			if _, err := b.Store.ClearNotes(q.ChatID); err != nil {
+				q.Answer(ctx, "Could not save.", true)
+				return
+			}
+			b.EditMessage(ctx, q.ChatID, q.MessageID, "Deleted all chat notes.")
+		case "reset_no":
+			b.EditMessage(ctx, q.ChatID, q.MessageID, "Chat reset has been cancelled.") // NOT CAPTURED
+		case "reset_yes":
+			backup, err := b.Store.ExportChat(q.ChatID)
+			if err == nil {
+				err = b.Store.ResetChat(q.ChatID)
+			}
+			if err != nil {
+				q.Answer(ctx, "Could not reset: "+err.Error(), true)
+				return
+			}
+			b.DeleteMessages(ctx, q.ChatID, q.MessageID)
+			b.SendMessage(ctx, q.ChatID, "Chat has been reset! A backup of the old settings is attached; you can restore it with /import.") // NOT CAPTURED
+			b.SendDocument(ctx, q.ChatID, backup, "", []gogram.DocumentOption{gogram.FileName("chat_backup.json"), gogram.MimeType("application/json")})
+		}
+	}, "clearall_", "reset_")
+}
