@@ -268,7 +268,8 @@ func registerNotes(b *core.Bot) {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("Saved note %s.", name))
+		htmlReply(ctx, m, fmt.Sprintf("Saved note <code>%s</code>.", esc(name)), nil)
+		logAction(ctx, b, m, scopedChat(b, m), "settings", "SAVENOTE", nil, "<b>Note name</b>: "+esc(name))
 	}))
 	b.OnCommand("get", func(ctx context.Context, m *gogram.Message, args string) {
 		name := strings.TrimSpace(args)
@@ -301,7 +302,8 @@ func registerNotes(b *core.Bot) {
 			m.Reply(ctx, "You haven't saved any notes with this name yet!")
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("Note '%s' deleted!", name))
+		htmlReply(ctx, m, fmt.Sprintf("Note '<code>%s</code>' deleted!", esc(name)), nil)
+		logAction(ctx, b, m, scopedChat(b, m), "settings", "CLEARNOTE", nil, "<b>Note name</b>: "+esc(name))
 	}))
 	b.OnCommand("notes", func(ctx context.Context, m *gogram.Message, _ string) {
 		names := b.Store.NoteNames(scopedChat(b, m))
