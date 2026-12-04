@@ -40,6 +40,8 @@ func Register(b *core.Bot) {
 	registerLogChannel(b)
 	registerDisable(b)
 	registerFederations(b)
+	registerPins(b)
+	registerAdminSettings(b)
 	registerRSS(b)
 	registerTranslations(b)
 	registerUsers(b)
@@ -85,7 +87,7 @@ func registerMisc(b *core.Bot) {
 		if chatID, err := strconv.ParseInt(strings.TrimSpace(args), 10, 64); err == nil && chatID < 0 {
 			// Deep link from a group's "Rules" button: DM that chat's rules.
 			if rules := b.Store.Settings(chatID).Rules; rules != "" {
-				m.Reply(ctx, rules)
+				replyRose(ctx, b, m, rules, nil, chatID)
 			} else {
 				m.Reply(ctx, "The group admins haven't set any rules for this chat yet. This probably doesn't mean it's lawless though...!")
 			}
@@ -128,7 +130,9 @@ func needAdmin(b *core.Bot, h func(ctx context.Context, m *gogram.Message, args 
 			return
 		}
 		if !b.IsAdmin(ctx, m.ChatID, m.FromID) {
-			m.Reply(ctx, "You need to be an admin to do that.")
+			if !b.Store.Settings(m.ChatID).AdminErrorOff {
+				m.Reply(ctx, "You need to be an admin to do that.")
+			}
 			return
 		}
 		h(ctx, m, args)
@@ -277,6 +281,9 @@ func registerNotes(b *core.Bot) {
 			m.Reply(ctx, "Note not found.")
 			return
 		}
+		if privateNoteButton(ctx, b, m, name) {
+			return
+		}
 		replyRose(ctx, b, m, n.Text, nil, scopedChat(b, m))
 	})
 	b.OnCommand("clear", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
@@ -311,6 +318,9 @@ func registerNotes(b *core.Bot) {
 			return
 		}
 		if n, ok := b.Store.Note(m.ChatID, m.Text[1:]); ok {
+			if privateNoteButton(ctx, b, m, m.Text[1:]) {
+				return
+			}
 			replyRose(ctx, b, m, n.Text, nil, m.ChatID)
 		}
 	})
@@ -318,39 +328,5 @@ func registerNotes(b *core.Bot) {
 
 func registerWelcome(b *core.Bot) {
 	registerGreetings(b)
-	b.OnCommand("setrules", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		if strings.TrimSpace(args) == "" {
-			m.Reply(ctx, "Usage: /setrules <text>")
-			return
-		}
-		s := b.Store.Settings(m.ChatID)
-		s.Rules = args
-		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
-			m.Reply(ctx, "Could not save: "+err.Error())
-			return
-		}
-		m.Reply(ctx, fmt.Sprintf("New rules for %s set successfully!", chatTitle(ctx, b, m.ChatID)))
-	}))
-	b.OnCommand("clearrules", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		s := b.Store.Settings(m.ChatID)
-		s.Rules = ""
-		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
-			m.Reply(ctx, "Could not clear: "+err.Error())
-			return
-		}
-		m.Reply(ctx, "Successfully cleared rules!")
-	}))
-	b.OnCommand("rules", func(ctx context.Context, m *gogram.Message, _ string) {
-		r := b.Store.Settings(m.ChatID).Rules
-		if r == "" {
-			m.Reply(ctx, "The group admins haven't set any rules for this chat yet. This probably doesn't mean it's lawless though...!")
-			return
-		}
-		if m.ChatID > 0 {
-			m.Reply(ctx, r)
-			return
-		}
-		kb := gogram.NewInlineKeyboard().Row(gogram.URLButton("Rules", fmt.Sprintf("https://t.me/%s?start=%d", b.Me().Username, m.ChatID)))
-		htmlReply(ctx, m, "Click on the button to see the chat rules!", kb)
-	})
+	registerRules(b)
 }
