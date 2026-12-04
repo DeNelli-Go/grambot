@@ -162,32 +162,3 @@ func validLock(s string) bool {
 	}
 	return false
 }
-
-func registerLogChannel(b *core.Bot) {
-	log := func(ctx context.Context, chatID int64, text string) {
-		ch := b.Store.Settings(chatID).LogChannel
-		if ch == 0 {
-			return
-		}
-		b.SendMessage(ctx, ch, text, gogram.Silent())
-	}
-	b.Store.SetLogger(log)
-	b.OnCommand("setlog", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		s := b.Store.Settings(m.ChatID)
-		s.LogChannel = m.ChatID
-		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
-			m.Reply(ctx, "Could not save: "+err.Error())
-			return
-		}
-		m.Reply(ctx, "This chat is now the log channel. Use /unsetlog to stop.")
-	}))
-	b.OnCommand("unsetlog", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		s := b.Store.Settings(m.ChatID)
-		s.LogChannel = 0
-		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
-			m.Reply(ctx, "Could not save: "+err.Error())
-			return
-		}
-		m.Reply(ctx, "Logging off.")
-	}))
-}
