@@ -107,6 +107,7 @@ type Settings struct {
 	// Greetings (Rose welcome/goodbye modules); Welcome and WelcomeText are above.
 	Goodbye      bool   `json:"goodbye,omitempty"`
 	GoodbyeText  string `json:"goodbye_text,omitempty"`
+	WelcomeMute  bool   `json:"welcome_mute,omitempty"`  // mute new members on join
 	CleanWelcome bool   `json:"clean_welcome,omitempty"` // delete the previous welcome/goodbye
 	// Log channel categories switched off with /nolog (Rose log channels module).
 	LogOff   map[string]bool `json:"log_off,omitempty"`
