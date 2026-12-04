@@ -95,6 +95,12 @@ type Settings struct {
 	WarnModeTime int64  `json:"warn_mode_time,omitempty"` // seconds for tban/tmute
 	WarnTime     int64  `json:"warn_time,omitempty"`      // seconds a warn lasts; 0 = forever
 	LockWarns    bool   `json:"lock_warns,omitempty"`     // warn users who send locked content
+	// Antiflood (Rose antiflood module).
+	FloodMode       string `json:"flood_mode,omitempty"`        // ban|mute|kick|tban|tmute; empty = ban
+	FloodModeTime   int64  `json:"flood_mode_time,omitempty"`   // seconds for tban/tmute
+	FloodTimerCount int    `json:"flood_timer_count,omitempty"` // timed flood: messages...
+	FloodTimerSecs  int64  `json:"flood_timer_secs,omitempty"`  // ...within this many seconds; 0 = off
+	ClearFlood      bool   `json:"clear_flood,omitempty"`       // delete every flooding message
 }
 
 // Connection links a user's PM session to a group they administer.
