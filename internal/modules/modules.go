@@ -55,6 +55,7 @@ func Register(b *core.Bot) {
 	registerConnections(b)
 	registerCleaning(b)
 	registerExport(b)
+	registerImport(b)
 	registerOwnerLog(b)
 	registerPrivacy(b)
 }
@@ -162,6 +163,7 @@ func registerBans(b *core.Bot) {
 			return
 		}
 		m.Reply(ctx, fmt.Sprintf("Another one bites the dust...!\nBanned %s.", firstOf(u)))
+		logAction(ctx, b, m, m.ChatID, "admin", "BAN", u, reasonExtra(reasonAfterTarget(m, args)))
 	}))
 	b.OnCommand("unban", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		u, err := targetUser(ctx, b, m, args)
@@ -178,6 +180,7 @@ func registerBans(b *core.Bot) {
 			return
 		}
 		m.Reply(ctx, "Fine, they can join again.")
+		logAction(ctx, b, m, m.ChatID, "admin", "UNBAN", u, "") // tag NOT CAPTURED
 	}))
 	b.OnCommand("kick", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		u, err := targetUser(ctx, b, m, args)
@@ -199,6 +202,7 @@ func registerBans(b *core.Bot) {
 		}
 		m.Reply(ctx, "Nice knowing you!")
 		m.Reply(ctx, fmt.Sprintf("I've kicked %s.", firstOf(u)))
+		logAction(ctx, b, m, m.ChatID, "admin", "KICK", u, reasonExtra(reasonAfterTarget(m, args))) // tag NOT CAPTURED
 	}))
 	b.OnCommand("kickme", func(ctx context.Context, m *gogram.Message, _ string) {
 		if b.IsAdmin(ctx, m.ChatID, m.FromID) {
@@ -233,6 +237,7 @@ func registerMutes(b *core.Bot) {
 			return
 		}
 		m.Reply(ctx, fmt.Sprintf("Shhh... quiet now.\nMuted %s.", firstOf(u)))
+		logAction(ctx, b, m, m.ChatID, "admin", "MUTE", u, reasonExtra(reasonAfterTarget(m, args))) // tag NOT CAPTURED
 	}))
 	b.OnCommand("unmute", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		u, err := targetUser(ctx, b, m, args)
@@ -253,6 +258,7 @@ func registerMutes(b *core.Bot) {
 			name = "this user"
 		}
 		m.Reply(ctx, fmt.Sprintf("Fine, %s can speak again.", name))
+		logAction(ctx, b, m, m.ChatID, "admin", "UNMUTE", u, "") // tag NOT CAPTURED
 	}))
 }
 
