@@ -17,33 +17,48 @@ import (
 
 const blocklistModes = "nothing/ban/mute/kick/warn/tban/tmute"
 
-// parseTriggers reads /addblocklist arguments: one trigger per line, either
-// "quoted trigger" or the first word, with the rest of the line as the reason.
+// parseTriggers reads /addblocklist arguments. Rose takes a single trigger per
+// command: a quoted phrase, or the first word, with the rest as the reason.
+// Further lines are ignored.
 func parseTriggers(args string) (triggers, reasons []string) {
-	for _, line := range strings.Split(strings.TrimSpace(args), "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" {
-			continue
-		}
-		var trig, reason string
-		if line[0] == '"' || line[0] == '\'' || line[0] == '`' {
-			q := line[0]
-			if end := strings.IndexByte(line[1:], q); end >= 0 {
-				trig = line[1 : 1+end]
-				reason = strings.TrimSpace(line[end+2:])
-			}
-		}
-		if trig == "" {
-			trig, reason, _ = strings.Cut(line, " ")
-			reason = strings.TrimSpace(reason)
-		}
-		trig = strings.ToLower(strings.TrimSpace(trig))
-		if trig != "" {
-			triggers = append(triggers, trig)
-			reasons = append(reasons, reason)
+	line, _, _ := strings.Cut(strings.TrimSpace(args), "\n")
+	line = strings.TrimSpace(line)
+	if line == "" {
+		return
+	}
+	var trig, reason string
+	if line[0] == '"' || line[0] == '\'' || line[0] == '`' {
+		q := line[0]
+		if end := strings.IndexByte(line[1:], q); end >= 0 {
+			trig = line[1 : 1+end]
+			reason = strings.TrimSpace(line[end+2:])
 		}
 	}
+	if trig == "" {
+		trig, reason, _ = strings.Cut(line, " ")
+		reason = strings.TrimSpace(reason)
+	}
+	trig = strings.ToLower(strings.TrimSpace(trig))
+	if trig != "" {
+		triggers = []string{trig}
+		reasons = []string{reason}
+	}
 	return
+}
+
+// onePhrase reads a removal argument as one phrase, dropping one pair of
+// quotes. ok is false when several quoted names were given.
+func onePhrase(args string) (phrase string, ok bool) {
+	a := strings.TrimSpace(args)
+	if a != "" && (a[0] == '"' || a[0] == '\'') {
+		if end := strings.IndexByte(a[1:], a[0]); end >= 0 {
+			if strings.TrimSpace(a[end+2:]) != "" {
+				return "", false
+			}
+			a = a[1 : 1+end]
+		}
+	}
+	return strings.ToLower(strings.TrimSpace(a)), true
 }
 
 // matchesWord reports whether text contains trigger as a whole word or phrase.
@@ -57,7 +72,7 @@ func blocklistModeText(mode string, secs int64) string {
 	base := "Users who say any blocklisted words will now have their message deleted"
 	switch mode {
 	case "":
-		return base
+		return base + ", and then be nothing"
 	case "warn":
 		return base + ", and then be warned"
 	}
@@ -111,46 +126,32 @@ func registerBlacklist(b *core.Bot) {
 				s.BlocklistReasons[t] = reasons[i]
 			}
 		})
-		htmlReply(ctx, m, fmt.Sprintf("Added %d blocklist filters in %s:\n- %s", len(trigs), esc(chatTitle(ctx, b, m.ChatID)),
-			strings.ReplaceAll(codeList(trigs), "\n - ", "\n- ")), nil)
+		htmlReply(ctx, m, fmt.Sprintf("Added %d blocklist filters in %s:\n - %s", len(trigs), esc(chatTitle(ctx, b, m.ChatID)),
+			codeList(trigs)), nil)
 	}))
 
 	both([]string{"rmblocklist", "unblocklist", "unblacklist"}, needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		words := strings.Fields(strings.ToLower(args))
-		if len(words) == 0 {
+		if strings.TrimSpace(args) == "" {
 			m.Reply(ctx, "You need to specify the blocklist filter to remove.")
 			return
 		}
-		var gone, missing []string
-		for _, w := range words {
-			ok, err := b.Store.DeleteBlacklist(m.ChatID, w)
-			if err != nil {
-				m.Reply(ctx, "Could not save: "+err.Error())
-				return
-			}
-			if ok {
-				gone = append(gone, w)
-			} else {
-				missing = append(missing, w)
-			}
+		w, ok := onePhrase(args)
+		if !ok {
+			m.Reply(ctx, "Some of the text could not be parsed as blocklist names. Make sure to only specify the names of the items you want to remove.")
+			return
 		}
-		set(ctx, m, func(s *store.Settings) {
-			for _, w := range gone {
-				delete(s.BlocklistReasons, w)
-			}
-		})
-		if len(gone) > 0 {
-			// NOT CAPTURED for several at once: one line per trigger.
-			var lines []string
-			for _, w := range gone {
-				lines = append(lines, "I will no longer blocklist '<code>"+esc(w)+"</code>'.")
-			}
-			htmlReply(ctx, m, strings.Join(lines, "\n"), nil)
+		found, err := b.Store.DeleteBlacklist(m.ChatID, w)
+		if err != nil {
+			m.Reply(ctx, "Could not save: "+err.Error())
+			return
 		}
-		if len(missing) > 0 {
-			htmlReply(ctx, m, fmt.Sprintf("Looks like the following blocklist items don't exist in %s:\n- %s",
-				esc(chatTitle(ctx, b, m.ChatID)), strings.ReplaceAll(codeList(missing), "\n - ", "\n- ")), nil)
+		if !found {
+			htmlReply(ctx, m, fmt.Sprintf("Looks like the following blocklist items don't exist in %s:\n - <code>%s</code>",
+				esc(chatTitle(ctx, b, m.ChatID)), esc(w)), nil)
+			return
 		}
+		set(ctx, m, func(s *store.Settings) { delete(s.BlocklistReasons, w) })
+		htmlReply(ctx, m, "I will no longer blocklist '<code>"+esc(w)+"</code>'.", nil)
 	}))
 
 	both([]string{"blocklist", "blacklist"}, func(ctx context.Context, m *gogram.Message, _ string) {
@@ -167,13 +168,7 @@ func registerBlacklist(b *core.Bot) {
 		title := chatTitle(ctx, b, m.ChatID)
 		s := b.Store.Settings(m.ChatID)
 		if strings.TrimSpace(args) == "" {
-			if s.BlocklistMode == "" {
-				m.Reply(ctx, "Your current blocklist preference is just to delete messages with blocklisted words.\n\nIf you want to change this setting, you will need to specify an action to take on blocklisted words. Possible modes are: "+blocklistModes)
-				return
-			}
-			// NOT CAPTURED: wording when a mode is set.
-			m.Reply(ctx, fmt.Sprintf("Your current blocklist preference is to delete messages with blocklisted words, and then %s.\n\nPossible modes are: %s",
-				strings.TrimPrefix(modeOrWarn(s.BlocklistMode, s.BlocklistModeTime), "be "), blocklistModes))
+			m.Reply(ctx, currentBlocklistText(s))
 			return
 		}
 		f := strings.Fields(strings.ToLower(args))
@@ -182,7 +177,12 @@ func registerBlacklist(b *core.Bot) {
 		case "nothing":
 			mode = ""
 		case "warn":
-		case "ban", "mute", "kick", "tban", "tmute":
+		case "ban", "mute", "kick":
+		case "tban", "tmute":
+			if len(f) < 2 {
+				m.Reply(ctx, "Looks like you're trying to set a temporary action value for blocklists, but haven't specified a time; use /blocklistmode tban <timevalue>.\nAvailable reactions are: "+blocklistModes)
+				return
+			}
 			var errText string
 			mode, secs, errText = parseMode(args)
 			if errText != "" {
@@ -196,11 +196,7 @@ func registerBlacklist(b *core.Bot) {
 		if !set(ctx, m, func(s *store.Settings) { s.BlocklistMode, s.BlocklistModeTime = mode, secs }) {
 			return
 		}
-		label := mode
-		if mode == "" {
-			label = "nothing"
-		}
-		m.Reply(ctx, fmt.Sprintf("Updated blocklist reaction in %s to: %s. %s", title, label, blocklistModeText(mode, secs)))
+		m.Reply(ctx, fmt.Sprintf("Updated blocklist reaction in %s to: %s. %s", title, strings.Join(f, " "), blocklistModeText(mode, secs)))
 	}))
 
 	b.OnCommand("blocklistdelete", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
@@ -231,7 +227,12 @@ func registerBlacklist(b *core.Bot) {
 	b.OnCommand("setblocklistreason", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		r := strings.TrimSpace(args)
 		if r == "" {
-			m.Reply(ctx, "You need to give me a reason to set as the default blocklist reason!")
+			cur := b.Store.Settings(m.ChatID).BlocklistReason
+			if cur == "" {
+				m.Reply(ctx, "No default blocklist message has been set. I will reply with:\n "+defaultBlocklistReason("TriggeredFilter"))
+			} else {
+				m.Reply(ctx, "The default blocklist reason is:\n"+cur)
+			}
 			return
 		}
 		if set(ctx, m, func(s *store.Settings) { s.BlocklistReason = r }) {
@@ -245,7 +246,7 @@ func registerBlacklist(b *core.Bot) {
 	}))
 
 	confirmAll(b, "unblocklistall", "Are you sure you would like to stop ALL of the blocklist in %s? This action cannot be undone.",
-		"Delete blocklist", "rmblocklistall", "Removed all blocklist filters.", "Removing the blocklist has been cancelled.",
+		"Delete blocklist", "rmblocklistall", "Deleted chat blocklist.", "Removal of the blocklist has been cancelled.",
 		func(ctx context.Context, chat int64) {
 			for _, w := range b.Store.Blacklist(chat) {
 				b.Store.DeleteBlacklist(chat, w)
@@ -255,40 +256,45 @@ func registerBlacklist(b *core.Bot) {
 			b.Store.SetSettings(chat, s)
 		})
 
-	// Allowlist.
-	b.OnCommand("allowlist", func(ctx context.Context, m *gogram.Message, _ string) {
+	// Allowlist. Rose has no /addallowlist: "/allowlist <item>" adds.
+	b.OnCommand("allowlist", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		s := b.Store.Settings(m.ChatID)
 		title := chatTitle(ctx, b, m.ChatID)
+		if item, _ := onePhrase(args); item != "" {
+			if set(ctx, m, func(s *store.Settings) { s.Allowlist = addStrings(s.Allowlist, item) }) {
+				htmlReply(ctx, m, "'<code>"+esc(item)+"</code>' added to the allowlist.", nil)
+			}
+			return
+		}
 		if len(s.Allowlist) == 0 {
 			m.Reply(ctx, fmt.Sprintf("There are no allowlisted items in %s!", title))
 			return
 		}
 		htmlReply(ctx, m, fmt.Sprintf("The following items are allowlisted in %s:\n - %s", esc(title), codeList(s.Allowlist)), nil)
-	})
-	b.OnCommand("addallowlist", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		trigs, _ := parseTriggers(args)
-		if len(trigs) == 0 {
-			m.Reply(ctx, "You haven't given me any items to add to the allowlist!")
-			return
-		}
-		if !set(ctx, m, func(s *store.Settings) { s.Allowlist = addStrings(s.Allowlist, trigs...) }) {
-			return
-		}
-		htmlReply(ctx, m, fmt.Sprintf("Added %d allowlist items in %s:\n- %s", len(trigs), esc(chatTitle(ctx, b, m.ChatID)),
-			strings.ReplaceAll(codeList(trigs), "\n - ", "\n- ")), nil)
 	}))
 	b.OnCommand("rmallowlist", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		trigs, _ := parseTriggers(args)
-		if len(trigs) == 0 {
+		item, _ := onePhrase(args)
+		if item == "" {
 			m.Reply(ctx, "You haven't given me any items to remove from the allowlist!")
 			return
 		}
-		if set(ctx, m, func(s *store.Settings) { s.Allowlist = removeStrings(s.Allowlist, trigs...) }) {
-			htmlReply(ctx, m, "I will no longer allowlist '<code>"+esc(strings.Join(trigs, ", "))+"</code>'.", nil)
+		s := b.Store.Settings(m.ChatID)
+		have := false
+		for _, a := range s.Allowlist {
+			if a == item {
+				have = true
+			}
+		}
+		if !have {
+			htmlReply(ctx, m, "The following items are not currently allowlisted, and so can't be removed from the allowlist:\n - <code>"+esc(item)+"</code>", nil)
+			return
+		}
+		if set(ctx, m, func(s *store.Settings) { s.Allowlist = removeStrings(s.Allowlist, item) }) {
+			htmlReply(ctx, m, "'<code>"+esc(item)+"</code>' removed from the allowlist.", nil)
 		}
 	}))
 	confirmAll(b, "rmallowlistall", "Are you sure you would like to remove ALL of the allowlist in %s? This action cannot be undone.",
-		"Delete allowlist", "rmallowlistall_yes", "Removed all allowlist items.", "Removing the allowlist has been cancelled.",
+		"Delete allowlist", "rmallowlistall_yes", "Delete chat allowlist.", "Removal of the allowlist has been cancelled.",
 		func(ctx context.Context, chat int64) {
 			s := b.Store.Settings(chat)
 			s.Allowlist = nil
@@ -323,6 +329,9 @@ func registerBlacklist(b *core.Bot) {
 			if reason == "" {
 				reason = s.BlocklistReason
 			}
+			if reason == "" {
+				reason = defaultBlocklistReason(w)
+			}
 			u, err := b.GetUser(ctx, m.FromID)
 			if err != nil || u == nil {
 				u = &gogram.User{ID: m.FromID}
@@ -342,9 +351,23 @@ func registerBlacklist(b *core.Bot) {
 	})
 }
 
-func modeOrWarn(mode string, secs int64) string {
-	if mode == "warn" {
-		return "be warned"
+func defaultBlocklistReason(trigger string) string {
+	return "Automated blocklist action, due to a match on: " + trigger
+}
+
+// currentBlocklistText is Rose's /blocklistmode status text.
+func currentBlocklistText(s store.Settings) string {
+	tail := "\n\nIf you want to change this setting, you will need to specify an action to take on blocklisted words. Possible modes are: " + blocklistModes
+	if s.BlocklistMode == "" {
+		return "Your current blocklist preference is just to delete messages with blocklisted words." + tail
 	}
-	return "be " + modeWord(mode, secs)
+	word := "warned"
+	if s.BlocklistMode != "warn" {
+		word = modeWord(s.BlocklistMode, s.BlocklistModeTime)
+	}
+	out := "Your current blocklist preference is for users to be " + word + " on messages containing blocklisted words"
+	if !s.BlocklistNoDelete {
+		out += ", and for the message to be deleted"
+	}
+	return out + "." + tail
 }
