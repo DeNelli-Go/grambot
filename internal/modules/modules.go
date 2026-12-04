@@ -316,54 +316,7 @@ func registerNotes(b *core.Bot) {
 }
 
 func registerWelcome(b *core.Bot) {
-	b.OnCommand("welcome", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		f := strings.Fields(args)
-		s := b.Store.Settings(m.ChatID)
-		if len(f) == 0 {
-			cap := "CAPTCHAs are disabled."
-			if s.Captcha {
-				cap = "CAPTCHAs are enabled."
-			}
-			m.Reply(ctx, fmt.Sprintf("I am currently welcoming users: %t\nI am currently deleting old welcomes: false\nI am currently deleting service messages: false\n%s\n\nMembers are currently welcomed with:", s.Welcome, cap))
-			wt := s.WelcomeText
-			if wt == "" {
-				wt = "Welcome {first}!"
-			}
-			m.Reply(ctx, wt)
-			return
-		}
-		switch strings.ToLower(f[0]) {
-		case "on", "yes":
-			s.Welcome = true
-		case "off", "no":
-			s.Welcome = false
-		default:
-			m.Reply(ctx, "I understand 'on/yes' or 'off/no' only!")
-			return
-		}
-		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
-			m.Reply(ctx, "Could not save: "+err.Error())
-			return
-		}
-		if s.Welcome {
-			m.Reply(ctx, "I'll be welcoming all new members from now on!")
-		} else {
-			m.Reply(ctx, "I'll stay quiet when new members join.")
-		}
-	}))
-	b.OnCommand("setwelcome", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		if strings.TrimSpace(args) == "" {
-			m.Reply(ctx, "You didn't specify what to reply with!")
-			return
-		}
-		s := b.Store.Settings(m.ChatID)
-		s.WelcomeText = args
-		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
-			m.Reply(ctx, "Could not save: "+err.Error())
-			return
-		}
-		m.Reply(ctx, "The new welcome message has been saved!")
-	}))
+	registerGreetings(b)
 	b.OnCommand("setrules", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		if strings.TrimSpace(args) == "" {
 			m.Reply(ctx, "Usage: /setrules <text>")
@@ -398,41 +351,5 @@ func registerWelcome(b *core.Bot) {
 		}
 		kb := gogram.NewInlineKeyboard().Row(gogram.URLButton("Rules", fmt.Sprintf("https://t.me/%s?start=%d", b.Me().Username, m.ChatID)))
 		htmlReply(ctx, m, "Click on the button to see the chat rules!", kb)
-	})
-	// Greet new members: joins arrive as service messages.
-	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
-		if !m.Service || m.ChatID >= 0 {
-			return
-		}
-		var joined []int64
-		switch m.Action {
-		case "messageActionChatAddUser":
-			for _, u := range m.ActionUsers {
-				if id, ok := u.(int64); ok {
-					joined = append(joined, id)
-				}
-			}
-		case "messageActionChatJoinedByLink", "messageActionChatJoinedByRequest":
-			joined = append(joined, m.FromID)
-		default:
-			return
-		}
-		s := b.Store.Settings(m.ChatID)
-		if !s.Welcome {
-			return
-		}
-		text := s.WelcomeText
-		if text == "" {
-			text = "Welcome {first}!"
-		}
-		for _, id := range joined {
-			r := renderRose(text, fillFor(ctx, b, id, m.ChatID))
-			if r.HTML == "" {
-				continue
-			}
-			if _, err := b.SendMessage(ctx, m.ChatID, r.HTML, r.sendOpts(0)...); err != nil {
-				logf("welcome in %d failed: %v", m.ChatID, err)
-			}
-		}
 	})
 }
