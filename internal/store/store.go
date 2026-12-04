@@ -109,7 +109,8 @@ type Settings struct {
 	GoodbyeText  string `json:"goodbye_text,omitempty"`
 	CleanWelcome bool   `json:"clean_welcome,omitempty"` // delete the previous welcome/goodbye
 	// Log channel categories switched off with /nolog (Rose log channels module).
-	LogOff map[string]bool `json:"log_off,omitempty"`
+	LogOff   map[string]bool `json:"log_off,omitempty"`
+	QuietFed bool            `json:"quiet_fed,omitempty"` // no fban notices in this chat
 	// Blocklist (Rose blocklists module).
 	BlocklistMode     string            `json:"blocklist_mode,omitempty"`      // ""=delete only, else warn|ban|mute|kick|tban|tmute
 	BlocklistModeTime int64             `json:"blocklist_mode_time,omitempty"` // seconds for tban/tmute
@@ -141,9 +142,12 @@ type data struct {
 	RSSSeen     map[int64]map[string]string  `json:"rss_seen"`
 	Users       map[int64]map[int64]bool     `json:"users"`
 	Settings    map[int64]Settings           `json:"settings"`
-	OwnerLog    int64                        `json:"owner_log,omitempty"`  // private channel for the owner activity log
-	OwnerSeen   map[string]bool              `json:"owner_seen,omitempty"` // "user:chat" pairs already logged
-	Retrieved   map[int64]int64              `json:"retrieved,omitempty"`  // user id -> unix time of the last data retrieval
+	OwnerLog    int64                        `json:"owner_log,omitempty"`   // private channel for the owner activity log
+	OwnerSeen   map[string]bool              `json:"owner_seen,omitempty"`  // "user:chat" pairs already logged
+	Retrieved   map[int64]int64              `json:"retrieved,omitempty"`   // user id -> unix time of the last data retrieval
+	Feds        map[string]*Fed              `json:"feds,omitempty"`        // federations by id
+	FedChats    map[int64]string             `json:"fed_chats,omitempty"`   // chat -> federation id
+	FedListAt   map[int64]int64              `json:"fed_list_at,omitempty"` // user -> last fedbanlist/fedexport time
 }
 
 // Store is the open database.
