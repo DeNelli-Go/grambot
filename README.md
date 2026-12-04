@@ -6,26 +6,34 @@ our own MTProto client. No Bot API server: the bot talks MTProto directly.
 
 ## Features
 
-- Moderation: `/ban` `/unban` `/kick` `/tban`, `/mute` `/unmute` `/tmute` (reply, @username or id)
-- Warnings: `/warn` `/warns` `/resetwarns` - auto-ban at 3 warns
-- Admins: `/promote` `/demote` `/adminlist`
-- Cleanup: `/purge` (reply to a message), `/del`
-- Antiflood: `/setflood <n>` mutes flooding users
-- Blacklist: `/addblacklist` `/unblacklist` `/blacklist` deletes matching messages
-- Filters: `/filter` `/stop` `/filters` - custom auto replies
-- Locks: `/lock` `/unlock` `/locks` (photo, video, audio, voice, document, sticker, url)
-- Global bans: `/gban` `/ungban` `/gbanlist` (bot owner)
-- Notes: `/save` `/get` `#tag` `/clear` `/notes`
-- Greetings: `/welcome on|off [text]`, greets members who join or are added
-- Rules: `/setrules` `/rules`
-- AFK: `/afk [reason]`, answers mentions of AFK users
-- Reports: `/report [reason]` pings the admins
-- RSS: `/addrss` `/delrss` `/rss` posts new feed items every 5 minutes
-- Languages: `/setlang en|ml|hi`
-- Disable: `/disable` `/enable` `/disabled` per-chat command toggles
-- Log channel: `/setlog` `/unsetlog`
-- Misc: `/id` `/info` `/users` `/echo` `/ping`
+Clara (@goclarabot) follows the Rose group management bot command by command:
+reply texts, keyboards and settings screens are matched against live captures.
+
+- Moderation: `/ban` `/unban` `/kick` `/kickme`, `/mute` `/unmute`, timed `/tban` `/tmute`, `/purge` family, `/del`
+- Warnings: `/warn` `/dwarn` `/swarn` `/warns` `/resetwarns` `/rmwarn`, `/warnlimit` `/warnmode` `/warntime`
+- Admins: `/promote` `/demote` `/adminlist` `/admincache`, anonymous admin and admin error toggles
+- Blocklist and allowlist: modes, delete toggle, per-word actions
+- Filters and notes: `/filter` `/stop` `/save` `/get` `#tag`, private notes, saved list
+- Locks: all 52 Rose lock types are accepted, with enforcement for every type the message data exposes (`/locktypes` lists them), `/lockwarns`, `/allowlist`
+- Antiflood and antiraid: `/setflood` `/floodmode` `/clearflood`, `/antiraid` `/raidtime` `/raidactiontime` `/autoantiraid`
+- Greetings: `/welcome` `/goodbye` `/welcomemute` `/cleanwelcome` `/cleanservice`, captchas (button, math, text)
+- Rules: `/rules` `/setrules` `/privaterules` `/rulesbutton`
+- Federations: create, join, ban, import and export, subscriptions, promote and demote
+- Pins: `/pin` `/permapin` `/unpin` `/unpinall` `/antichannelpin` `/cleanlinked`
+- Log channel: `/setlog` `/unsetlog` `/logcategories` with entries for settings and admin actions
+- Chat data: `/export` and `/import` (reply to an export file), `/clearall`, `/reset`
+- Topics (forums), `/disable` `/enable`, `/cleancommand`, connections, languages, reports, approvals, AFK, RSS
+- Misc: `/id` `/info` `/runs` `/limits` `/markdownhelp`
 - Owner override: ids in `GRAMBOT_OWNERS` count as admins everywhere
+
+## Known gaps
+
+- Lock types Telegram does not expose on an ordinary message are accepted but never match:
+  bot, collage, comment, forwardbot, guestbot, outsidereaction, reaction, richmessage,
+  slideshow, stickerpremium, widget.
+- Some status and success texts could not be captured from Rose and are guesses. They are
+  marked `NOT CAPTURED` in the source.
+- Inline mode is not in go-gram yet.
 
 ## Run
 
