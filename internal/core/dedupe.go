@@ -56,6 +56,9 @@ func (b *Bot) OnCommand(name string, h func(ctx context.Context, m *gogram.Messa
 	name = strings.ToLower(strings.TrimPrefix(name, "/"))
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
 		if n, a, ok := b.Command(m); ok && n == name {
+			if b.commandDisabled(ctx, m, n) {
+				return
+			}
 			h(ctx, m, a)
 		}
 	})
@@ -80,4 +83,42 @@ func commandForUs(text, username string) bool {
 	first, _, _ := strings.Cut(strings.TrimPrefix(text, "/"), " ")
 	_, target, has := strings.Cut(first, "@")
 	return !has || strings.EqualFold(target, username)
+}
+
+// DisableableList is the set of commands /disable accepts, in the order Rose
+// lists them.
+var DisableableList = []string{
+	"adminlist", "antiflood", "antifloodtimer", "approval", "connect", "fedadmins",
+	"fedinfo", "fedsubs", "filters", "flood", "floodtimer", "help", "id", "info",
+	"kickme", "limits", "locks", "locktypes", "markdownhelp", "notes", "rules",
+	"runs", "saved", "warnings", "warns",
+}
+
+// Disableable reports whether /disable accepts the command name.
+func Disableable(name string) bool {
+	for _, n := range DisableableList {
+		if n == name {
+			return true
+		}
+	}
+	return false
+}
+
+// commandDisabled reports whether a disabled command must be ignored for the
+// sender, and deletes the message when the chat asked for that.
+func (b *Bot) commandDisabled(ctx context.Context, m *gogram.Message, name string) bool {
+	if m.ChatID >= 0 || !Disableable(name) {
+		return false
+	}
+	s := b.Store.Settings(m.ChatID)
+	if !s.Disabled[name] {
+		return false
+	}
+	if b.IsAdmin(ctx, m.ChatID, m.FromID) {
+		return s.DisableAdmin
+	}
+	if s.DisableDel {
+		b.DeleteMessages(ctx, m.ChatID, m.ID)
+	}
+	return true
 }
