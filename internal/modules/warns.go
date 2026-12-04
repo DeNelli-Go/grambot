@@ -51,7 +51,7 @@ func parseMode(args string) (mode string, secs int64, errText string) {
 		return mode, 0, ""
 	case "tban", "tmute":
 		if len(f) < 2 {
-			return "", 0, "You need to specify a time for temporary punishments, eg: /" + "warnmode " + mode + " 3d"
+			return "", 0, "Looks like you're trying to set a temporary value for warnings, but haven't specified a time; use /setwarnmode tban <timevalue>.\nExample time values: 4m = 4 minutes, 3h = 3 hours, 6d = 6 days, 5w = 5 weeks."
 		}
 		d, ok := parseDuration(f[1])
 		if !ok {
@@ -114,10 +114,11 @@ func warnUser(ctx context.Context, b *core.Bot, m *gogram.Message, chatID int64,
 			say(fmt.Sprintf("%d warnings, %s should have been %s, but I couldn't do it!", limit, mentionUser(u), word), nil)
 			return
 		}
-		out := fmt.Sprintf("%d warnings, %s has been %s!", limit, mentionUser(u), word)
-		for _, r := range reasons {
-			if r != "" {
-				out += "\n - " + esc(r)
+		out := fmt.Sprintf("That's %d/%d warnings; %s is %s!", n, limit, mentionUser(u), word)
+		if len(reasons) > 0 {
+			out += "\nReasons:"
+			for i, r := range reasons {
+				out += fmt.Sprintf("\n%d: %s", i+1, esc(r))
 			}
 		}
 		say(out, nil)
