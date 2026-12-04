@@ -20,12 +20,12 @@ import (
 
 // logCategories are the log categories in display order.
 var logCategories = []struct{ name, desc string }{
-	{"settings", "Changes to the chat settings, such as locks, welcome, rules and notes."}, // desc NOT CAPTURED
-	{"admin", "Admin actions: bans, mutes, kicks, warns, pins and purges."},
-	{"user", "Things users do: joins, leaves and reports."},
-	{"automated", "Actions the bot took on its own: antiflood, blocklists, captchas."},
-	{"reports", "User reports sent to the admins."},
-	{"other", "Everything else."},
+	{"settings", "Bot settings which can be toggled or edited - such as blocklists, welcomes, rules, etc."},
+	{"admin", "Admin actions - such as bans, mutes, kicks, and warns."},
+	{"user", "User actions - such as kickme, or joining/leaving."},
+	{"automated", "Automated admin actions taken after locks, blocklists, or antiflood have been triggered"},
+	{"reports", "Reports from users - through @admin, or /report."},
+	{"other", "Logs regarding extra features, such as notes and filters."},
 }
 
 func validLogCategory(s string) bool {
@@ -140,7 +140,7 @@ func registerLogChannel(b *core.Bot) {
 		for _, c := range logCategories {
 			lines = append(lines, fmt.Sprintf("- <code>%s</code>: %s", c.name, esc(c.desc)))
 		}
-		htmlReply(ctx, m, "These are the currently supported log categories:\n"+strings.Join(lines, "\n"), nil) // NOT CAPTURED
+		htmlReply(ctx, m, "The following log categories are supported:\n"+strings.Join(lines, "\n")+"\nEnable or disable them to change what data is logged in your logchannel.", nil)
 	}))
 
 	toggle := func(on bool) func(ctx context.Context, m *gogram.Message, args string) {
