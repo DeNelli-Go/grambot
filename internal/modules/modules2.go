@@ -21,7 +21,7 @@ func registerFilters(b *core.Bot) {
 	b.OnCommand("filter", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		names, text := parseFilterArgs(args)
 		if len(names) == 0 {
-			m.Reply(ctx, "You didn't specify what to reply with!")
+			m.Reply(ctx, "You need to give the filter a name!")
 			return
 		}
 		caption, md, err := filterContent(ctx, b, m, text)
@@ -398,6 +398,9 @@ func registerTimed(b *core.Bot) {
 // timedArgs reads "<duration> [@user]" (or a reply plus "<duration>").
 func timedArgs(b *core.Bot, ctx context.Context, m *gogram.Message, args, action string) (int64, int64, string, error) {
 	f := strings.Fields(args)
+	if len(f) == 0 && m.ReplyToMessageID == 0 {
+		return 0, 0, "", fmt.Errorf("%s", noTargetText(m, args))
+	}
 	if len(f) == 0 {
 		return 0, 0, "", fmt.Errorf("You haven't specified a time to %s this user for!", action)
 	}
