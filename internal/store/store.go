@@ -108,6 +108,8 @@ type Settings struct {
 	Goodbye      bool   `json:"goodbye,omitempty"`
 	GoodbyeText  string `json:"goodbye_text,omitempty"`
 	CleanWelcome bool   `json:"clean_welcome,omitempty"` // delete the previous welcome/goodbye
+	// Log channel categories switched off with /nolog (Rose log channels module).
+	LogOff map[string]bool `json:"log_off,omitempty"`
 	// Blocklist (Rose blocklists module).
 	BlocklistMode     string            `json:"blocklist_mode,omitempty"`      // ""=delete only, else warn|ban|mute|kick|tban|tmute
 	BlocklistModeTime int64             `json:"blocklist_mode_time,omitempty"` // seconds for tban/tmute
