@@ -286,21 +286,47 @@ func registerFederations(b *core.Bot) {
 				m.Reply(ctx, noTargetText(m, args))
 				return
 			}
-			b.Store.FedMutate(f.ID, func(x *store.Fed) {
-				if on {
-					x.Admins = addInt64(x.Admins, u.ID)
-				} else if u.ID != x.Owner {
-					x.Admins = removeInt64(x.Admins, u.ID)
-				}
-			})
-			// NOT CAPTURED: success texts.
 			if on {
-				htmlReply(ctx, m, fmt.Sprintf("%s is now an admin of federation '%s'.", mentionUser(u), esc(f.Name)), nil)
-			} else {
-				htmlReply(ctx, m, fmt.Sprintf("%s is no longer an admin of federation '%s'.", mentionUser(u), esc(f.Name)), nil)
+				if f.IsAdmin(u.ID) {
+					htmlReply(ctx, m, fmt.Sprintf("%s is already an admin of %s.", mentionUser(u), esc(f.Name)), nil) // NOT CAPTURED
+					return
+				}
+				kb := gogram.NewInlineKeyboard().Row(
+					gogram.CallbackButton("Confirm", fmt.Sprintf("fprom_yes:%s:%d", f.ID, u.ID)),
+					gogram.CallbackButton("Cancel", fmt.Sprintf("fprom_no:%s:%d", f.ID, u.ID)))
+				htmlReply(ctx, m, fmt.Sprintf("Please get %s to confirm that they would like to be fed admin for %s", mentionUser(u), esc(f.Name)), kb)
+				return
 			}
+			if u.ID != f.Owner {
+				b.Store.FedMutate(f.ID, func(x *store.Fed) { x.Admins = removeInt64(x.Admins, u.ID) })
+			}
+			htmlReply(ctx, m, fmt.Sprintf("User %s is no longer an admin of %s (%s)", mentionUser(u), esc(f.Name), f.ID), nil)
 		}
 	}
+	b.OnCallbackQuery(func(ctx context.Context, q *gogram.CallbackQuery) {
+		verb, rest, _ := strings.Cut(string(q.Data), ":")
+		id, uidS, _ := strings.Cut(rest, ":")
+		uid, err := strconv.ParseInt(uidS, 10, 64)
+		f, ok := b.Store.Fed(id)
+		if err != nil || !ok {
+			q.Answer(ctx, fedNoSuchCheck, true)
+			return
+		}
+		if q.FromID != uid {
+			q.Answer(ctx, "Only the user being promoted can confirm this.", true) // NOT CAPTURED
+			return
+		}
+		if verb == "fprom_no" {
+			b.EditMessage(ctx, q.ChatID, q.MessageID, "Fed admin promotion has been cancelled.") // NOT CAPTURED
+			return
+		}
+		b.Store.FedMutate(f.ID, func(x *store.Fed) { x.Admins = addInt64(x.Admins, uid) })
+		u, _ := b.GetUser(ctx, uid)
+		if u == nil {
+			u = &gogram.User{ID: uid}
+		}
+		b.EditMessage(ctx, q.ChatID, q.MessageID, fmt.Sprintf("User %s is now an admin of %s (%s)", mentionUser(u), esc(f.Name), f.ID), gogram.Parse("html"))
+	}, "fprom_")
 	b.OnCommand("fpromote", promote(true))
 	b.OnCommand("fdemote", promote(false))
 
