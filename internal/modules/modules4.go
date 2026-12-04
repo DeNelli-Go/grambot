@@ -112,20 +112,6 @@ var trStrings = map[string]map[string]string{
 }
 
 func registerTranslations(b *core.Bot) {
-	b.OnCommand("setlang", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		lang := strings.ToLower(strings.TrimSpace(args))
-		if _, ok := trStrings["welcome_default"][lang]; !ok {
-			m.Reply(ctx, "Available: en, ml, hi")
-			return
-		}
-		s := b.Store.Settings(m.ChatID)
-		s.Lang = lang
-		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
-			m.Reply(ctx, "Could not save: "+err.Error())
-			return
-		}
-		m.Reply(ctx, "Language set to "+lang+".")
-	}))
 }
 
 // tr picks a chat's language string.
