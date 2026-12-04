@@ -269,3 +269,11 @@ func disabledLogCategories(s store.Settings) []string {
 	sort.Strings(out)
 	return out
 }
+
+// reasonExtra renders the optional reason line of a log entry.
+func reasonExtra(reason string) string {
+	if strings.TrimSpace(reason) == "" {
+		return ""
+	}
+	return "<b>Reason</b>: " + esc(reason)
+}
