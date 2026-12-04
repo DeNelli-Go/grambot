@@ -8,58 +8,12 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"sort"
 	"strings"
 	"time"
 
 	"github.com/shamilhabeebnelli/go-gram/gogram"
 	"github.com/shamilhabeebnelli/grambot/internal/core"
 )
-
-func registerDisable(b *core.Bot) {
-	b.OnCommand("disable", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		cmd := strings.ToLower(strings.TrimSpace(args))
-		if cmd == "" {
-			m.Reply(ctx, "Usage: /disable <command>")
-			return
-		}
-		s := b.Store.Settings(m.ChatID)
-		if s.Disabled == nil {
-			s.Disabled = map[string]bool{}
-		}
-		s.Disabled[cmd] = true
-		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
-			m.Reply(ctx, "Could not save: "+err.Error())
-			return
-		}
-		m.Reply(ctx, "Disabled /"+cmd+" here.")
-	}))
-	b.OnCommand("enable", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		cmd := strings.ToLower(strings.TrimSpace(args))
-		s := b.Store.Settings(m.ChatID)
-		delete(s.Disabled, cmd)
-		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
-			m.Reply(ctx, "Could not save: "+err.Error())
-			return
-		}
-		m.Reply(ctx, "Enabled /"+cmd+" here.")
-	}))
-	b.OnCommand("disabled", func(ctx context.Context, m *gogram.Message, _ string) {
-		s := b.Store.Settings(m.ChatID)
-		var out []string
-		for k, v := range s.Disabled {
-			if v {
-				out = append(out, "/"+k)
-			}
-		}
-		if len(out) == 0 {
-			m.Reply(ctx, "Nothing disabled here.")
-			return
-		}
-		sort.Strings(out)
-		m.Reply(ctx, "Disabled: "+strings.Join(out, ", "))
-	})
-}
 
 type rssFeed struct {
 	Channel struct {
