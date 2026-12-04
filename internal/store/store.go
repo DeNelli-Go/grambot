@@ -101,6 +101,9 @@ type Settings struct {
 	FloodTimerCount int    `json:"flood_timer_count,omitempty"` // timed flood: messages...
 	FloodTimerSecs  int64  `json:"flood_timer_secs,omitempty"`  // ...within this many seconds; 0 = off
 	ClearFlood      bool   `json:"clear_flood,omitempty"`       // delete every flooding message
+	// Disabling (Rose disabling module); Disabled itself is declared above.
+	DisableAdmin bool `json:"disable_admin,omitempty"` // disabled commands also stop for admins
+	DisableDel   bool `json:"disable_del,omitempty"`   // delete disabled commands used by non-admins
 }
 
 // Connection links a user's PM session to a group they administer.
