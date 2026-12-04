@@ -86,7 +86,7 @@ func registerAntiflood(b *core.Bot) {
 			text += fmt.Sprintf("\nConsecutive antiflood will apply to users sending %d consecutive messages or more.", s.FloodLimit)
 		}
 		if s.FloodTimerSecs > 0 {
-			text += fmt.Sprintf("\nTimed antiflood will apply to users sending %d messages in %s.", s.FloodTimerCount, humanDuration(s.FloodTimerSecs))
+			text += fmt.Sprintf("\nTimed antiflood will apply to users sending %d messages or more in less than %s.", s.FloodTimerCount, humanDuration(s.FloodTimerSecs))
 		}
 		text += fmt.Sprintf("\nUsers that flood will be %s.", modeWord(floodModeOf(s.FloodMode), s.FloodModeTime))
 		m.Reply(ctx, text)
@@ -136,11 +136,23 @@ func registerAntiflood(b *core.Bot) {
 				return
 			}
 			m.Reply(ctx, "Antiflood timer has been disabled in "+title)
-		case len(f) == 2:
+		case len(f) >= 2:
 			n, err := strconv.Atoi(f[0])
-			secs, ok := parseDuration(f[1])
-			if err != nil || n < 1 || !ok {
-				m.Reply(ctx, "I expected some arguments! Either off, or an integer and a time. eg: /setfloodtimer 10 30s")
+			if err != nil {
+				m.Reply(ctx, floodTimerUsage)
+				return
+			}
+			if n < 1 || n > 100 {
+				m.Reply(ctx, "Timed antiflood limits must be between 1 and 100")
+				return
+			}
+			secs, bad := parseFloodTime(f[1])
+			if bad != "" {
+				m.Reply(ctx, bad)
+				return
+			}
+			if secs < 3 || secs > 3600 {
+				m.Reply(ctx, "Timed antiflood has to be set to a value between 3 seconds and 1 hour.")
 				return
 			}
 			s.FloodTimerCount, s.FloodTimerSecs = n, secs
@@ -150,7 +162,7 @@ func registerAntiflood(b *core.Bot) {
 			}
 			m.Reply(ctx, fmt.Sprintf("The timed antiflood setting for %s has been updated to %d messages every %s.", title, n, humanDuration(secs)))
 		default:
-			m.Reply(ctx, "I expected some arguments! Either off, or an integer and a time. eg: /setfloodtimer 10 30s")
+			m.Reply(ctx, floodTimerUsage)
 		}
 	}))
 
@@ -179,7 +191,7 @@ func registerAntiflood(b *core.Bot) {
 		arg := strings.ToLower(strings.TrimSpace(args))
 		if arg == "" {
 			if s.ClearFlood {
-				m.Reply(ctx, fmt.Sprintf("Antiflood clearing is currently enabled in %s.\nWhen someone floods, all of the flooding messages will be deleted.", title))
+				m.Reply(ctx, fmt.Sprintf("Antiflood clearing is currently enabled in %s.\nWhen someone floods, all their flood messages will be deleted.", title))
 			} else {
 				m.Reply(ctx, fmt.Sprintf("Antiflood clearing is currently disabled in %s.\nWhen someone floods, only the messages above the limit will be deleted.", title))
 			}
@@ -241,4 +253,24 @@ func registerAntiflood(b *core.Bot) {
 		}
 		htmlReply(ctx, m, fmt.Sprintf("%s has been %s for flooding.", name, modeWord(mode, s.FloodModeTime)), nil)
 	})
+}
+
+const floodTimerUsage = "I expected some arguments! Please provide a time, and a count of messages after which to trigger flood. eg: /setfloodtimer 10 30s. To disable, simply use /setfloodtimer off"
+
+// parseFloodTime reads "<number><unit>" and returns seconds, or Rose's error
+// text. The number is checked before the unit, as Rose does.
+func parseFloodTime(s string) (int64, string) {
+	if len(s) < 2 {
+		return 0, fmt.Sprintf("'%s' isn't a valid time - %s is not a valid time char; expected one of w/d/h/m (weeks, days, hours, minutes)", s, s)
+	}
+	num, unit := s[:len(s)-1], s[len(s)-1:]
+	n, err := strconv.ParseInt(num, 10, 64)
+	if err != nil || n < 0 {
+		return 0, fmt.Sprintf("'%s' isn't a valid time - %s is not a valid number", s, num)
+	}
+	mult := map[string]int64{"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}[unit]
+	if mult == 0 {
+		return 0, fmt.Sprintf("'%s' isn't a valid time - %s is not a valid time char; expected one of w/d/h/m (weeks, days, hours, minutes)", s, unit)
+	}
+	return n * mult, ""
 }
