@@ -269,50 +269,75 @@ func since(ts int64) string {
 	return fmt.Sprintf("%d hours", int(d.Hours()))
 }
 
-func registerUserInfo(b *core.Bot) {
-	b.OnCommand("info", func(ctx context.Context, m *gogram.Message, args string) {
-		id, err := b.ResolveUser(ctx, m, args)
-		if err != nil {
-			id = m.FromID
-		}
-		u, err := b.GetUser(ctx, id)
-		if err != nil {
-			m.Reply(ctx, "Could not fetch that user.")
-			return
-		}
-		var sb strings.Builder
-		fmt.Fprintf(&sb, "User info:\nID: %d\nFirst Name: %s", u.ID, esc(u.FirstName))
-		if u.Username != "" {
-			fmt.Fprintf(&sb, "\nUsername: @%s", esc(u.Username))
-		}
-		fmt.Fprintf(&sb, "\nUser link: <a href=\"tg://user?id=%d\">link</a>", u.ID)
+// userInfoText is Rose's "User info" block.
+func userInfoText(ctx context.Context, b *core.Bot, m *gogram.Message, u *gogram.User) string {
+	var sb strings.Builder
+	fmt.Fprintf(&sb, "<b>User info</b>:\n<b>ID</b>: <code>%d</code>\n<b>First Name</b>: %s", u.ID, esc(u.FirstName))
+	if u.LastName != "" {
+		fmt.Fprintf(&sb, "\n<b>Last Name</b>: %s", esc(u.LastName))
+	}
+	if u.Username != "" {
+		fmt.Fprintf(&sb, "\n<b>Username</b>: <a href=\"https://t.me/%s\">@%s</a>", esc(u.Username), esc(u.Username))
+	}
+	fmt.Fprintf(&sb, "\n<b>User link</b>: <a href=\"tg://user?id=%d\">link</a>", u.ID)
+	if m.ChatID < 0 {
 		status := "member"
-		if m.ChatID < 0 && b.IsAdmin(ctx, m.ChatID, u.ID) {
+		if b.IsCreator(ctx, m.ChatID, u.ID) {
+			status = "creator" // NOT CAPTURED
+		} else if b.IsAdmin(ctx, m.ChatID, u.ID) {
 			status = "admin"
 		}
-		fmt.Fprintf(&sb, "\nStatus: %s", status)
-		htmlReply(ctx, m, sb.String(), nil)
+		fmt.Fprintf(&sb, "\n<b>Status</b>: <code>%s</code>", status)
+	}
+	return sb.String()
+}
+
+const noSuchUserText = "Could not find a user by this name; are you sure I have seen them before?"
+
+func registerUserInfo(b *core.Bot) {
+	b.OnCommand("info", func(ctx context.Context, m *gogram.Message, args string) {
+		id := m.FromID
+		if strings.TrimSpace(args) != "" || m.ReplyToMessageID != 0 {
+			rid, err := b.ResolveUser(ctx, m, args)
+			if err != nil {
+				m.Reply(ctx, noSuchUserText)
+				return
+			}
+			id = rid
+		}
+		u, err := b.GetUser(ctx, id)
+		if err != nil || u == nil {
+			m.Reply(ctx, noSuchUserText)
+			return
+		}
+		htmlReply(ctx, m, userInfoText(ctx, b, m, u), nil)
 	})
 	b.OnCommand("id", func(ctx context.Context, m *gogram.Message, args string) {
-		if id, err := b.ResolveUser(ctx, m, args); err == nil && id != m.FromID {
-			name := "That user"
-			if u, uerr := b.GetUser(ctx, id); uerr == nil && u != nil && u.FirstName != "" {
-				name = u.FirstName
+		if strings.TrimSpace(args) != "" || m.ReplyToMessageID != 0 {
+			rid, err := b.ResolveUser(ctx, m, args)
+			if err != nil {
+				m.Reply(ctx, noSuchUserText)
+				return
 			}
-			htmlReply(ctx, m, fmt.Sprintf("%s's id is <code>%d</code>.", esc(name), id), nil)
+			if u, uerr := b.GetUser(ctx, rid); uerr == nil && u != nil {
+				htmlReply(ctx, m, userInfoText(ctx, b, m, u), nil)
+				return
+			}
+			m.Reply(ctx, noSuchUserText)
 			return
 		}
 		if m.ChatID > 0 {
 			htmlReply(ctx, m, fmt.Sprintf("Your id is <code>%d</code>.", m.FromID), nil)
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("This chat's ID is: %d", m.ChatID))
+		name := firstName(ctx, b, m.FromID)
+		htmlReply(ctx, m, fmt.Sprintf("User %s's ID is <code>%d</code>.", esc(name), m.FromID), nil)
 	})
 }
 
 func registerReports(b *core.Bot) {
 	b.OnCommand("report", func(ctx context.Context, m *gogram.Message, args string) {
-		if m.ChatID > 0 {
+		if m.ChatID > 0 || b.Store.Settings(m.ChatID).ReportsOff {
 			return
 		}
 		reason := strings.TrimSpace(args)
