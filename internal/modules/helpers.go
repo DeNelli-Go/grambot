@@ -129,7 +129,9 @@ func needScopedAdmin(b *core.Bot, h func(ctx context.Context, m *gogram.Message,
 			return
 		}
 		if !b.IsAdmin(ctx, chatID, m.FromID) {
-			m.Reply(ctx, "You need to be an admin to do that.")
+			if !b.Store.Settings(chatID).AdminErrorOff {
+				m.Reply(ctx, "You need to be an admin to do that.")
+			}
 			return
 		}
 		h(ctx, m, args)
