@@ -73,44 +73,58 @@ func registerGBan(b *core.Bot) {
 }
 
 func registerLocks(b *core.Bot) {
+	lockArgs := func(args string) (valid, bad []string) {
+		for _, w := range strings.Fields(strings.ToLower(args)) {
+			if validLock(w) {
+				valid = append(valid, w)
+			} else {
+				bad = append(bad, w)
+			}
+		}
+		return
+	}
 	b.OnCommand("lock", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		what := strings.ToLower(strings.TrimSpace(args))
-		if what == "" {
+		if strings.TrimSpace(args) == "" {
 			m.Reply(ctx, "Failed to check for custom lock action: empty lock action input")
 			return
 		}
-		if !validLock(what) {
-			m.Reply(ctx, "Unknown lock types:\n- "+what+"\nCheck /locktypes!")
+		valid, bad := lockArgs(args)
+		if len(bad) > 0 {
+			m.Reply(ctx, "Unknown lock types:\n- "+strings.Join(bad, "\n- ")+"\nCheck /locktypes!")
 			return
 		}
 		s := b.Store.Settings(m.ChatID)
 		if s.Locks == nil {
 			s.Locks = map[string]bool{}
 		}
-		s.Locks[what] = true
+		for _, w := range valid {
+			s.Locks[w] = true
+		}
 		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
-		m.Reply(ctx, "Locked "+what+".")
+		m.Reply(ctx, "Locked "+strings.Join(valid, ", ")+".")
 	}))
 	b.OnCommand("unlock", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		what := strings.ToLower(strings.TrimSpace(args))
-		if what == "" {
+		if strings.TrimSpace(args) == "" {
 			m.Reply(ctx, "You haven't specified a type to unlock.")
 			return
 		}
-		if !validLock(what) {
-			m.Reply(ctx, "Unknown lock types:\n- "+what+"\nCheck /locktypes!")
+		valid, bad := lockArgs(args)
+		if len(bad) > 0 {
+			m.Reply(ctx, "Unknown lock types:\n- "+strings.Join(bad, "\n- ")+"\nCheck /locktypes!")
 			return
 		}
 		s := b.Store.Settings(m.ChatID)
-		delete(s.Locks, what)
+		for _, w := range valid {
+			delete(s.Locks, w)
+		}
 		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
-		m.Reply(ctx, "Unlocked "+what+".")
+		m.Reply(ctx, "Unlocked "+strings.Join(valid, ", ")+".")
 	}))
 	b.OnCommand("locks", func(ctx context.Context, m *gogram.Message, _ string) {
 		s := b.Store.Settings(m.ChatID)
@@ -135,11 +149,15 @@ func registerLocks(b *core.Bot) {
 			return
 		}
 		s := b.Store.Settings(m.ChatID)
-		kind := m.MediaType
-		if kind == "" && strings.Contains(m.Text, "://") {
-			kind = "url"
+		kinds := lockKinds(m.Text, m.Entities, m.MediaType, m.Raw, m.ViaBotID)
+		kind := ""
+		for _, name := range roseLockTypes {
+			if s.Locks[name] && kinds[name] {
+				kind = name
+				break
+			}
 		}
-		if s.Locks[kind] && !b.Store.IsApproved(m.ChatID, m.FromID) {
+		if kind != "" && !b.Store.IsApproved(m.ChatID, m.FromID) {
 			b.DeleteMessages(ctx, m.ChatID, m.ID)
 			if s.LockWarns {
 				if u, err := b.GetUser(ctx, m.FromID); err == nil && u != nil {
@@ -179,7 +197,7 @@ func lockTypes() []string {
 }
 
 func validLock(s string) bool {
-	for _, t := range lockTypes() {
+	for _, t := range roseLockTypes {
 		if t == s {
 			return true
 		}
