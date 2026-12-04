@@ -162,33 +162,6 @@ func registerAdmin(b *core.Bot) {
 	})
 }
 
-func registerPurge(b *core.Bot) {
-	b.OnCommand("purge", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		if m.ReplyToMessageID == 0 {
-			m.Reply(ctx, "Reply to the first message to purge from.")
-			return
-		}
-		ids := make([]int, 0, m.ID-m.ReplyToMessageID+1)
-		for i := m.ReplyToMessageID; i <= m.ID; i++ {
-			ids = append(ids, i)
-		}
-		if _, err := b.DeleteMessages(ctx, m.ChatID, ids...); err != nil {
-			m.Reply(ctx, "Purge failed: "+err.Error())
-			return
-		}
-		m.Reply(ctx, fmt.Sprintf("Purged %d messages.", len(ids)), gogram.Silent())
-	}))
-	b.OnCommand("del", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		if m.ReplyToMessageID == 0 {
-			m.Reply(ctx, "Reply to the message to delete.")
-			return
-		}
-		if _, err := b.DeleteMessages(ctx, m.ChatID, m.ReplyToMessageID, m.ID); err != nil {
-			m.Reply(ctx, "Delete failed: "+err.Error())
-		}
-	}))
-}
-
 func registerAFK(b *core.Bot) {
 	b.OnCommand("afk", func(ctx context.Context, m *gogram.Message, args string) {
 		reason := strings.TrimSpace(args)
