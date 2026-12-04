@@ -101,7 +101,8 @@ func registerAntiraid(b *core.Bot) {
 		s := b.Store.Settings(m.ChatID)
 		arg := strings.TrimSpace(strings.ToLower(args))
 		if arg == "" {
-			m.Reply(ctx, fmt.Sprintf("The current raid time is: %s", humanDuration(raidDuration(s))))
+			d := humanDuration(raidDuration(s))
+			m.Reply(ctx, fmt.Sprintf("The raid mode duration in %s is %s.\nRaid mode will last %s, and then turn off automatically.", chatTitle(ctx, b, m.ChatID), d, d))
 			return
 		}
 		dur, ok := parseDuration(arg)
@@ -117,6 +118,15 @@ func registerAntiraid(b *core.Bot) {
 		m.Reply(ctx, fmt.Sprintf("Raid time set to %s.", humanDuration(dur)))
 	}))
 	b.OnCommand("raidactiontime", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+		if strings.TrimSpace(args) == "" {
+			cur := b.Store.Settings(m.ChatID).RaidActionTime
+			if cur <= 0 {
+				cur = 3600
+			}
+			d := humanDuration(cur)
+			m.Reply(ctx, fmt.Sprintf("The raid action duration in %s is %s.\nAny users joining during a raid will be temporarily banned for %s.", chatTitle(ctx, b, m.ChatID), d, d))
+			return
+		}
 		dur, ok := parseDuration(strings.TrimSpace(strings.ToLower(args)))
 		if !ok {
 			m.Reply(ctx, "That is not a valid time - use something like 1h or 30m.")
@@ -133,6 +143,15 @@ func registerAntiraid(b *core.Bot) {
 	b.OnCommand("autoantiraid", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		arg := strings.TrimSpace(strings.ToLower(args))
 		s := b.Store.Settings(m.ChatID)
+		if arg == "" {
+			// Disabled wording captured from Rose; enabled wording is NOT CAPTURED.
+			if s.AutoAntiraid == 0 {
+				m.Reply(ctx, fmt.Sprintf("Automatic antiraid is currently disabled in %s.", chatTitle(ctx, b, m.ChatID)))
+			} else {
+				m.Reply(ctx, fmt.Sprintf("Automatic antiraid is currently enabled in %s: raid mode starts after %d joins per minute.", chatTitle(ctx, b, m.ChatID), s.AutoAntiraid))
+			}
+			return
+		}
 		if arg == "off" || arg == "no" {
 			s.AutoAntiraid = 0
 		} else {
@@ -244,11 +263,12 @@ func captchaToggle(ctx context.Context, b *core.Bot, m *gogram.Message, args str
 	case "off", "no":
 		s.Captcha = false
 	default:
-		state := "disabled"
-		if s.Captcha {
-			state = "enabled"
+		// Rose's bare /captcha replies with the join-mute status text.
+		if s.WelcomeMute {
+			m.Reply(ctx, "Users will be muted when joining the chat.\nTo change this setting, try this command again followed by one of yes/no/on/off")
+		} else {
+			m.Reply(ctx, "Users will NOT be muted when joining the chat.\nTo change this setting, try this command again followed by one of yes/no/on/off")
 		}
-		m.Reply(ctx, fmt.Sprintf("CAPTCHAs are %s in %s.", state, chatTitle(ctx, b, m.ChatID)))
 		return
 	}
 	if err := b.Store.SetSettings(m.ChatID, s); err != nil {
@@ -275,15 +295,54 @@ func registerCaptcha(b *core.Bot) {
 		delete(pending[chat], user)
 	}
 
+	b.OnCommand("welcomemute", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+		s := b.Store.Settings(m.ChatID)
+		if strings.TrimSpace(args) == "" {
+			if s.WelcomeMute {
+				m.Reply(ctx, "Users will be muted when joining the chat.\nTo change this setting, try this command again followed by one of yes/no/on/off")
+			} else {
+				m.Reply(ctx, "Users will NOT be muted when joining the chat.\nTo change this setting, try this command again followed by one of yes/no/on/off")
+			}
+			return
+		}
+		v, ok := onOff(args)
+		if !ok {
+			m.Reply(ctx, yesNoText)
+			return
+		}
+		s.WelcomeMute = v
+		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
+			m.Reply(ctx, "Could not save: "+err.Error())
+			return
+		}
+		// NOT CAPTURED: acknowledgements.
+		if v {
+			m.Reply(ctx, "Users will be muted when joining the chat.")
+		} else {
+			m.Reply(ctx, "Users will NOT be muted when joining the chat.")
+		}
+	}))
 	b.OnCommand("captcha", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		captchaToggle(ctx, b, m, args)
 	}))
 	b.OnCommand("captchas", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		captchaToggle(ctx, b, m, args)
 	}))
-	b.OnCommand("captchamutetime", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+	captchaTimeCmd := func(ctx context.Context, m *gogram.Message, args string) {
 		arg := strings.TrimSpace(strings.ToLower(args))
 		s := b.Store.Settings(m.ChatID)
+		if arg == "" {
+			cur := "Users will stay muted until they use the CAPTCHA."
+			if s.CaptchaMuteTime > 0 {
+				cur = fmt.Sprintf("Users will be unmuted after %s if they haven't used the CAPTCHA.", humanDuration(s.CaptchaMuteTime))
+			}
+			note := ""
+			if !s.Captcha {
+				note = fmt.Sprintf("\nNote: CAPTCHAs are not currently enabled in %s.", chatTitle(ctx, b, m.ChatID))
+			}
+			m.Reply(ctx, cur+note+"\nTo change the CAPTCHA mute time, try this command again with a time value.\nExample time values: 4m = 4 minutes, 3h = 3 hours, 6d = 6 days, 5w = 5 weeks.")
+			return
+		}
 		if arg == "off" || arg == "no" {
 			s.CaptchaMuteTime = 0
 		} else {
@@ -303,7 +362,9 @@ func registerCaptcha(b *core.Bot) {
 		} else {
 			m.Reply(ctx, fmt.Sprintf("Users will be automatically unmuted after %s if they haven't solved the CAPTCHA.", humanDuration(s.CaptchaMuteTime)))
 		}
-	}))
+	}
+	b.OnCommand("captchamutetime", needAdmin(b, captchaTimeCmd))
+	b.OnCommand("captchatime", needAdmin(b, captchaTimeCmd))
 	b.OnCommand("captchamode", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		s := b.Store.Settings(m.ChatID)
 		mode := s.CaptchaMode
@@ -336,6 +397,15 @@ func registerCaptcha(b *core.Bot) {
 	}))
 	b.OnCommand("captchakick", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		s := b.Store.Settings(m.ChatID)
+		if strings.TrimSpace(args) == "" {
+			t := chatTitle(ctx, b, m.ChatID)
+			if s.CaptchaKick {
+				m.Reply(ctx, fmt.Sprintf("CAPTCHA kicks are currently enabled in %s. Users that don't complete their CAPTCHA will be kicked from the chat.\nTo change this setting, try this command again followed by one of yes/no/on/off", t))
+			} else {
+				m.Reply(ctx, fmt.Sprintf("CAPTCHA kicks are currently disabled in %s. Users that don't complete their CAPTCHA are allowed to stay in the chat, muted, and can complete the CAPTCHA whenever.\nTo change this setting, try this command again followed by one of yes/no/on/off", t))
+			}
+			return
+		}
 		switch strings.TrimSpace(strings.ToLower(args)) {
 		case "on", "yes":
 			s.CaptchaKick = true
@@ -433,6 +503,13 @@ func registerCaptcha(b *core.Bot) {
 		}
 		s := b.Store.Settings(m.ChatID)
 		if !s.Captcha {
+			if s.WelcomeMute {
+				for _, id := range joined {
+					if id != b.Me().ID && !b.IsAdmin(ctx, m.ChatID, id) {
+						_ = b.Mute(ctx, m.ChatID, id)
+					}
+				}
+			}
 			return
 		}
 		mode := s.CaptchaMode
