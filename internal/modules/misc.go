@@ -55,14 +55,14 @@ func registerMiscExtras(b *core.Bot) {
 	b.OnCommand("markdownhelp", func(ctx context.Context, m *gogram.Message, _ string) {
 		if m.ChatID < 0 {
 			kb := gogram.NewInlineKeyboard().Row(gogram.URLButton("Formatting help", fmt.Sprintf("https://t.me/%s?start=help", b.Me().Username)))
-			htmlReply(ctx, m, "Contact me in PM to get help with formatting.", kb) // NOT CAPTURED
+			htmlReply(ctx, m, "Contact me in PM for help on formatting!", kb)
 			return
 		}
 		htmlReply(ctx, m, helpPages["Formatting"], nil)
 	})
 	b.OnCommand("admincache", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
 		b.ClearAdminCache(m.ChatID)
-		m.Reply(ctx, "Admin cache refreshed!") // NOT CAPTURED
+		m.Reply(ctx, "I have refreshed my admin cache.")
 	}))
 }
 
