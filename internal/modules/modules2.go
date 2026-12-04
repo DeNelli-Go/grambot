@@ -370,6 +370,11 @@ func registerTimed(b *core.Bot) {
 			return
 		}
 		m.Reply(ctx, fmt.Sprintf("Banned! User will be banned for %s.", timeVal))
+		tu, _ := b.GetUser(ctx, id)
+		if tu == nil {
+			tu = &gogram.User{ID: id}
+		}
+		logAction(ctx, b, m, m.ChatID, "admin", "TBAN", tu, "<b>Time</b>: "+esc(timeVal)) // tag NOT CAPTURED
 	}))
 	b.OnCommand("tmute", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		dur, id, timeVal, err := timedArgs(b, ctx, m, args, "mute")
@@ -382,6 +387,11 @@ func registerTimed(b *core.Bot) {
 			return
 		}
 		m.Reply(ctx, fmt.Sprintf("Muted for %s!", timeVal))
+		tu, _ := b.GetUser(ctx, id)
+		if tu == nil {
+			tu = &gogram.User{ID: id}
+		}
+		logAction(ctx, b, m, m.ChatID, "admin", "TMUTE", tu, "<b>Time</b>: "+esc(timeVal)) // tag NOT CAPTURED
 	}))
 }
 
