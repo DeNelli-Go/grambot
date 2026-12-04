@@ -23,6 +23,7 @@ func Register(b *core.Bot) {
 	registerMutes(b)
 	registerWarns(b)
 	registerApprovals(b)
+	registerSilent(b)
 	registerNotes(b)
 	registerWelcome(b)
 	registerFilters(b)
