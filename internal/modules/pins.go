@@ -76,7 +76,7 @@ func registerPins(b *core.Bot) {
 		title := esc(chatTitle(ctx, b, m.ChatID))
 		p, err := b.PinnedMessage(ctx, m.ChatID)
 		if err != nil || p == nil {
-			htmlReply(ctx, m, fmt.Sprintf("There are no pinned messages in %s!", title), nil) // NOT CAPTURED
+			htmlReply(ctx, m, fmt.Sprintf("There is no pinned message in %s.", title), nil)
 			return
 		}
 		if l := msgLink(m.ChatID, p.ID); l != "" {
@@ -89,7 +89,7 @@ func registerPins(b *core.Bot) {
 
 	b.OnCommand("pin", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		if m.ReplyToMessageID == 0 {
-			m.Reply(ctx, "You need to reply to a message to pin it!") // NOT CAPTURED
+			m.Reply(ctx, "You need to reply to a message to pin it!")
 			return
 		}
 		mode := strings.ToLower(strings.TrimSpace(args))
@@ -109,7 +109,7 @@ func registerPins(b *core.Bot) {
 	b.OnCommand("permapin", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		raw := strings.TrimSpace(args)
 		if raw == "" {
-			m.Reply(ctx, "You need to give me something to pin!") // NOT CAPTURED
+			m.Reply(ctx, "Error pinning message: no message content given")
 			return
 		}
 		r := renderRose(raw, fillFor(ctx, b, m.FromID, m.ChatID))
@@ -137,7 +137,7 @@ func registerPins(b *core.Bot) {
 		}
 		p, err := b.PinnedMessage(ctx, m.ChatID)
 		if err != nil || p == nil {
-			m.Reply(ctx, "There are no pinned messages to unpin!") // NOT CAPTURED
+			m.Reply(ctx, "failed to unpin: unable to unpinChatMessage: Bad Request: message to unpin not found")
 			return
 		}
 		if err := b.UnpinMessage(ctx, m.ChatID, p.ID); err != nil {
