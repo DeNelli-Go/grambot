@@ -103,7 +103,7 @@ func registerConnections(b *core.Bot) {
 
 	b.OnCommand("disconnect", func(ctx context.Context, m *gogram.Message, _ string) {
 		if m.ChatID < 0 {
-			m.Reply(ctx, "This command works in PM.")
+			m.Reply(ctx, "You need to be in pm to use this.")
 			return
 		}
 		if _, ok := b.Store.Connection(m.FromID); !ok {
@@ -118,7 +118,7 @@ func registerConnections(b *core.Bot) {
 
 	b.OnCommand("connection", func(ctx context.Context, m *gogram.Message, _ string) {
 		if m.ChatID < 0 {
-			m.Reply(ctx, "This command works in PM.")
+			m.Reply(ctx, "You need to be in pm to use this.")
 			return
 		}
 		chatID, ok := b.Store.Connection(m.FromID)
@@ -131,7 +131,7 @@ func registerConnections(b *core.Bot) {
 
 	b.OnCommand("reconnect", func(ctx context.Context, m *gogram.Message, _ string) {
 		if m.ChatID < 0 {
-			m.Reply(ctx, "This command works in PM.")
+			m.Reply(ctx, "You need to be in pm to use this.")
 			return
 		}
 		kb := connHistoryKeyboard(ctx, b, m.FromID)
