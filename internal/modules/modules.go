@@ -39,6 +39,7 @@ func Register(b *core.Bot) {
 	registerLocks(b)
 	registerLogChannel(b)
 	registerDisable(b)
+	registerFederations(b)
 	registerRSS(b)
 	registerTranslations(b)
 	registerUsers(b)
