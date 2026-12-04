@@ -150,6 +150,30 @@ func registerLocks(b *core.Bot) {
 	})
 }
 
+// roseLockTypes is the full list Rose shows in /locktypes.
+var roseLockTypes = []string{"all", "album", "anonchannel", "audio", "bot", "botlink", "button", "cashtag", "checklist", "cjk", "collage", "command", "comment", "contact", "cyrillic", "document", "email", "emoji", "emojicustom", "emojigame", "emojionly", "externalreply", "forward", "forwardbot", "forwardchannel", "forwardstory", "forwarduser", "game", "gif", "guestbot", "inline", "invitelink", "location", "outsidereaction", "phone", "photo", "poll", "reaction", "richmessage", "rtl", "slideshow", "spoiler", "sticker", "stickeranimated", "stickerpremium", "text", "url", "video", "videonote", "voice", "widget", "zalgo"}
+
+func registerLockTypes(b *core.Bot) {
+	b.OnCommand("locktypes", func(ctx context.Context, m *gogram.Message, _ string) {
+		kb := gogram.NewInlineKeyboard()
+		for i := 0; i < len(roseLockTypes); i += 3 {
+			end := i + 3
+			if end > len(roseLockTypes) {
+				end = len(roseLockTypes)
+			}
+			var row []*gogram.Object
+			for _, t := range roseLockTypes[i:end] {
+				row = append(row, gogram.CallbackButton(t, "locktype:"+t))
+			}
+			kb.Row(row...)
+		}
+		htmlReply(ctx, m, "The available locktypes are:", kb)
+	})
+	b.OnCallbackQuery(func(ctx context.Context, q *gogram.CallbackQuery) {
+		q.Answer(ctx, "", false)
+	}, "locktype:")
+}
+
 func lockTypes() []string {
 	return []string{"photo", "video", "audio", "voice", "document", "sticker", "url"}
 }
