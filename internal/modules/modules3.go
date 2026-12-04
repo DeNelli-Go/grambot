@@ -6,80 +6,11 @@ import (
 	"context"
 	"fmt"
 	"sort"
-	"strconv"
 	"strings"
-	"sync"
-	"time"
 
 	"github.com/shamilhabeebnelli/go-gram/gogram"
 	"github.com/shamilhabeebnelli/grambot/internal/core"
 )
-
-func registerAntiflood(b *core.Bot) {
-	var mu sync.Mutex
-	last := map[int64]map[int64][]int64{} // chat -> user -> message times
-	limit := func(chat int64) int {
-		if n := b.Store.Settings(chat).FloodLimit; n > 0 {
-			return n
-		}
-		return 5
-	}
-	b.OnCommand("setflood", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		n, err := strconv.Atoi(strings.TrimSpace(args))
-		if err != nil || n < 0 {
-			m.Reply(ctx, "Usage: /setflood <number> (0 disables)")
-			return
-		}
-		s := b.Store.Settings(m.ChatID)
-		s.FloodLimit = n
-		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
-			m.Reply(ctx, "Could not save: "+err.Error())
-			return
-		}
-		m.Reply(ctx, fmt.Sprintf("Antiflood settings for %s have been updated to %d", chatTitle(ctx, b, m.ChatID), n))
-	}))
-	b.OnCommand("antiflood", func(ctx context.Context, m *gogram.Message, _ string) {
-		n := b.Store.Settings(m.ChatID).FloodLimit
-		if n <= 0 {
-			m.Reply(ctx, "This chat is not currently enforcing flood control.")
-			return
-		}
-		m.Reply(ctx, fmt.Sprintf("This chat is currently enforcing flood control after %d messages.", n))
-	})
-	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
-		if m.Out || m.Service || m.ChatID >= 0 || limit(m.ChatID) == 0 {
-			return
-		}
-		if b.IsAdmin(ctx, m.ChatID, m.FromID) {
-			return
-		}
-		now := time.Now().Unix()
-		mu.Lock()
-		times := last[m.ChatID][m.FromID]
-		cut := now - 5
-		keep := times[:0]
-		for _, t := range times {
-			if t >= cut {
-				keep = append(keep, t)
-			}
-		}
-		keep = append(keep, now)
-		if last[m.ChatID] == nil {
-			last[m.ChatID] = map[int64][]int64{}
-		}
-		last[m.ChatID][m.FromID] = keep
-		flooding := len(keep) > limit(m.ChatID)
-		if flooding {
-			last[m.ChatID][m.FromID] = nil
-		}
-		mu.Unlock()
-		if flooding {
-			if err := b.Mute(ctx, m.ChatID, m.FromID); err == nil {
-				m.Reply(ctx, fmt.Sprintf("Muted %d for flooding.", m.FromID), gogram.Silent())
-			}
-		}
-	})
-}
 
 func registerBlacklist(b *core.Bot) {
 	b.OnCommand("addblacklist", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
