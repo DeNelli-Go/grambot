@@ -202,7 +202,7 @@ func registerBans(b *core.Bot) {
 	}))
 	b.OnCommand("kickme", func(ctx context.Context, m *gogram.Message, _ string) {
 		if b.IsAdmin(ctx, m.ChatID, m.FromID) {
-			m.Reply(ctx, "I wish I could... but you're an admin.")
+			m.Reply(ctx, "Ha, I'm not kicking you, you're an admin! You're stuck with everyone here.")
 			return
 		}
 		if err := b.Kick(ctx, m.ChatID, m.FromID); err != nil {
