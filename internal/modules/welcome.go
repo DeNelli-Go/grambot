@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	defaultWelcome = "Welcome {first}!"
+	defaultWelcome = "Hey there {first}, and welcome to {chatname}! How are you?"
 	defaultGoodbye = "Nice knowing you!"
 	yesNoText      = "Your input was not recognised as one of: yes/no/on/off"
 )
@@ -56,6 +56,14 @@ func registerGreetings(b *core.Bot) {
 	b.OnCommand("welcome", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		f := strings.Fields(args)
 		s := b.Store.Settings(m.ChatID)
+		if len(f) == 1 && strings.EqualFold(f[0], "noformat") {
+			wt := s.WelcomeText
+			if wt == "" {
+				wt = defaultWelcome
+			}
+			m.Reply(ctx, wt)
+			return
+		}
 		if len(f) == 0 {
 			cap := "CAPTCHAs are disabled."
 			if s.Captcha {
@@ -102,6 +110,14 @@ func registerGreetings(b *core.Bot) {
 	b.OnCommand("goodbye", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		f := strings.Fields(args)
 		s := b.Store.Settings(m.ChatID)
+		if len(f) == 1 && strings.EqualFold(f[0], "noformat") {
+			gt := s.GoodbyeText
+			if gt == "" {
+				gt = defaultGoodbye
+			}
+			m.Reply(ctx, gt)
+			return
+		}
 		if len(f) == 0 {
 			if s.GoodbyeText == "" {
 				m.Reply(ctx, "No custom goodbye message has been set; members are bidden farewell with:")
