@@ -143,7 +143,13 @@ func registerWarns(b *core.Bot) {
 			m.Reply(ctx, "I'm not going to warn an admin!")
 			return
 		}
-		warnUser(ctx, b, m, m.ChatID, u, reasonAfterTarget(m, args), false)
+		reason := reasonAfterTarget(m, args)
+		warnUser(ctx, b, m, m.ChatID, u, reason, false)
+		extra := ""
+		if reason != "" {
+			extra = "<b>Reason</b>: " + esc(reason)
+		}
+		logAction(ctx, b, m, m.ChatID, "admin", "WARN", u, extra)
 	}))
 	b.OnCommand("dwarn", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		if m.ReplyToMessageID == 0 {
@@ -234,6 +240,7 @@ func registerWarns(b *core.Bot) {
 			return
 		}
 		htmlReply(ctx, m, fmt.Sprintf("Removed %s's last warn.", mentionUser(u)), nil)
+		logAction(ctx, b, m, m.ChatID, "admin", "RMWARN", u, "Last warn removed.") // text NOT CAPTURED
 	}))
 	for _, name := range []string{"resetwarn", "resetwarns"} {
 		b.OnCommand(name, needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
@@ -251,6 +258,7 @@ func registerWarns(b *core.Bot) {
 				return
 			}
 			htmlReply(ctx, m, fmt.Sprintf("User %s has had all their previous warns removed.", mentionUser(u)), nil)
+			logAction(ctx, b, m, m.ChatID, "admin", "RMWARN", u, "All warns removed.")
 		}))
 	}
 	registerWarnSettings(b)
