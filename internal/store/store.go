@@ -104,6 +104,10 @@ type Settings struct {
 	// Disabling (Rose disabling module); Disabled itself is declared above.
 	DisableAdmin bool `json:"disable_admin,omitempty"` // disabled commands also stop for admins
 	DisableDel   bool `json:"disable_del,omitempty"`   // delete disabled commands used by non-admins
+	// Greetings (Rose welcome/goodbye modules); Welcome and WelcomeText are above.
+	Goodbye      bool   `json:"goodbye,omitempty"`
+	GoodbyeText  string `json:"goodbye_text,omitempty"`
+	CleanWelcome bool   `json:"clean_welcome,omitempty"` // delete the previous welcome/goodbye
 	// Blocklist (Rose blocklists module).
 	BlocklistMode     string            `json:"blocklist_mode,omitempty"`      // ""=delete only, else warn|ban|mute|kick|tban|tmute
 	BlocklistModeTime int64             `json:"blocklist_mode_time,omitempty"` // seconds for tban/tmute
