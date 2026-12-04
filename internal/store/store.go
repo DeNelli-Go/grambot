@@ -104,6 +104,13 @@ type Settings struct {
 	// Disabling (Rose disabling module); Disabled itself is declared above.
 	DisableAdmin bool `json:"disable_admin,omitempty"` // disabled commands also stop for admins
 	DisableDel   bool `json:"disable_del,omitempty"`   // delete disabled commands used by non-admins
+	// Blocklist (Rose blocklists module).
+	BlocklistMode     string            `json:"blocklist_mode,omitempty"`      // ""=delete only, else warn|ban|mute|kick|tban|tmute
+	BlocklistModeTime int64             `json:"blocklist_mode_time,omitempty"` // seconds for tban/tmute
+	BlocklistNoDelete bool              `json:"blocklist_no_delete,omitempty"` // keep blocklisted messages
+	BlocklistReason   string            `json:"blocklist_reason,omitempty"`    // default reason
+	BlocklistReasons  map[string]string `json:"blocklist_reasons,omitempty"`   // per-trigger reason
+	Allowlist         []string          `json:"allowlist,omitempty"`
 }
 
 // Connection links a user's PM session to a group they administer.
