@@ -49,6 +49,7 @@ func Register(b *core.Bot) {
 	registerUsers(b)
 	registerExtras(b)
 	registerAntiraid(b)
+	registerLockTypes(b)
 	registerCaptcha(b)
 	registerHelp(b)
 	registerConnections(b)
