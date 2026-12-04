@@ -52,11 +52,13 @@ func registerRules(b *core.Bot) {
 		}
 		if save(ctx, m, func(s *store.Settings) { s.Rules = text }) {
 			htmlReply(ctx, m, fmt.Sprintf("New rules for %s set successfully!", esc(chatTitle(ctx, b, m.ChatID))), nil)
+			logAction(ctx, b, m, m.ChatID, "settings", "RULES", nil, "New rules have been set.\n\n"+esc(text))
 		}
 	}))
 	clear := func(ctx context.Context, m *gogram.Message, _ string) {
 		if save(ctx, m, func(s *store.Settings) { s.Rules = "" }) {
 			htmlReply(ctx, m, fmt.Sprintf("Rules for %s were successfully cleared!", esc(chatTitle(ctx, b, m.ChatID))), nil)
+			logAction(ctx, b, m, m.ChatID, "settings", "RULES", nil, "Rules have been reset.")
 		}
 	}
 	b.OnCommand("clearrules", needAdmin(b, clear))
@@ -119,7 +121,7 @@ func registerRules(b *core.Bot) {
 			return
 		}
 		if save(ctx, m, func(s *store.Settings) { s.RulesButton = name }) {
-			htmlReply(ctx, m, fmt.Sprintf("Updated the rules button name to: <code>%s</code>", esc(name)), nil) // NOT CAPTURED
+			htmlReply(ctx, m, "Updated the rules button name!", nil)
 		}
 	}))
 	b.OnCommand("resetrulesbutton", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
@@ -131,9 +133,9 @@ func registerRules(b *core.Bot) {
 	b.OnCommand("reports", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		if strings.TrimSpace(args) == "" {
 			if b.Store.Settings(m.ChatID).ReportsOff {
-				m.Reply(ctx, "Reports are currently disabled in this chat.") // NOT CAPTURED
+				htmlReply(ctx, m, "Reports are currently disabled in this chat.\nUsers will not be able to use the /report command or mention @admin.\n\nTo change this setting, try this command again, with one of the following args: yes/no/on/off", nil) // NOT CAPTURED
 			} else {
-				m.Reply(ctx, "Reports are currently enabled in this chat.") // NOT CAPTURED
+				htmlReply(ctx, m, "Reports are currently enabled in this chat.\nUsers can use the /report command, or mention <a href=\"https://t.me/admin\">@admin</a>, to tag all admins.\n\nTo change this setting, try this command again, with one of the following args: yes/no/on/off", nil)
 			}
 			return
 		}
@@ -154,9 +156,9 @@ func registerRules(b *core.Bot) {
 	b.OnCommand("privatenotes", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		if strings.TrimSpace(args) == "" {
 			if b.Store.Settings(m.ChatID).PrivateNotes {
-				m.Reply(ctx, "Private notes are currently on.") // NOT CAPTURED
+				m.Reply(ctx, "Your notes are currently being sent in private. Users will be given a button to get them in PM.") // NOT CAPTURED
 			} else {
-				m.Reply(ctx, "Private notes are currently off.") // NOT CAPTURED
+				m.Reply(ctx, "Your notes are currently being sent in the group.")
 			}
 			return
 		}
@@ -186,9 +188,9 @@ func registerAdminSettings(b *core.Bot) {
 		title := esc(chatTitle(ctx, b, m.ChatID))
 		if strings.TrimSpace(args) == "" {
 			if b.Store.Settings(m.ChatID).AnonAdmin { // NOT CAPTURED
-				htmlReply(ctx, m, fmt.Sprintf("%s currently lets anonymous admins run admin commands without a button.", title), nil)
+				htmlReply(ctx, m, fmt.Sprintf("%s currently allows all anonymous admins to use any admin command without restriction.", title), nil)
 			} else {
-				htmlReply(ctx, m, fmt.Sprintf("%s currently requires anonymous admins to press a button.", title), nil)
+				htmlReply(ctx, m, fmt.Sprintf("%s currently requires anonymous admins to press a button to confirm their permissions.", title), nil)
 			}
 			return
 		}
@@ -215,7 +217,11 @@ func registerAdminSettings(b *core.Bot) {
 			}
 		}
 		if strings.TrimSpace(args) == "" {
-			say(!b.Store.Settings(m.ChatID).AdminErrorOff) // NOT CAPTURED
+			if b.Store.Settings(m.ChatID).AdminErrorOff { // disabled wording NOT CAPTURED
+				htmlReply(ctx, m, fmt.Sprintf("%s currently has admin errors <code>disabled</code>. Admin commands from non admins will be ignored.", title), nil)
+			} else {
+				htmlReply(ctx, m, fmt.Sprintf("%s currently has admin errors <code>enabled</code>. Admin commands from non admins will be replied to, explaining why the command failed.", title), nil)
+			}
 			return
 		}
 		v, ok := strictBool(args)
