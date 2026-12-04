@@ -41,3 +41,18 @@ func TestFloodTimed(t *testing.T) {
 		t.Fatal("expired messages counted")
 	}
 }
+
+func TestParseFloodTime(t *testing.T) {
+	if n, bad := parseFloodTime("10s"); n != 10 || bad != "" {
+		t.Errorf("10s = %d %q", n, bad)
+	}
+	if n, _ := parseFloodTime("2m"); n != 120 {
+		t.Errorf("2m = %d", n)
+	}
+	if _, bad := parseFloodTime("10"); bad != "'10' isn't a valid time - 0 is not a valid time char; expected one of w/d/h/m (weeks, days, hours, minutes)" {
+		t.Errorf("10: %q", bad)
+	}
+	if _, bad := parseFloodTime("abc"); bad != "'abc' isn't a valid time - ab is not a valid number" {
+		t.Errorf("abc: %q", bad)
+	}
+}
