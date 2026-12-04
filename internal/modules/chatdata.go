@@ -96,7 +96,7 @@ func registerPurge(b *core.Bot) {
 	}))
 	b.OnCommand("del", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
 		if m.ReplyToMessageID == 0 {
-			m.Reply(ctx, "Reply to the message you want to delete.") // NOT CAPTURED
+			m.Reply(ctx, "Reply to a message to let me know what to delete.")
 			return
 		}
 		if _, err := b.DeleteMessages(ctx, m.ChatID, m.ReplyToMessageID, m.ID); err != nil {
