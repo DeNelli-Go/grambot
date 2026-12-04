@@ -118,6 +118,16 @@ type Settings struct {
 	BlocklistReason   string            `json:"blocklist_reason,omitempty"`    // default reason
 	BlocklistReasons  map[string]string `json:"blocklist_reasons,omitempty"`   // per-trigger reason
 	Allowlist         []string          `json:"allowlist,omitempty"`
+	// Pins, rules and toggles (Rose pin / rules / reports / notes modules).
+	AntiChannelPin bool   `json:"anti_channel_pin,omitempty"`
+	CleanLinked    bool   `json:"clean_linked,omitempty"`
+	PrivateRules   bool   `json:"private_rules,omitempty"`
+	RulesButton    string `json:"rules_button,omitempty"`
+	ReportsOff     bool   `json:"reports_off,omitempty"`
+	PrivateNotes   bool   `json:"private_notes,omitempty"`
+	AnonAdmin      bool   `json:"anon_admin,omitempty"`
+	AdminErrorOff  bool   `json:"admin_error_off,omitempty"`
+	LastPin        int    `json:"last_pin,omitempty"` // last message pinned through the bot, restored by antichannelpin
 }
 
 // Connection links a user's PM session to a group they administer.
