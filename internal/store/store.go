@@ -127,6 +127,7 @@ type Settings struct {
 	PrivateNotes   bool   `json:"private_notes,omitempty"`
 	AnonAdmin      bool   `json:"anon_admin,omitempty"`
 	AdminErrorOff  bool   `json:"admin_error_off,omitempty"`
+	ActionTopic    int    `json:"action_topic,omitempty"`
 	LastPin        int    `json:"last_pin,omitempty"` // last message pinned through the bot, restored by antichannelpin
 }
 
