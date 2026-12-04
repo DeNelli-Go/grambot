@@ -28,7 +28,7 @@ func Register(b *core.Bot) {
 	registerWelcome(b)
 	registerFilters(b)
 	registerAdmin(b)
-	registerPurge(b)
+	registerChatData(b)
 	registerAFK(b)
 	registerUserInfo(b)
 	registerReports(b)
