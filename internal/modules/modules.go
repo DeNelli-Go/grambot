@@ -56,6 +56,7 @@ func Register(b *core.Bot) {
 	registerCleaning(b)
 	registerExport(b)
 	registerImport(b)
+	registerSetLang(b)
 	registerOwnerLog(b)
 	registerPrivacy(b)
 }
