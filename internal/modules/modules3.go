@@ -12,57 +12,6 @@ import (
 	"github.com/shamilhabeebnelli/grambot/internal/core"
 )
 
-func registerBlacklist(b *core.Bot) {
-	b.OnCommand("addblacklist", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		word := strings.ToLower(strings.TrimSpace(args))
-		if word == "" {
-			m.Reply(ctx, "Usage: /addblacklist <word>")
-			return
-		}
-		if err := b.Store.AddBlacklist(m.ChatID, word); err != nil {
-			m.Reply(ctx, "Could not save: "+err.Error())
-			return
-		}
-		m.Reply(ctx, fmt.Sprintf("Blacklisted %q.", word))
-	}))
-	b.OnCommand("unblacklist", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		word := strings.ToLower(strings.TrimSpace(args))
-		ok, err := b.Store.DeleteBlacklist(m.ChatID, word)
-		if err != nil {
-			m.Reply(ctx, "Could not remove: "+err.Error())
-			return
-		}
-		if !ok {
-			m.Reply(ctx, "Not blacklisted.")
-			return
-		}
-		m.Reply(ctx, fmt.Sprintf("Removed %q from the blacklist.", word))
-	}))
-	b.OnCommand("blacklist", func(ctx context.Context, m *gogram.Message, _ string) {
-		words := b.Store.Blacklist(m.ChatID)
-		if len(words) == 0 {
-			m.Reply(ctx, "No blacklisted words here.")
-			return
-		}
-		m.Reply(ctx, "Blacklisted words:\n- "+strings.Join(words, "\n- "))
-	})
-	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
-		if m.Out || m.Service || m.Text == "" || m.ChatID >= 0 {
-			return
-		}
-		if b.Store.IsApproved(m.ChatID, m.FromID) || b.IsAdmin(ctx, m.ChatID, m.FromID) {
-			return
-		}
-		text := strings.ToLower(m.Text)
-		for _, w := range b.Store.Blacklist(m.ChatID) {
-			if strings.Contains(text, w) {
-				b.DeleteMessages(ctx, m.ChatID, m.ID)
-				return
-			}
-		}
-	})
-}
-
 func registerGBan(b *core.Bot) {
 	owner := func(h func(context.Context, *gogram.Message, string)) func(context.Context, *gogram.Message, string) {
 		return func(ctx context.Context, m *gogram.Message, args string) {
