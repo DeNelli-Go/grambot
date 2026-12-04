@@ -145,7 +145,7 @@ func registerCleaning(b *core.Bot) {
 	}))
 
 	b.OnCommand("cleancommandtypes", func(ctx context.Context, m *gogram.Message, _ string) {
-		m.Reply(ctx, "The command types which can be cleaned are:\n"+
+		m.Reply(ctx, "The following command types can be cleaned:\n"+
 			"- all: Delete ALL commands sent to the group.\n"+
 			"- admin: Delete any admin-only commands sent to the group (eg /ban, /mute, or any settings changes).\n"+
 			"- user: Delete any user commands sent to the group (eg /id, /info, or /get). These commands will also be cleaned when admins use them.\n"+
