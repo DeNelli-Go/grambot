@@ -64,7 +64,7 @@ func registerMisc(b *core.Bot) {
 	b.OnCommand("start", func(ctx context.Context, m *gogram.Message, args string) {
 		log.Printf("/start from %d in chat %d", m.FromID, m.ChatID)
 		if m.ChatID < 0 {
-			m.Reply(ctx, "Heya :) PM me if you have any questions on how to use me!")
+			m.Reply(ctx, greetStart(firstName(ctx, b, m.FromID), "group"))
 			return
 		}
 		if strings.TrimSpace(args) == "help" {
@@ -100,7 +100,7 @@ func registerMisc(b *core.Bot) {
 		kb := gogram.NewInlineKeyboard().Row(
 			gogram.URLButton("Add me to your chat!", fmt.Sprintf("https://t.me/%s?startgroup=true", b.Me().Username)),
 			gogram.URLButton("⭐ Get your own Clara", "https://github.com/shamilhabeebnelli"))
-		if _, err := m.Reply(ctx, startText, gogram.Parse("html"), gogram.DisablePreview(), gogram.Markup(kb.Object())); err != nil {
+		if _, err := m.Reply(ctx, greetStart(esc(firstName(ctx, b, m.FromID)), "pm"), gogram.Parse("html"), gogram.DisablePreview(), gogram.Markup(kb.Object())); err != nil {
 			log.Printf("/start reply to %d failed: %v", m.ChatID, err)
 		}
 	})
@@ -342,4 +342,20 @@ func registerNotes(b *core.Bot) {
 func registerWelcome(b *core.Bot) {
 	registerGreetings(b)
 	registerRules(b)
+}
+
+// greetStart personalises the /start greeting with the sender's first name.
+// where is "pm" for the private-chat text or "group" for the short group reply.
+func greetStart(first, where string) string {
+	first = strings.TrimSpace(first)
+	if where == "group" {
+		if first == "" {
+			return "Heya :) PM me if you have any questions on how to use me!"
+		}
+		return "Heya " + first + " :) PM me if you have any questions on how to use me!"
+	}
+	if first == "" {
+		return startText
+	}
+	return strings.Replace(startText, "Hey there! ", "Hi "+first+"! ", 1)
 }
