@@ -51,11 +51,10 @@ func registerMiscExtras(b *core.Bot) {
 		m.Reply(ctx, pickRun(rand.Intn(len(runStrings))))
 	})
 	b.OnCommand("limits", func(ctx context.Context, m *gogram.Message, _ string) {
-		// Layout captured from Rose; Clara has no caps, so the maximums are Rose's
-		// published defaults shown for format parity.
+		// Clara has no caps: counts are shown, and every limit is unlimited.
 		c := m.ChatID
-		m.Reply(ctx, fmt.Sprintf("Bot limits:\nPer-Group Limits:\nNotes: %d/1000\nRepeated Notes: 0/0\nFilters: %d/200\nBlocklist: %d/200\nAllowlist: %d/50\nApprovals: %d/1000\nLooking to increase these limits? Get your own bot at @%s.",
-			len(b.Store.NoteNames(c)), len(b.Store.FilterNames(c)), len(b.Store.Blacklist(c)), len(b.Store.Settings(c).Allowlist), len(b.Store.ApprovedUsers(c)), b.Me().Username))
+		m.Reply(ctx, fmt.Sprintf("Bot limits:\nPer-Group Limits:\nNotes: %d (unlimited)\nFilters: %d (unlimited)\nBlocklist: %d (unlimited)\nAllowlist: %d (unlimited)\nApprovals: %d (unlimited)",
+			len(b.Store.NoteNames(c)), len(b.Store.FilterNames(c)), len(b.Store.Blacklist(c)), len(b.Store.Settings(c).Allowlist), len(b.Store.ApprovedUsers(c))))
 	})
 	b.OnCommand("markdownhelp", func(ctx context.Context, m *gogram.Message, _ string) {
 		if m.ChatID < 0 {
