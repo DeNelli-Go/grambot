@@ -313,6 +313,9 @@ func registerReports(b *core.Bot) {
 		if m.ChatID > 0 || b.Store.Settings(m.ChatID).ReportsOff {
 			return
 		}
+		if m.ReplyToMessageID == 0 {
+			return // Rose ignores /report without a reply
+		}
 		reason := strings.TrimSpace(args)
 		admins, err := b.AdminList(ctx, m.ChatID)
 		if err != nil || len(admins) == 0 {
