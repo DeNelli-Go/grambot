@@ -42,6 +42,8 @@ func Register(b *core.Bot) {
 	registerFederations(b)
 	registerPins(b)
 	registerAdminSettings(b)
+	registerMiscExtras(b)
+	registerTopics(b)
 	registerRSS(b)
 	registerTranslations(b)
 	registerUsers(b)
@@ -305,7 +307,7 @@ func registerNotes(b *core.Bot) {
 		htmlReply(ctx, m, fmt.Sprintf("Note '<code>%s</code>' deleted!", esc(name)), nil)
 		logAction(ctx, b, m, scopedChat(b, m), "settings", "CLEARNOTE", nil, "<b>Note name</b>: "+esc(name))
 	}))
-	b.OnCommand("notes", func(ctx context.Context, m *gogram.Message, _ string) {
+	notesList := func(ctx context.Context, m *gogram.Message, _ string) {
 		names := b.Store.NoteNames(scopedChat(b, m))
 		if len(names) == 0 {
 			m.Reply(ctx, fmt.Sprintf("No notes in %s!", chatTitle(ctx, b, scopedChat(b, m))))
@@ -313,7 +315,9 @@ func registerNotes(b *core.Bot) {
 		}
 		sort.Strings(names)
 		m.Reply(ctx, fmt.Sprintf("List of notes in %s:\n - %s\nYou can retrieve these notes by using /get notename, or #notename", chatTitle(ctx, b, scopedChat(b, m)), strings.Join(names, "\n - ")))
-	})
+	}
+	b.OnCommand("notes", notesList)
+	b.OnCommand("saved", notesList)
 	// "#name" recalls a note.
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
 		if m.Out || !strings.HasPrefix(m.Text, "#") || strings.ContainsAny(m.Text, " \n") {
