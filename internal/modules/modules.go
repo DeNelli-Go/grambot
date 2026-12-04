@@ -272,7 +272,7 @@ func registerNotes(b *core.Bot) {
 		}
 		n, ok := b.Store.Note(scopedChat(b, m), name)
 		if !ok {
-			m.Reply(ctx, "This note does not exist!")
+			m.Reply(ctx, "Note not found.")
 			return
 		}
 		replyRose(ctx, b, m, n.Text, nil, scopedChat(b, m))
