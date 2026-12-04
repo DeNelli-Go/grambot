@@ -41,9 +41,22 @@ func registerApprovals(b *core.Bot) {
 		htmlReply(ctx, m, fmt.Sprintf("%s is no longer approved in %s.", mentionUser(u), esc(chatTitle(ctx, b, m.ChatID))), nil)
 	}))
 	b.OnCommand("approval", func(ctx context.Context, m *gogram.Message, args string) {
-		u, err := targetUser(ctx, b, m, args)
-		if err != nil {
-			m.Reply(ctx, noTargetText(m, args))
+		var u *gogram.User
+		if strings.TrimSpace(args) == "" && m.ReplyToMessageID == 0 {
+			u, _ = b.GetUser(ctx, m.FromID)
+			if u == nil {
+				u = &gogram.User{ID: m.FromID}
+			}
+		} else {
+			var err error
+			u, err = targetUser(ctx, b, m, args)
+			if err != nil {
+				m.Reply(ctx, noTargetText(m, args))
+				return
+			}
+		}
+		if !b.Store.IsApproved(m.ChatID, u.ID) && b.IsAdmin(ctx, m.ChatID, u.ID) {
+			htmlReply(ctx, m, fmt.Sprintf("Looks like %s is approved by default. This is likely because they're admin, or the linked channel.", mentionUser(u)), nil)
 			return
 		}
 		if b.Store.IsApproved(m.ChatID, u.ID) {
