@@ -25,6 +25,7 @@ reply texts, keyboards and settings screens are matched against live captures.
 - Topics (forums), `/disable` `/enable`, `/cleancommand`, connections, languages, reports, approvals, AFK, RSS
 - Misc: `/id` `/info` `/runs` `/limits` `/markdownhelp`
 - Owner override: ids in `GRAMBOT_OWNERS` count as admins everywhere
+- Translations: every built-in reply, button and help page is translated into the 40 picker languages (`/setlang`), with catalogs in `internal/i18n/locales/<code>.json`. Placeholders and HTML are kept, admin-written custom text is never translated, and a missing key falls back to English. The translations are machine generated (NLLB-200), so wording is not native-quality.
 
 ## Known gaps
 
