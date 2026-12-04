@@ -35,7 +35,7 @@ func registerApprovals(b *core.Bot) {
 			return
 		}
 		if !ok {
-			htmlReply(ctx, m, fmt.Sprintf("%s isn't approved yet!", mentionUser(u)), nil)
+			m.Reply(ctx, u.FirstName+" isn't approved yet!")
 			return
 		}
 		htmlReply(ctx, m, fmt.Sprintf("%s is no longer approved in %s.", mentionUser(u), esc(chatTitle(ctx, b, m.ChatID))), nil)
