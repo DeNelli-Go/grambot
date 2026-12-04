@@ -1,8 +1,8 @@
 package modules
 
-// /setlang shows Rose's language picker. Clara has real translations for
-// English, Malayalam and Hindi; every other entry answers with a clear
-// fallback to English and leaves the chat language unchanged.
+// /setlang shows Rose's language picker. Every language in the picker has
+// real strings in trStrings (translations.go), so tapping any button switches
+// the chat language. tr() falls back to English for anything missing.
 
 import (
 	"context"
@@ -29,16 +29,22 @@ var langPicker = []langOption{
 	{"🇺🇿", "UZ", "o‘zbek"}, {"🇻🇳", "VI", "Tiếng Việt"}, {"🇨🇳", "ZH-CN", "中文"}, {"🇹🇼", "ZH-TW", "繁體中文"},
 }
 
-// translatedLang maps a picker code (or a plain argument) to a language Clara
-// has real strings for. ok is false when Clara would fall back to English.
+// translatedLang maps a picker code (or a plain argument) to the trStrings
+// language key Clara uses for it. ok is false for a code not in the picker.
 func translatedLang(code string) (lang string, ok bool) {
 	switch strings.ToLower(strings.TrimSpace(code)) {
 	case "en", "en-gb", "en-us":
 		return "en", true
+	case "en-pt":
+		return "en-pt", true
 	case "ml", "ml-in":
 		return "ml", true
-	case "hi":
-		return "hi", true
+	case "ar", "az", "be", "bg", "ca", "de", "el", "es", "es-ar", "es-co",
+		"fa", "fi", "fil", "fr", "he", "hi", "hu", "id", "it", "ko", "ms",
+		"nl", "pl", "pt", "pt-br", "ro", "ru", "sr", "sr-cs", "ta", "te",
+		"tr", "uk", "uz", "vi", "zh-cn", "zh-tw":
+		l := strings.ToLower(strings.TrimSpace(code))
+		return l, true
 	}
 	return "", false
 }
@@ -55,6 +61,16 @@ func langPickerKeyboard() *gogram.InlineKeyboard {
 	return kb
 }
 
+// setChatLang saves lang as the chat's language and reports in that language.
+func setChatLang(b *core.Bot, chat int64, lang, code string) string {
+	s := b.Store.Settings(chat)
+	s.Lang = lang
+	if err := b.Store.SetSettings(chat, s); err != nil {
+		return "Could not save: " + err.Error()
+	}
+	return fmt.Sprintf(langStr(lang, "language_set"), strings.ToUpper(code))
+}
+
 func registerSetLang(b *core.Bot) {
 	b.OnCommand("setlang", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		if strings.TrimSpace(args) == "" {
@@ -63,16 +79,10 @@ func registerSetLang(b *core.Bot) {
 		}
 		lang, ok := translatedLang(args)
 		if !ok {
-			m.Reply(ctx, "That language isn't translated yet, so I'll keep using English. Translated: en, ml, hi.") // NOT CAPTURED
+			m.Reply(ctx, "I don't know that language. Try /setlang to pick one.") // NOT CAPTURED
 			return
 		}
-		s := b.Store.Settings(m.ChatID)
-		s.Lang = lang
-		if err := b.Store.SetSettings(m.ChatID, s); err != nil {
-			m.Reply(ctx, "Could not save: "+err.Error())
-			return
-		}
-		m.Reply(ctx, "Language set to "+lang+".") // NOT CAPTURED
+		m.Reply(ctx, setChatLang(b, m.ChatID, lang, args))
 	}))
 	b.OnCallbackQuery(func(ctx context.Context, q *gogram.CallbackQuery) {
 		if !b.IsAdmin(ctx, q.ChatID, q.FromID) {
@@ -82,16 +92,9 @@ func registerSetLang(b *core.Bot) {
 		code := strings.TrimPrefix(string(q.Data), "setlang:")
 		lang, ok := translatedLang(code)
 		if !ok {
-			// NOT CAPTURED: Rose switches language; Clara has no strings for it.
-			q.Answer(ctx, "This language isn't translated yet. I'll keep using English.", true)
+			q.Answer(ctx, "Unknown language.", true) // NOT CAPTURED
 			return
 		}
-		s := b.Store.Settings(q.ChatID)
-		s.Lang = lang
-		if err := b.Store.SetSettings(q.ChatID, s); err != nil {
-			q.Answer(ctx, "Could not save.", true)
-			return
-		}
-		b.EditMessage(ctx, q.ChatID, q.MessageID, "Language set to "+strings.ToUpper(code)+".") // NOT CAPTURED
+		b.EditMessage(ctx, q.ChatID, q.MessageID, setChatLang(b, q.ChatID, lang, code))
 	}, "setlang:")
 }
