@@ -135,6 +135,6 @@ func findFilter(names []string, text string) (string, bool) {
 // a confirmation with stacked buttons.
 func registerStopAll(b *core.Bot) {
 	confirmAll(b, "stopall", "Are you sure you would like to stop ALL filters in %s? This action cannot be undone.",
-		"Delete all filters", "stopall", "Deleted all chat filters.", "Cancelled",
+		"Delete all filters", "stopall", "Deleted all chat filters.", "Stopping of all filters has been cancelled.",
 		func(ctx context.Context, chat int64) { b.Store.DeleteAllFilters(chat) })
 }
