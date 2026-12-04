@@ -288,7 +288,7 @@ func registerFederations(b *core.Bot) {
 			}
 			if on {
 				if f.IsAdmin(u.ID) {
-					htmlReply(ctx, m, fmt.Sprintf("%s is already an admin of %s.", mentionUser(u), esc(f.Name)), nil) // NOT CAPTURED
+					htmlReply(ctx, m, fmt.Sprintf("%s is already an admin in %s!", mentionUser(u), esc(f.Name)), nil)
 					return
 				}
 				kb := gogram.NewInlineKeyboard().Row(
