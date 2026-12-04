@@ -105,22 +105,12 @@ func checkFeed(b *core.Bot, chat int64, url string) {
 	}
 }
 
-var trStrings = map[string]map[string]string{
-	"welcome_default": {"en": "Welcome!", "ml": "സ്വാഗതം!", "hi": "स्वागत है!"},
-	"now_afk":         {"en": "You are now AFK.", "ml": "നിങ്ങൾ ഇപ്പോൾ AFK ആണ്.", "hi": "आप अब AFK हैं."},
-	"banned":          {"en": "Banned.", "ml": "ബാൻ ചെയ്തു.", "hi": "बैन किया."},
-}
-
 func registerTranslations(b *core.Bot) {
 }
 
 // tr picks a chat's language string.
 func tr(b *core.Bot, chat int64, key string) string {
-	lang := b.Store.Settings(chat).Lang
-	if v, ok := trStrings[key][lang]; ok {
-		return v
-	}
-	return trStrings[key]["en"]
+	return langStr(b.Store.Settings(chat).Lang, key)
 }
 
 func registerUsers(b *core.Bot) {
