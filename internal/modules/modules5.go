@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DeNelli-Go/go-gram/gogram"
+	"denelli.in/gogram/gogram"
 	"github.com/DeNelli-Go/grambot/internal/core"
 	"github.com/DeNelli-Go/grambot/internal/store"
 )

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DeNelli-Go/go-gram/gogram"
+	"denelli.in/gogram/gogram"
 )
 
 func TestEsc(t *testing.T) {

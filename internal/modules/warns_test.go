@@ -3,7 +3,7 @@ package modules
 import (
 	"testing"
 
-	"github.com/DeNelli-Go/go-gram/gogram"
+	"denelli.in/gogram/gogram"
 )
 
 func TestParseMode(t *testing.T) {

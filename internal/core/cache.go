@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DeNelli-Go/go-gram/gogram"
+	"denelli.in/gogram/gogram"
 )
 
 // Every Telegram round trip from a hosted server costs a few hundred

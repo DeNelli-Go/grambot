@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/DeNelli-Go/go-gram/gogram"
+	"denelli.in/gogram/gogram"
 )
 
 var (

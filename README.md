@@ -1,7 +1,7 @@
 # grambot
 
 A group management bot for Telegram, in the spirit of the classic tgbot -
-but built fully in Go on [go-gram](https://github.com/DeNelli-Go/go-gram),
+but built fully in Go on [go-gram](https://denelli.in/gogram),
 our own MTProto client. No Bot API server: the bot talks MTProto directly.
 
 ## Features
