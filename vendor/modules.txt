@@ -1,7 +1,6 @@
-# denelli.in/gogram v0.0.0 => ../go
+# denelli.in/gogram v0.2.0
 ## explicit; go 1.24
 denelli.in/gogram/gogram
 denelli.in/gogram/internal/mtproto
 denelli.in/gogram/secret
 denelli.in/gogram/tl
-# denelli.in/gogram => ../go
