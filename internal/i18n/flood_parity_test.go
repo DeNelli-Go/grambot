@@ -16,3 +16,12 @@ func TestFloodMuteLineMatchesRose(t *testing.T) {
 		}
 	}
 }
+
+// Rose's flood reply for ban mode (hi), captured live.
+func TestFloodBanLineMatchesRoseHi(t *testing.T) {
+	want := "मुझे आपकी flooding पसंद नहीं ' है। Anna प्रतिबंधित हो गया है."
+	got := Translate("hi", "Yeah, I don't like your flooding. Anna has been banned.")
+	if got != want {
+		t.Errorf("hi: got %q want %q", got, want)
+	}
+}
