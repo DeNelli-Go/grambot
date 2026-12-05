@@ -10,15 +10,11 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
-      - name: Move to the DeNelli-Go modules
+      - name: Move to the DeNelli-Go module paths
         run: |
-          git rm -r -q vendor
+          mkdir -p vendor/github.com/DeNelli-Go
+          git mv vendor/github.com/shamilhabeebnelli/go-gram vendor/github.com/DeNelli-Go/go-gram
           grep -rlE "shamilhabeebnelli/(go-gram|grambot)" . --exclude-dir=.git --exclude-dir=.github | xargs sed -i -E 's#shamilhabeebnelli/(go-gram|grambot)#DeNelli-Go/\1#g'
-          sed -i '/^replace /d' go.mod
-          sed -i 's#DeNelli-Go/go-gram v0.0.0#DeNelli-Go/go-gram v0.1.0#' go.mod
-          GOFLAGS=-mod=mod go mod tidy
-          go mod vendor
-          gofmt -l . | grep -v '^vendor/' || true
           go build ./...
           go vet ./...
           go test ./... 2>&1 | tail -20
@@ -27,5 +23,5 @@ jobs:
           git config user.name "Shamil Habeeb Nelli"
           git config user.email "shamilhabeeb5@gmail.com"
           git add -A
-          git commit -m "Use github.com/DeNelli-Go/go-gram v0.1.0 and org module paths"
+          git commit -m "Move to github.com/DeNelli-Go/go-gram and DeNelli-Go/grambot module paths"
           git push origin HEAD:main
