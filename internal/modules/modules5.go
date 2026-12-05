@@ -264,8 +264,8 @@ func captchaToggle(ctx context.Context, b *core.Bot, m *gogram.Message, args str
 		s.Captcha = false
 	default:
 		// Rose's bare /captcha replies with the join-mute status text.
-		if s.WelcomeMute {
-			m.Reply(ctx, "Users will be muted when joining the chat.\nTo change this setting, try this command again followed by one of yes/no/on/off")
+		if s.Captcha {
+			m.Reply(ctx, "Before being allowed to speak, people will be asked to complete a CAPTCHA.\nTo change this setting, try this command again followed by one of yes/no/on/off")
 		} else {
 			m.Reply(ctx, "Users will NOT be muted when joining the chat.\nTo change this setting, try this command again followed by one of yes/no/on/off")
 		}
@@ -549,7 +549,10 @@ func registerCaptcha(b *core.Bot) {
 				continue
 			}
 			if err := b.Mute(ctx, m.ChatID, id); err != nil {
-				continue // no rights to mute; nothing to enforce
+				if captchaOwnsWelcome(ctx, b, m.ChatID, id) {
+					greetWithButton(ctx, m.ChatID, id, nil) // no rights to mute: just welcome
+				}
+				continue // nothing to enforce
 			}
 			u, _ := b.GetUser(ctx, id)
 			name := "there"
@@ -586,7 +589,7 @@ func registerCaptcha(b *core.Bot) {
 				answer = "human"
 				text = fmt.Sprintf("Welcome %s! Type the word \"human\" to prove you're not a bot.", name)
 			default:
-				kb = gogram.NewInlineKeyboard().Row(gogram.CallbackButton("✅ Click here to prove you're human", fmt.Sprintf("captcha:%d:%d:", m.ChatID, id)))
+				kb = gogram.NewInlineKeyboard().Row(gogram.CallbackButton("Click here to prove you're human", fmt.Sprintf("captcha:%d:%d:", m.ChatID, id)))
 			}
 			if s.CaptchaRules && s.Rules != "" {
 				if kb == nil {
@@ -594,20 +597,29 @@ func registerCaptcha(b *core.Bot) {
 				}
 				kb.Row(gogram.URLButton("📜 Rules", fmt.Sprintf("https://t.me/%s?start=%d", b.Me().Username, m.ChatID)))
 			}
-			opts := []gogram.SendOption{}
-			if kb != nil {
-				opts = append(opts, gogram.Markup(kb.Object()))
+			sentID := 0
+			if captchaOwnsWelcome(ctx, b, m.ChatID, id) && !(s.CaptchaRules && s.Rules != "") && s.CaptchaText == "" {
+				// Rose puts the button under the welcome message itself.
+				btn := gogram.CallbackButton("Click here to prove you're human", fmt.Sprintf("captcha:%d:%d:", m.ChatID, id))
+				sentID = greetWithButton(ctx, m.ChatID, id, btn)
 			}
-			sent, err := b.SendMessage(ctx, m.ChatID, text, opts...)
-			if err != nil {
-				b.Unmute(ctx, m.ChatID, id)
-				continue
+			if sentID == 0 {
+				opts := []gogram.SendOption{}
+				if kb != nil {
+					opts = append(opts, gogram.Markup(kb.Object()))
+				}
+				sent, err := b.SendMessage(ctx, m.ChatID, text, opts...)
+				if err != nil {
+					b.Unmute(ctx, m.ChatID, id)
+					continue
+				}
+				if sent != nil {
+					sentID = sent.ID
+				}
 			}
 			chat, user := m.ChatID, id
 			p := &pendingCaptcha{Answer: answer}
-			if sent != nil {
-				p.MsgID = sent.ID
-			}
+			p.MsgID = sentID
 			p.Timer = time.AfterFunc(time.Duration(kickIn)*time.Second, func() {
 				mu.Lock()
 				_, stillPending := pending[chat][user]
@@ -680,4 +692,18 @@ func registerCaptcha(b *core.Bot) {
 		}
 		b.DeleteMessages(ctx, chat, m.ID)
 	})
+}
+
+// captchaOwnsWelcome reports whether the join captcha sends the welcome
+// message itself (button mode with the welcome on), so the button sits under
+// the welcome like Rose's does and no second message is sent.
+func captchaOwnsWelcome(ctx context.Context, b *core.Bot, chat, user int64) bool {
+	s := b.Store.Settings(chat)
+	if !s.Captcha || !s.WelcomeOn() || greetWithButton == nil {
+		return false
+	}
+	if s.CaptchaMode != "" && s.CaptchaMode != "button" {
+		return false
+	}
+	return user != b.Me().ID && !b.IsAdmin(ctx, chat, user)
 }
