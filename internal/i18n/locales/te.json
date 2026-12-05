@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "🔍 పత్రాల వెబ్సైట్",
 "Yeah, I don't like your flooding. %s has been muted.": "అవును, మీ ఫ్లడింగ్ నాకు నచ్చలేదు. %s మ్యూట్ చేయబడింది చేయబడ్డారు.",
-"Yeah, I don't like your flooding. %s has been banned.": "అవును, మీ ఫ్లడింగ్ నాకు నచ్చలేదు. %s నిషేధించబడింది చేయబడ్డారు."
+"Yeah, I don't like your flooding. %s has been banned.": "అవును, మీ ఫ్లడింగ్ నాకు నచ్చలేదు. %s నిషేధించబడింది చేయబడ్డారు.",
+"CAPTCHA set to %s.": "CAPTCHA %s కు సెట్ చేయబడింది.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHAలు ప్రారంభించబడ్డాయి. ఇకపై చేరే వారిని నేను మ్యూట్ చేస్తాను.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHAలు నిలిపివేయబడ్డాయి. వినియోగదారులు సాధారణంగా చేరవచ్చు.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "గణిత CAPTCHAలలో వినియోగదారు ఒక సాధారణ గణిత ప్రశ్నను పరిష్కరించాలి. గణిత పరిజ్ఞానం తక్కువ ఉన్న వినియోగదారుల పట్ల ఇది వివక్ష కావచ్చని గమనించండి.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "టెక్స్ట్ CAPTCHAలలో వినియోగదారు అక్షరాలు మరియు సంఖ్యలు ఉన్న CAPTCHAకి సమాధానం ఇవ్వాలి.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHAలు సాధారణ టెక్స్ట్ CAPTCHAల లాంటివే, కానీ సమాధానాల జాబితాకు బదులుగా వినియోగదారు ఒక్కొక్కటిగా సరైన క్రమంలో ఎంచుకోవాల్సిన అక్షరాల జాబితాను చూపిస్తాయి."
 }

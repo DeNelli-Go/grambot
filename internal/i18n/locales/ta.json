@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "🔍 ஆவணங்கள் இணையதளம்",
 "Yeah, I don't like your flooding. %s has been muted.": "Yeah, I don't like your flooding. %s has been muted.",
-"Yeah, I don't like your flooding. %s has been banned.": "ஆமாம், உங்கள் ஃபிளடிங் எனக்குப் பிடிக்கவில்லை. %s தடை செய்யப்பட்டார்."
+"Yeah, I don't like your flooding. %s has been banned.": "ஆமாம், உங்கள் ஃபிளடிங் எனக்குப் பிடிக்கவில்லை. %s தடை செய்யப்பட்டார்.",
+"CAPTCHA set to %s.": "CAPTCHA %s ஆக அமைக்கப்பட்டது.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHA-கள் இயக்கப்பட்டன. இனி சேரும் நபர்களை நான் முடக்குவேன்.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA-கள் முடக்கப்பட்டன. பயனர்கள் வழக்கம்போல் சேரலாம்.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "கணித CAPTCHA-களில் பயனர் ஒரு அடிப்படை கணிதக் கேள்வியைத் தீர்க்க வேண்டும். குறைவான கணித அறிவுள்ள பயனர்களுக்கு இது பாகுபாடாக அமையலாம் என்பதை கவனிக்கவும்.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "உரை CAPTCHA-களில் பயனர் எழுத்துகளும் எண்களும் கொண்ட CAPTCHA-வுக்கு பதிலளிக்க வேண்டும்.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHA-கள் சாதாரண உரை CAPTCHA-களைப் போன்றவை, ஆனால் பதில்களின் பட்டியலுக்குப் பதிலாக பயனர் ஒவ்வொன்றாக, சரியான வரிசையில் தேர்ந்தெடுக்க வேண்டிய எழுத்துகளின் பட்டியலைக் காட்டுகின்றன."
 }

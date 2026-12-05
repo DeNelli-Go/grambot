@@ -840,5 +840,11 @@
 "📜 Rules": "القواعد",
 "🔍 Docs Website": "موقع الوثائق",
 "Yeah, I don't like your flooding. %s has been muted.": "كفى، لا يروقني تكرارك للرسائل. إن %s مكتوم.",
-"Yeah, I don't like your flooding. %s has been banned.": "كفى، لا يروقني تكرارك للرسائل. إن %s محظور."
+"Yeah, I don't like your flooding. %s has been banned.": "كفى، لا يروقني تكرارك للرسائل. إن %s محظور.",
+"CAPTCHA set to %s.": "تم ضبط CAPTCHA على %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "تم تفعيل CAPTCHA. سأقوم الآن بكتم الأشخاص عند انضمامهم.",
+"CAPTCHAs have been disabled. Users can join normally.": "تم تعطيل CAPTCHA. يمكن للمستخدمين الانضمام بشكل طبيعي.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "تتطلب CAPTCHA الرياضيات من المستخدم حل سؤال رياضي بسيط. يرجى ملاحظة أن هذا قد يميز ضد المستخدمين ذوي المعرفة القليلة بالرياضيات.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "تتطلب CAPTCHA النصية من المستخدم الإجابة عن CAPTCHA تحتوي على أحرف وأرقام.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 مشابهة لـ CAPTCHA النصية العادية، لكنها بدلاً من تقديم قائمة إجابات تعرض قائمة أحرف يجب على المستخدم اختيارها واحداً تلو الآخر بالترتيب الصحيح."
 }

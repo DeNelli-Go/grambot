@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "Ιστότοπος εγγράφων 🔍",
 "Yeah, I don't like your flooding. %s has been muted.": "Yeah, I don't like your flooding. %s has been muted.",
-"Yeah, I don't like your flooding. %s has been banned.": "Ναι, δεν μου αρέσει το flooding σου. Ο χρήστης %s έχει αποκλειστεί."
+"Yeah, I don't like your flooding. %s has been banned.": "Ναι, δεν μου αρέσει το flooding σου. Ο χρήστης %s έχει αποκλειστεί.",
+"CAPTCHA set to %s.": "Το CAPTCHA ορίστηκε σε %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "Τα CAPTCHA ενεργοποιήθηκαν. Τώρα θα σίγαση των ατόμων όταν εισέρχονται.",
+"CAPTCHAs have been disabled. Users can join normally.": "Τα CAPTCHA απενεργοποιήθηκαν. Οι χρήστες μπορούν να εισέλθουν κανονικά.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Τα CAPTCHA μαθηματικών απαιτούν από τον χρήστη να λύσει μια απλή μαθηματική ερώτηση. Σημειώστε ότι αυτό μπορεί να αδικεί χρήστες με λίγες γνώσεις μαθηματικών.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Τα CAPTCHA κειμένου απαιτούν από τον χρήστη να απαντήσει σε ένα CAPTCHA που περιέχει γράμματα και αριθμούς.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Τα CAPTCHA Text2 μοιάζουν με τα κανονικά CAPTCHA κειμένου, αλλά αντί για λίστα απαντήσεων εμφανίζουν μια λίστα χαρακτήρων που ο χρήστης πρέπει να επιλέξει έναν-έναν με τη σωστή σειρά."
 }

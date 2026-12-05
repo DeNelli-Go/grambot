@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "🔍 Site de documentos",
 "Yeah, I don't like your flooding. %s has been muted.": "Sim, eu não gosto das suas mensagens em excesso. %s foi silenciado.",
-"Yeah, I don't like your flooding. %s has been banned.": "Sim, eu não gosto das suas mensagens em excesso. %s foi banido."
+"Yeah, I don't like your flooding. %s has been banned.": "Sim, eu não gosto das suas mensagens em excesso. %s foi banido.",
+"CAPTCHA set to %s.": "CAPTCHA definido para %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "Os CAPTCHAs foram ativados. Agora vou silenciar as pessoas quando entrarem.",
+"CAPTCHAs have been disabled. Users can join normally.": "Os CAPTCHAs foram desativados. Os usuários podem entrar normalmente.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Os CAPTCHAs de matemática exigem que o usuário resolva uma pergunta básica de matemática. Observe que isso pode discriminar usuários com pouco conhecimento de matemática.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Os CAPTCHAs de texto exigem que o usuário responda a um CAPTCHA com letras e números.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Os CAPTCHAs Text2 são parecidos com os CAPTCHAs de texto comuns, mas em vez de mostrar uma lista de respostas, exibem uma lista de caracteres que o usuário deve selecionar um por um, na ordem correta."
 }

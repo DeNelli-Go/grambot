@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "Сайт документів 🔍",
 "Yeah, I don't like your flooding. %s has been muted.": "Так, мені не' подобається твій флуд. %s приглушено.",
-"Yeah, I don't like your flooding. %s has been banned.": "Так, мені не' подобається твій флуд. %s забанено."
+"Yeah, I don't like your flooding. %s has been banned.": "Так, мені не' подобається твій флуд. %s забанено.",
+"CAPTCHA set to %s.": "CAPTCHA встановлено на %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHA увімкнено. Тепер я буду заглушувати людей, коли вони приєднуються.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA вимкнено. Користувачі можуть приєднуватися як зазвичай.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Математична CAPTCHA вимагає, щоб користувач розв'язав простий математичний приклад. Зверніть увагу, що це може дискримінувати користувачів із невеликими знаннями математики.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Текстова CAPTCHA вимагає, щоб користувач відповів на CAPTCHA, що містить літери та цифри.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 схожа на звичайну текстову CAPTCHA, але замість списку відповідей показує список символів, які користувач має вибрати по одному в правильному порядку."
 }

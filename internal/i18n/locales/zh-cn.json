@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "文件网站",
 "Yeah, I don't like your flooding. %s has been muted.": "对！我不喜欢您刷屏。%s 已被 已禁言。",
-"Yeah, I don't like your flooding. %s has been banned.": "对！我不喜欢您刷屏。%s 已被 已封禁。"
+"Yeah, I don't like your flooding. %s has been banned.": "对！我不喜欢您刷屏。%s 已被 已封禁。",
+"CAPTCHA set to %s.": "验证码已设置为%s。",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "验证码已启用。我现在会在有人加入时将其禁言。",
+"CAPTCHAs have been disabled. Users can join normally.": "验证码已禁用。用户可以正常加入。",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "数学验证码要求用户解答一道基础数学题。请注意，这可能会歧视数学知识较少的用户。",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "文字验证码要求用户回答一个包含字母和数字的验证码。",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 验证码与普通文字验证码类似，但它不提供答案列表，而是显示一串字符，用户必须按正确顺序逐个选择。"
 }

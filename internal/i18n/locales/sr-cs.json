@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "Veb stranica Dokumenta",
 "Yeah, I don't like your flooding. %s has been muted.": "Da, ne sviđa mi se vaše slanje uzastopnih poruka. %s je utišan(a).",
-"Yeah, I don't like your flooding. %s has been banned.": "Da, ne sviđa mi se vaše slanje uzastopnih poruka. %s je trajno zabranjen(a)."
+"Yeah, I don't like your flooding. %s has been banned.": "Da, ne sviđa mi se vaše slanje uzastopnih poruka. %s je trajno zabranjen(a).",
+"CAPTCHA set to %s.": "CAPTCHA je podešena na %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHA je omogućena. Od sada ću utišavati ljude kada se pridruže.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA je onemogućena. Korisnici mogu normalno da se pridruže.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Matematička CAPTCHA zahteva da korisnik reši jednostavno matematičko pitanje. Imajte na umu da ovo može diskriminisati korisnike sa malo znanja matematike.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Tekstualna CAPTCHA zahteva da korisnik odgovori na CAPTCHA koja sadrži slova i brojeve.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 je slična običnoj tekstualnoj CAPTCHA, ali umesto liste odgovora prikazuje listu znakova koje korisnik mora izabrati jedan po jedan, ispravnim redosledom."
 }

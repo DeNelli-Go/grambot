@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "🔍 وب سایت اسناد",
 "Yeah, I don't like your flooding. %s has been muted.": "آره، من سیل راه‌انداختنت را دوست ندارم. %s بی صدا شد.",
-"Yeah, I don't like your flooding. %s has been banned.": "آره، من سیل راه‌انداختنت را دوست ندارم. %s ممنوع شد."
+"Yeah, I don't like your flooding. %s has been banned.": "آره، من سیل راه‌انداختنت را دوست ندارم. %s ممنوع شد.",
+"CAPTCHA set to %s.": "کپچا روی %s تنظیم شد.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "کپچا فعال شد. اکنون افراد را هنگام پیوستن بی‌صدا می‌کنم.",
+"CAPTCHAs have been disabled. Users can join normally.": "کپچا غیرفعال شد. کاربران می‌توانند به‌طور عادی بپیوندند.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "کپچای ریاضی از کاربر می‌خواهد یک سؤال ساده ریاضی را حل کند. توجه کنید که این ممکن است به ضرر کاربرانی باشد که دانش ریاضی کمی دارند.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "کپچای متنی از کاربر می‌خواهد به یک کپچا که شامل حروف و اعداد است پاسخ دهد.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "کپچای Text2 شبیه کپچای متنی معمولی است، اما به‌جای ارائه فهرست پاسخ‌ها، فهرستی از نویسه‌ها را نشان می‌دهد که کاربر باید یکی‌یکی و به ترتیب درست انتخاب کند."
 }

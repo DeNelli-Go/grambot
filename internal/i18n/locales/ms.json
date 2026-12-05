@@ -840,5 +840,11 @@
 "📜 Rules": "peraturan",
 "🔍 Docs Website": "Laman web Dokumen 🔍",
 "Yeah, I don't like your flooding. %s has been muted.": "Anda didapati membanjiri bual ini. Untuk memberi peluang kepada ahli lain untuk berinteraksi, %s telah disenyap. Maaf.",
-"Yeah, I don't like your flooding. %s has been banned.": "Anda didapati membanjiri bual ini. Untuk memberi peluang kepada ahli lain untuk berinteraksi, %s telah dilarang. Maaf."
+"Yeah, I don't like your flooding. %s has been banned.": "Anda didapati membanjiri bual ini. Untuk memberi peluang kepada ahli lain untuk berinteraksi, %s telah dilarang. Maaf.",
+"CAPTCHA set to %s.": "CAPTCHA ditetapkan kepada %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHA telah diaktifkan. Sekarang saya akan membisukan orang apabila mereka menyertai.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA telah dinyahaktifkan. Pengguna boleh menyertai seperti biasa.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "CAPTCHA matematik memerlukan pengguna menyelesaikan soalan matematik asas. Sila ambil perhatian bahawa ini mungkin mendiskriminasi pengguna yang kurang pengetahuan matematik.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "CAPTCHA teks memerlukan pengguna menjawab CAPTCHA yang mengandungi huruf dan nombor.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 serupa dengan CAPTCHA teks biasa, tetapi bukannya memberikan senarai jawapan, ia memaparkan senarai aksara yang mesti dipilih pengguna satu demi satu, mengikut urutan yang betul."
 }

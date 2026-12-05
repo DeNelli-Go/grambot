@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "🔍 Dokumentien sivusto",
 "Yeah, I don't like your flooding. %s has been muted.": "Joo, en pidä tulvimisestasi. %s on ollut mykistetty.",
-"Yeah, I don't like your flooding. %s has been banned.": "Joo, en pidä tulvimisestasi. %s on ollut bannattu."
+"Yeah, I don't like your flooding. %s has been banned.": "Joo, en pidä tulvimisestasi. %s on ollut bannattu.",
+"CAPTCHA set to %s.": "CAPTCHA asetettu tilaan %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHAt on otettu käyttöön. Mykistän nyt ihmiset, kun he liittyvät.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHAt on poistettu käytöstä. Käyttäjät voivat liittyä normaalisti.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Matematiikka-CAPTCHAt vaativat käyttäjää ratkaisemaan perusmatematiikan kysymyksen. Huomaa, että tämä voi syrjiä käyttäjiä, joilla on vähän matematiikan taitoja.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Teksti-CAPTCHAt vaativat käyttäjää vastaamaan CAPTCHAan, joka sisältää kirjaimia ja numeroita.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2-CAPTCHAt ovat samanlaisia kuin tavalliset teksti-CAPTCHAt, mutta vastausluettelon sijaan ne näyttävät luettelon merkeistä, jotka käyttäjän on valittava yksi kerrallaan oikeassa järjestyksessä."
 }

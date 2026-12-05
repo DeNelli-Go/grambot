@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "- % 1",
 "Yeah, I don't like your flooding. %s has been muted.": "Ha, menga sizning fludingiz yoqmaydi. %s ovozi o'chirilgan edi.",
-"Yeah, I don't like your flooding. %s has been banned.": "Ha, menga sizning fludingiz yoqmaydi. %s taqiqlangan edi."
+"Yeah, I don't like your flooding. %s has been banned.": "Ha, menga sizning fludingiz yoqmaydi. %s taqiqlangan edi.",
+"CAPTCHA set to %s.": "CAPTCHA %s ga o'rnatildi.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHA yoqildi. Endi qo'shilayotgan odamlarni ovozsiz qilaman.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA o'chirildi. Foydalanuvchilar odatdagidek qo'shilishi mumkin.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Matematik CAPTCHA foydalanuvchidan oddiy matematik savolni yechishni talab qiladi. Bu matematikadan kam bilimga ega foydalanuvchilarga nisbatan kamsitish bo'lishi mumkinligini unutmang.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Matnli CAPTCHA foydalanuvchidan harf va raqamlardan iborat CAPTCHAga javob berishni talab qiladi.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHA oddiy matnli CAPTCHAga o'xshaydi, lekin javoblar ro'yxati o'rniga foydalanuvchi birma-bir, to'g'ri tartibda tanlashi kerak bo'lgan belgilar ro'yxatini ko'rsatadi."
 }

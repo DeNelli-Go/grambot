@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "🔍 문서 웹사이트",
 "Yeah, I don't like your flooding. %s has been muted.": "Yeah, I don't like your flooding. %s has been muted.",
-"Yeah, I don't like your flooding. %s has been banned.": "네, 도배하는 거 마음에 안 들어요. %s 님이 차단되었습니다."
+"Yeah, I don't like your flooding. %s has been banned.": "네, 도배하는 거 마음에 안 들어요. %s 님이 차단되었습니다.",
+"CAPTCHA set to %s.": "CAPTCHA가 %s(으)로 설정되었습니다.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHA가 활성화되었습니다. 이제 참여하는 사람들을 음소거하겠습니다.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA가 비활성화되었습니다. 사용자는 정상적으로 참여할 수 있습니다.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "수학 CAPTCHA는 사용자가 간단한 수학 문제를 풀도록 요구합니다. 수학 지식이 부족한 사용자에게 불리할 수 있으니 참고하세요.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "텍스트 CAPTCHA는 사용자가 문자와 숫자가 포함된 CAPTCHA에 답하도록 요구합니다.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHA는 일반 텍스트 CAPTCHA와 비슷하지만, 답 목록을 제공하는 대신 사용자가 올바른 순서로 하나씩 선택해야 하는 문자 목록을 보여 줍니다."
 }

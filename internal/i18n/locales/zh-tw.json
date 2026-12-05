@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "文件網站 🔍",
 "Yeah, I don't like your flooding. %s has been muted.": "對，我不喜歡被你洗版。%s 已被 已禁言。",
-"Yeah, I don't like your flooding. %s has been banned.": "對，我不喜歡被你洗版。%s 已被 已封鎖。"
+"Yeah, I don't like your flooding. %s has been banned.": "對，我不喜歡被你洗版。%s 已被 已封鎖。",
+"CAPTCHA set to %s.": "驗證碼已設定為%s。",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "驗證碼已啟用。我現在會在有人加入時將其禁言。",
+"CAPTCHAs have been disabled. Users can join normally.": "驗證碼已停用。使用者可以正常加入。",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "數學驗證碼要求使用者解答一道基礎數學題。請注意，這可能會歧視數學知識較少的使用者。",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "文字驗證碼要求使用者回答一個包含字母和數字的驗證碼。",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 驗證碼與一般文字驗證碼類似，但它不提供答案清單，而是顯示一串字元，使用者必須依正確順序逐一選擇。"
 }

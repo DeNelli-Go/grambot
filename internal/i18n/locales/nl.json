@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "🔍 Documentenwebsite",
 "Yeah, I don't like your flooding. %s has been muted.": "Ja, ik hou niet van je flooding. %s is gedempt.",
-"Yeah, I don't like your flooding. %s has been banned.": "Ja, ik hou niet van je flooding. %s is verbannen."
+"Yeah, I don't like your flooding. %s has been banned.": "Ja, ik hou niet van je flooding. %s is verbannen.",
+"CAPTCHA set to %s.": "CAPTCHA ingesteld op %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHA's zijn ingeschakeld. Ik zet mensen nu op mute wanneer ze lid worden.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA's zijn uitgeschakeld. Gebruikers kunnen gewoon lid worden.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Wiskunde-CAPTCHA's vereisen dat de gebruiker een eenvoudige rekenvraag oplost. Let op: dit kan gebruikers met weinig wiskundekennis benadelen.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Tekst-CAPTCHA's vereisen dat de gebruiker een CAPTCHA met letters en cijfers beantwoordt.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2-CAPTCHA's lijken op gewone tekst-CAPTCHA's, maar in plaats van een lijst met antwoorden tonen ze een lijst met tekens die de gebruiker één voor één in de juiste volgorde moet selecteren."
 }

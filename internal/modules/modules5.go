@@ -276,9 +276,9 @@ func captchaToggle(ctx context.Context, b *core.Bot, m *gogram.Message, args str
 		return
 	}
 	if s.Captcha {
-		m.Reply(ctx, "CAPTCHAs have been enabled. New members will be muted until they solve one.")
+		m.Reply(ctx, "CAPTCHAs have been enabled. I will now mute people when they join.")
 	} else {
-		m.Reply(ctx, "CAPTCHAs have been disabled.")
+		m.Reply(ctx, "CAPTCHAs have been disabled. Users can join normally.")
 	}
 }
 
@@ -373,12 +373,7 @@ func registerCaptcha(b *core.Bot) {
 		}
 		arg := strings.TrimSpace(strings.ToLower(args))
 		if arg == "" {
-			desc := map[string]string{
-				"button": "Button CAPTCHAs simply require a user to press a button in their welcome message to confirm they're human.",
-				"math":   "Math CAPTCHAs require a user to solve a basic maths question.",
-				"text":   "Text CAPTCHAs require a user to type a given word or phrase.",
-				"text2":  "Text CAPTCHAs require a user to type a given word or phrase.",
-			}[mode]
+			desc := captchaModeDesc(mode)
 			m.Reply(ctx, fmt.Sprintf("The current CAPTCHA mode is: %s\n%s\n\nAvailable CAPTCHA modes are: button/math/text/text2", mode, desc))
 			return
 		}
@@ -393,7 +388,7 @@ func registerCaptcha(b *core.Bot) {
 			m.Reply(ctx, "Could not save: "+err.Error())
 			return
 		}
-		m.Reply(ctx, fmt.Sprintf("The CAPTCHA mode has been set to: %s", arg))
+		m.Reply(ctx, captchaModeSetReply(arg))
 	}))
 	b.OnCommand("captchakick", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		s := b.Store.Settings(m.ChatID)

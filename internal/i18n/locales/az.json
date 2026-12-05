@@ -840,5 +840,11 @@
 "📜 Rules": "ludlar",
 "🔍 Docs Website": "🔍 Sənədlər veb saytı",
 "Yeah, I don't like your flooding. %s has been muted.": "Yeah, I don't like your flooding. %s has been muted.",
-"Yeah, I don't like your flooding. %s has been banned.": "Bəli, sənin flood etməyini bəyənmədim. %s qadağan edilib oldu."
+"Yeah, I don't like your flooding. %s has been banned.": "Bəli, sənin flood etməyini bəyənmədim. %s qadağan edilib oldu.",
+"CAPTCHA set to %s.": "CAPTCHA %s olaraq təyin edildi.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHA aktiv edildi. İndi qoşulan insanları səssizə alacağam.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA deaktiv edildi. İstifadəçilər normal qoşula bilər.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Riyaziyyat CAPTCHA-ları istifadəçidən sadə riyazi sualı həll etməyi tələb edir. Bunun riyaziyyat biliyi az olan istifadəçilərə qarşı ayrı-seçkilik yarada biləcəyini unutmayın.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Mətn CAPTCHA-ları istifadəçidən hərf və rəqəmlərdən ibarət CAPTCHA-nı cavablandırmağı tələb edir.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHA-ları adi mətn CAPTCHA-larına bənzəyir, lakin cavab siyahısı əvəzinə istifadəçinin tək-tək, düzgün ardıcıllıqla seçməli olduğu simvollar siyahısını göstərir."
 }

@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "🔍 Dokumentumok weboldal",
 "Yeah, I don't like your flooding. %s has been muted.": "Igen, nem szeretem az áradásodat. %s volt némított.",
-"Yeah, I don't like your flooding. %s has been banned.": "Igen, nem szeretem az áradásodat. %s volt kitiltva."
+"Yeah, I don't like your flooding. %s has been banned.": "Igen, nem szeretem az áradásodat. %s volt kitiltva.",
+"CAPTCHA set to %s.": "CAPTCHA beállítva: %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "A CAPTCHA-k be lettek kapcsolva. Mostantól elnémítom azokat, akik csatlakoznak.",
+"CAPTCHAs have been disabled. Users can join normally.": "A CAPTCHA-k ki lettek kapcsolva. A felhasználók normálisan csatlakozhatnak.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "A matematikai CAPTCHA-k megkövetelik, hogy a felhasználó megoldjon egy egyszerű matematikai feladatot. Ez hátrányosan érintheti a gyenge matekismeretű felhasználókat.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "A szöveges CAPTCHA-k megkövetelik, hogy a felhasználó válaszoljon egy betűket és számokat tartalmazó CAPTCHA-ra.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "A Text2 CAPTCHA-k hasonlóak a szokásos szöveges CAPTCHA-khoz, de válaszlista helyett karakterek listáját mutatják, amelyeket a felhasználónak egyesével, a helyes sorrendben kell kiválasztania."
 }

@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "Сайт dõg",
 "Yeah, I don't like your flooding. %s has been muted.": "Так, мне не падабаецца, што ты флудишь. %s было прыглушаны.",
-"Yeah, I don't like your flooding. %s has been banned.": "Так, мне не падабаецца, што ты флудишь. %s было забаронены."
+"Yeah, I don't like your flooding. %s has been banned.": "Так, мне не падабаецца, што ты флудишь. %s было забаронены.",
+"CAPTCHA set to %s.": "CAPTCHA усталявана на %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHA ўключана. Цяпер я буду адключаць гук людзям, калі яны далучаюцца.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA выключана. Карыстальнікі могуць далучацца як звычайна.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Матэматычная CAPTCHA патрабуе, каб карыстальнік вырашыў простае матэматычнае пытанне. Улічыце, што гэта можа дыскрымінаваць карыстальнікаў з невялікімі ведамі матэматыкі.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Тэкставая CAPTCHA патрабуе, каб карыстальнік адказаў на CAPTCHA з літарамі і лічбамі.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 падобная да звычайнай тэкставай CAPTCHA, але замест спісу адказаў паказвае спіс сімвалаў, якія карыстальнік павінен выбраць па адным у правільным парадку."
 }

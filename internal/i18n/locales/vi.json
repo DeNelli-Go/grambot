@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "Trang web Docs 🔍",
 "Yeah, I don't like your flooding. %s has been muted.": "'%sbị khóa mõm.",
-"Yeah, I don't like your flooding. %s has been banned.": "'%sđã bị cấm."
+"Yeah, I don't like your flooding. %s has been banned.": "'%sđã bị cấm.",
+"CAPTCHA set to %s.": "Đã đặt CAPTCHA thành %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHA đã được bật. Giờ tôi sẽ tắt tiếng những người vừa tham gia.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA đã được tắt. Người dùng có thể tham gia bình thường.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "CAPTCHA toán yêu cầu người dùng giải một câu hỏi toán cơ bản. Lưu ý rằng điều này có thể gây bất lợi cho người dùng có ít kiến thức toán.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "CAPTCHA văn bản yêu cầu người dùng trả lời một CAPTCHA gồm chữ cái và chữ số.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 tương tự CAPTCHA văn bản thông thường, nhưng thay vì đưa ra danh sách đáp án, nó hiển thị danh sách ký tự mà người dùng phải chọn lần lượt từng ký tự theo đúng thứ tự."
 }

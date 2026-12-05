@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "🔍 दस्तावेज़ वेबसाइट",
 "Yeah, I don't like your flooding. %s has been muted.": "मुझे आपकी flooding पसंद नहीं ' है। %s मौन कर दिया हो गया है.",
-"Yeah, I don't like your flooding. %s has been banned.": "मुझे आपकी flooding पसंद नहीं ' है। %s प्रतिबंधित हो गया है."
+"Yeah, I don't like your flooding. %s has been banned.": "मुझे आपकी flooding पसंद नहीं ' है। %s प्रतिबंधित हो गया है.",
+"CAPTCHA set to %s.": "कैप्चा %s पर सेट किया गया।",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "कैप्चा चालू कर दिए गए हैं। अब मैं जुड़ने वाले लोगों को म्यूट कर दूँगी।",
+"CAPTCHAs have been disabled. Users can join normally.": "कैप्चा बंद कर दिए गए हैं। उपयोगकर्ता सामान्य रूप से जुड़ सकते हैं।",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "गणित कैप्चा में उपयोगकर्ता को एक आसान गणित का सवाल हल करना होता है। ध्यान दें कि इससे कम गणित जानने वाले उपयोगकर्ताओं के साथ भेदभाव हो सकता है।",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "टेक्स्ट कैप्चा में उपयोगकर्ता को अक्षरों और अंकों वाले कैप्चा का उत्तर देना होता है।",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 कैप्चा सामान्य टेक्स्ट कैप्चा जैसे ही होते हैं, लेकिन उत्तरों की सूची देने के बजाय वे अक्षरों की एक सूची दिखाते हैं जिन्हें उपयोगकर्ता को एक-एक करके सही क्रम में चुनना होता है।"
 }

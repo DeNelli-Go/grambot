@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "Website ng mga dokumento 🔍",
 "Yeah, I don't like your flooding. %s has been muted.": "Yeah, I don't like your flooding. %s has been muted.",
-"Yeah, I don't like your flooding. %s has been banned.": "Oo, hindi ko gusto ang flooding mo. Na-ban si %s."
+"Yeah, I don't like your flooding. %s has been banned.": "Oo, hindi ko gusto ang flooding mo. Na-ban si %s.",
+"CAPTCHA set to %s.": "Naka-set ang CAPTCHA sa %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "Naka-enable na ang mga CAPTCHA. Ime-mute ko na ang mga tao kapag sumali sila.",
+"CAPTCHAs have been disabled. Users can join normally.": "Naka-disable na ang mga CAPTCHA. Makakasali nang normal ang mga user.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Ang Math CAPTCHA ay nangangailangan sa user na sagutin ang isang simpleng tanong sa math. Tandaan na maaari itong makadiskrimina sa mga user na kaunti ang alam sa math.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Ang Text CAPTCHA ay nangangailangan sa user na sagutin ang isang CAPTCHA na may mga letra at numero.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Ang Text2 CAPTCHA ay katulad ng regular na text CAPTCHA, pero sa halip na magbigay ng listahan ng mga sagot, nagpapakita ito ng listahan ng mga karakter na dapat piliin ng user nang isa-isa, sa tamang pagkakasunod-sunod."
 }

@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "🔍 Site-ul Documentei",
 "Yeah, I don't like your flooding. %s has been muted.": "Nu-mi plac mesajele tale în rafală. %s a fost restricționat.",
-"Yeah, I don't like your flooding. %s has been banned.": "Nu-mi plac mesajele tale în rafală. %s a fost interzis."
+"Yeah, I don't like your flooding. %s has been banned.": "Nu-mi plac mesajele tale în rafală. %s a fost interzis.",
+"CAPTCHA set to %s.": "CAPTCHA setat la %s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "CAPTCHA a fost activat. Acum voi pune pe mute oamenii când se alătură.",
+"CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA a fost dezactivat. Utilizatorii se pot alătura normal.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "CAPTCHA matematic cere utilizatorului să rezolve o întrebare simplă de matematică. Rețineți că acest lucru poate discrimina utilizatorii cu puține cunoștințe de matematică.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "CAPTCHA text cere utilizatorului să răspundă la un CAPTCHA care conține litere și cifre.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 este similar cu CAPTCHA text obișnuit, dar în loc să ofere o listă de răspunsuri, afișează o listă de caractere pe care utilizatorul trebuie să le selecteze unul câte unul, în ordinea corectă."
 }

@@ -840,5 +840,11 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "אתר מסמכים 🔍",
 "Yeah, I don't like your flooding. %s has been muted.": "האמת, אני לא אוהבת את ההצפה הזו. משתמש %s כעת הושתק.",
-"Yeah, I don't like your flooding. %s has been banned.": "האמת, אני לא אוהבת את ההצפה הזו. משתמש %s כעת הורחק."
+"Yeah, I don't like your flooding. %s has been banned.": "האמת, אני לא אוהבת את ההצפה הזו. משתמש %s כעת הורחק.",
+"CAPTCHA set to %s.": "ה-CAPTCHA הוגדר ל-%s.",
+"CAPTCHAs have been enabled. I will now mute people when they join.": "ה-CAPTCHA הופעל. מעכשיו אשתיק אנשים כשהם מצטרפים.",
+"CAPTCHAs have been disabled. Users can join normally.": "ה-CAPTCHA כובה. משתמשים יכולים להצטרף כרגיל.",
+"Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "CAPTCHA מתמטי דורש מהמשתמש לפתור שאלת חשבון בסיסית. שימו לב שזה עלול להפלות משתמשים עם ידע מתמטי מועט.",
+"Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "CAPTCHA טקסט דורש מהמשתמש לענות על CAPTCHA שמכיל אותיות ומספרים.",
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA מסוג Text2 דומה ל-CAPTCHA טקסט רגיל, אבל במקום רשימת תשובות הוא מציג רשימת תווים שהמשתמש צריך לבחור אחד אחד, בסדר הנכון."
 }
