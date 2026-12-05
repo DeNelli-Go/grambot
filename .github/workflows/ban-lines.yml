@@ -1,0 +1,44 @@
+name: ban-lines
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply
+        run: |
+          cat > /tmp/bl.json <<'JSONEOF'
+          {
+           "ko": "네, 도배하는 거 마음에 안 들어요. %s 님이 차단되었습니다.",
+           "ml": "അതെ, നിങ്ങളുടെ ഫ്ലഡിംഗ് എനിക്ക് ഇഷ്ടമല്ല. %s നിരോധിക്കപ്പെട്ടു.",
+           "bg": "Да, не харесвам флуда ти. %s беше блокиран.",
+           "el": "Ναι, δεν μου αρέσει το flooding σου. Ο χρήστης %s έχει αποκλειστεί.",
+           "fil": "Oo, hindi ko gusto ang flooding mo. Na-ban si %s.",
+           "ta": "ஆமாம், உங்கள் ஃபிளடிங் எனக்குப் பிடிக்கவில்லை. %s தடை செய்யப்பட்டார்."
+          }
+          JSONEOF
+          cat > /tmp/apply.py <<'PYEOF'
+          import json,collections
+          K="Yeah, I don't like your flooding. %s has been banned."
+          d=json.loads(open("/tmp/bl.json",encoding="utf-8").read())
+          for c,v in d.items():
+              p="internal/i18n/locales/%s.json"%c
+              raw=open(p,encoding="utf-8").read()
+              j=json.loads(raw,object_pairs_hook=collections.OrderedDict)
+              assert K in j,(c,"missing key")
+              j[K]=v
+              open(p,"w",encoding="utf-8").write(json.dumps(j,ensure_ascii=False,indent=0)+"\n")
+              print(c,"ok")
+          
+          PYEOF
+          python3 /tmp/apply.py
+          git diff --stat | tail -3
+      - name: commit
+        run: |
+          git config user.name "Shamil Habeeb Nelli"
+          git config user.email "noreply@users.noreply.github.com"
+          git add -A internal/i18n/locales
+          git commit -m "Add translated ban-mode flood lines for ko ml bg el fil ta"
+          git push
