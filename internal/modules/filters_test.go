@@ -55,3 +55,11 @@ func TestFilterMatches(t *testing.T) {
 		t.Errorf("longest trigger should win, got %q", n)
 	}
 }
+
+func TestFilterFiresOnCommandText(t *testing.T) {
+	for _, text := range []string{"/pingx", "/pingx@somebot", "/rules@somebot pingx", "hey /pingx"} {
+		if n, ok := findFilter([]string{"pingx"}, text); !ok || n != "pingx" {
+			t.Fatalf("filter should fire on %q", text)
+		}
+	}
+}

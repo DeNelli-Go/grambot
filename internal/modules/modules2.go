@@ -79,9 +79,10 @@ func registerFilters(b *core.Bot) {
 		}
 		m.Reply(ctx, sb.String())
 	})
-	// Answer messages that contain a filter word.
+	// Answer messages that contain a filter word. Like Rose this also fires on
+	// text that starts with "/", even next to a command the bot handles.
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
-		if m.Out || m.Service || strings.HasPrefix(m.Text, "/") {
+		if m.Out || m.Service {
 			return
 		}
 		names := b.Store.FilterNames(m.ChatID)
