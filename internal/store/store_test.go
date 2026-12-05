@@ -221,3 +221,18 @@ func TestUserDataExportAndDelete(t *testing.T) {
 		t.Fatal("other users must be untouched")
 	}
 }
+
+func TestGreetingsDefaultOn(t *testing.T) {
+	var s Settings
+	if !s.WelcomeOn() || !s.GoodbyeOn() {
+		t.Fatal("welcome and goodbye are on by default, like Rose")
+	}
+	s.Goodbye, s.GoodbyeOff = false, true
+	if s.GoodbyeOn() {
+		t.Fatal("off must stick")
+	}
+	s.Goodbye, s.GoodbyeOff = true, false
+	if !s.GoodbyeOn() {
+		t.Fatal("on must stick")
+	}
+}

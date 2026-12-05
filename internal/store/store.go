@@ -97,7 +97,10 @@ type Settings struct {
 	DisableAdmin bool `json:"disable_admin,omitempty"` // disabled commands also stop for admins
 	DisableDel   bool `json:"disable_del,omitempty"`   // delete disabled commands used by non-admins
 	// Greetings (Rose welcome/goodbye modules); Welcome and WelcomeText are above.
-	Goodbye      bool   `json:"goodbye,omitempty"`
+	Goodbye bool `json:"goodbye,omitempty"`
+	// Rose has welcomes and goodbyes on until an admin switches them off.
+	WelcomeOff   bool   `json:"welcome_off,omitempty"`
+	GoodbyeOff   bool   `json:"goodbye_off,omitempty"`
 	GoodbyeText  string `json:"goodbye_text,omitempty"`
 	WelcomeMute  bool   `json:"welcome_mute,omitempty"`  // mute new members on join
 	CleanWelcome bool   `json:"clean_welcome,omitempty"` // delete the previous welcome/goodbye
@@ -900,3 +903,10 @@ func (s *Store) SetRetrieved(user, at int64) error {
 	s.d.Retrieved[user] = at
 	return s.saveLocked()
 }
+
+// WelcomeOn reports whether welcomes are enabled; like Rose they are on until
+// an admin turns them off.
+func (s Settings) WelcomeOn() bool { return s.Welcome || !s.WelcomeOff }
+
+// GoodbyeOn reports whether goodbyes are enabled; on by default like Rose.
+func (s Settings) GoodbyeOn() bool { return s.Goodbye || !s.GoodbyeOff }

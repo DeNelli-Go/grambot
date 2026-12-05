@@ -70,7 +70,7 @@ func registerGreetings(b *core.Bot) {
 				cap = "CAPTCHAs are enabled."
 			}
 			htmlReply(ctx, m, "<code>"+esc(fmt.Sprintf("I am currently welcoming users: %t\nI am currently deleting old welcomes: %t\nI am currently deleting service messages: %t\n%s\n\nMembers are currently welcomed with:",
-				s.Welcome, s.CleanWelcome, cleansService(s, "join"), cap))+"</code>", nil)
+				s.WelcomeOn(), s.CleanWelcome, cleansService(s, "join"), cap))+"</code>", nil)
 			wt := s.WelcomeText
 			if wt == "" {
 				wt = defaultWelcome
@@ -83,7 +83,7 @@ func registerGreetings(b *core.Bot) {
 			m.Reply(ctx, yesNoText)
 			return
 		}
-		if !save(ctx, m, func(s *store.Settings) { s.Welcome = v }) {
+		if !save(ctx, m, func(s *store.Settings) { s.Welcome = v; s.WelcomeOff = !v }) {
 			return
 		}
 		if v {
@@ -125,7 +125,7 @@ func registerGreetings(b *core.Bot) {
 				return
 			}
 			htmlReply(ctx, m, "<code>"+esc(fmt.Sprintf("I am currently saying goodbye to users: %t\nI am currently deleting old goodbyes: %t\nI am currently deleting service messages: %t\nNOTE: If your group has more than 50 members, it is possible that Clara will stop wishing users goodbye - this is a Telegram restriction.\n\nMembers are currently bidden farewell with:",
-				s.Goodbye, s.CleanWelcome, cleansService(s, "leave")))+"</code>", nil)
+				s.GoodbyeOn(), s.CleanWelcome, cleansService(s, "leave")))+"</code>", nil)
 			showText(ctx, m, s.GoodbyeText)
 			return
 		}
@@ -134,7 +134,7 @@ func registerGreetings(b *core.Bot) {
 			m.Reply(ctx, yesNoText)
 			return
 		}
-		if !save(ctx, m, func(s *store.Settings) { s.Goodbye = v }) {
+		if !save(ctx, m, func(s *store.Settings) { s.Goodbye = v; s.GoodbyeOff = !v }) {
 			return
 		}
 		if v {
@@ -217,7 +217,7 @@ func registerGreetings(b *core.Bot) {
 		s := b.Store.Settings(m.ChatID)
 		switch m.Action {
 		case "messageActionChatAddUser", "messageActionChatJoinedByLink", "messageActionChatJoinedByRequest":
-			if !s.Welcome {
+			if !s.WelcomeOn() {
 				return
 			}
 			var joined []int64
@@ -238,7 +238,7 @@ func registerGreetings(b *core.Bot) {
 				greet(ctx, m.ChatID, id, text, s.CleanWelcome)
 			}
 		case "messageActionChatDeleteUser":
-			if !s.Goodbye {
+			if !s.GoodbyeOn() {
 				return
 			}
 			id := m.FromID
