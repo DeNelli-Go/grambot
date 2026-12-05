@@ -3,7 +3,7 @@ package core
 import (
 	"testing"
 
-	"github.com/shamilhabeebnelli/go-gram/gogram"
+	"github.com/DeNelli-Go/go-gram/gogram"
 )
 
 func TestMsgSeen(t *testing.T) {

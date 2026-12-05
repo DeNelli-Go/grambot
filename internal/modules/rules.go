@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/shamilhabeebnelli/go-gram/gogram"
+	"github.com/DeNelli-Go/go-gram/gogram"
 
-	"github.com/shamilhabeebnelli/grambot/internal/core"
-	"github.com/shamilhabeebnelli/grambot/internal/store"
+	"github.com/DeNelli-Go/grambot/internal/core"
+	"github.com/DeNelli-Go/grambot/internal/store"
 )
 
 const noRulesText = "This chat doesn't seem to have had any rules set yet... I wouldn't take that as an invitation though."

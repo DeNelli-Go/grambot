@@ -3,7 +3,7 @@ package modules
 import (
 	"testing"
 
-	"github.com/shamilhabeebnelli/go-gram/gogram"
+	"github.com/DeNelli-Go/go-gram/gogram"
 )
 
 func TestLockKinds(t *testing.T) {

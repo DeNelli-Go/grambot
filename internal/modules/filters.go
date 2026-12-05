@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/shamilhabeebnelli/grambot/internal/core"
+	"github.com/DeNelli-Go/grambot/internal/core"
 )
 
 // parseFilterArgs splits "/filter" arguments into triggers and the reply

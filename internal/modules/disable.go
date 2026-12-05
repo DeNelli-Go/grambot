@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/shamilhabeebnelli/go-gram/gogram"
-	"github.com/shamilhabeebnelli/grambot/internal/core"
-	"github.com/shamilhabeebnelli/grambot/internal/store"
+	"github.com/DeNelli-Go/go-gram/gogram"
+	"github.com/DeNelli-Go/grambot/internal/core"
+	"github.com/DeNelli-Go/grambot/internal/store"
 )
 
 // onOff reads yes/no/on/off style arguments.

@@ -14,9 +14,9 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/shamilhabeebnelli/grambot/internal/core"
-	"github.com/shamilhabeebnelli/grambot/internal/modules"
-	"github.com/shamilhabeebnelli/grambot/internal/store"
+	"github.com/DeNelli-Go/grambot/internal/core"
+	"github.com/DeNelli-Go/grambot/internal/modules"
+	"github.com/DeNelli-Go/grambot/internal/store"
 )
 
 func main() {

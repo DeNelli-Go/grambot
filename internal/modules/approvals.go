@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/shamilhabeebnelli/go-gram/gogram"
-	"github.com/shamilhabeebnelli/grambot/internal/core"
+	"github.com/DeNelli-Go/go-gram/gogram"
+	"github.com/DeNelli-Go/grambot/internal/core"
 )
 
 func registerApprovals(b *core.Bot) {

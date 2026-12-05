@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/shamilhabeebnelli/go-gram/gogram"
-	"github.com/shamilhabeebnelli/grambot/internal/core"
-	"github.com/shamilhabeebnelli/grambot/internal/i18n"
+	"github.com/DeNelli-Go/go-gram/gogram"
+	"github.com/DeNelli-Go/grambot/internal/core"
+	"github.com/DeNelli-Go/grambot/internal/i18n"
 )
 
 // startText is the PM /start greeting (Rose's wording, bot name swapped).

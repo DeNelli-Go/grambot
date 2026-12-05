@@ -3,7 +3,7 @@ package modules
 import (
 	"testing"
 
-	"github.com/shamilhabeebnelli/grambot/internal/store"
+	"github.com/DeNelli-Go/grambot/internal/store"
 )
 
 func TestCleansService(t *testing.T) {

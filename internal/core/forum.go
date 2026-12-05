@@ -6,7 +6,7 @@ import (
 	"encoding/binary"
 	"errors"
 
-	"github.com/shamilhabeebnelli/go-gram/gogram"
+	"github.com/DeNelli-Go/go-gram/gogram"
 )
 
 // dropIf deletes every entry whose key matches.

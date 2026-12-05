@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/shamilhabeebnelli/grambot/internal/store"
+	"github.com/DeNelli-Go/grambot/internal/store"
 )
 
 func TestLogEnabled(t *testing.T) {

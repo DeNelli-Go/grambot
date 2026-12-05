@@ -1,7 +1,7 @@
-# github.com/shamilhabeebnelli/go-gram v0.0.0 => ../go
+# github.com/DeNelli-Go/go-gram v0.0.0 => ../go
 ## explicit; go 1.24
-github.com/shamilhabeebnelli/go-gram/gogram
-github.com/shamilhabeebnelli/go-gram/internal/mtproto
-github.com/shamilhabeebnelli/go-gram/secret
-github.com/shamilhabeebnelli/go-gram/tl
-# github.com/shamilhabeebnelli/go-gram => ../go
+github.com/DeNelli-Go/go-gram/gogram
+github.com/DeNelli-Go/go-gram/internal/mtproto
+github.com/DeNelli-Go/go-gram/secret
+github.com/DeNelli-Go/go-gram/tl
+# github.com/DeNelli-Go/go-gram => ../go

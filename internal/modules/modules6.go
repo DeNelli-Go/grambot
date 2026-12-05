@@ -6,8 +6,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/shamilhabeebnelli/go-gram/gogram"
-	"github.com/shamilhabeebnelli/grambot/internal/core"
+	"github.com/DeNelli-Go/go-gram/gogram"
+	"github.com/DeNelli-Go/grambot/internal/core"
 )
 
 // helpMenuText is the PM help intro, in Rose's own wording with the bot name

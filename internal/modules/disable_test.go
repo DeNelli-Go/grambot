@@ -3,7 +3,7 @@ package modules
 import (
 	"testing"
 
-	"github.com/shamilhabeebnelli/grambot/internal/core"
+	"github.com/DeNelli-Go/grambot/internal/core"
 )
 
 func TestOnOff(t *testing.T) {

@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/shamilhabeebnelli/go-gram/gogram"
-	"github.com/shamilhabeebnelli/grambot/internal/core"
-	"github.com/shamilhabeebnelli/grambot/internal/store"
+	"github.com/DeNelli-Go/go-gram/gogram"
+	"github.com/DeNelli-Go/grambot/internal/core"
+	"github.com/DeNelli-Go/grambot/internal/store"
 )
 
 // mediaKinds are the message media types a filter can answer with.

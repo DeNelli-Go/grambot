@@ -5,7 +5,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/shamilhabeebnelli/go-gram/gogram"
+	"github.com/DeNelli-Go/go-gram/gogram"
 )
 
 // msgSeen remembers recently handled message keys for one handler so the same
