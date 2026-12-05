@@ -1,1 +1,0 @@
-i18n: Rose flood reply (mute mode) in every locale, with parity test

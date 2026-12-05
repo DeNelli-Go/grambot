@@ -838,5 +838,6 @@
 "⭐ Custom Instances": "⭐ hp de la empresa",
 "⭐ Get your own Clara": "El trabajo de la obra fue de la Universidad de Texas.",
 "📜 Rules": "📜 Rules",
-"🔍 Docs Website": "Sitio web de documentos"
+"🔍 Docs Website": "Sitio web de documentos",
+"Yeah, I don't like your flooding. %s has been muted.": "El usuario %s ha sido silenciado por flood (demasiados mensajes seguidos)."
 }
