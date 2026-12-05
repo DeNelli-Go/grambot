@@ -27,7 +27,7 @@ jobs:
            "pl": "Nie podoba mi się twój flooding. %s zostaje zbanowano.",
            "pt-br": "Sim, eu não gosto das suas mensagens em excesso. %s foi banido."
           }
-JSONEOF
+          JSONEOF
           cat > /tmp/apply.py <<'PYEOF'
           import json,collections
           K="Yeah, I don't like your flooding. %s has been banned."
@@ -41,7 +41,7 @@ JSONEOF
               open(p,"w",encoding="utf-8").write(json.dumps(j,ensure_ascii=False,indent=0)+"\n")
               print(c,"ok")
           
-PYEOF
+          PYEOF
           python3 /tmp/apply.py
           git diff --stat | tail -3
       - name: commit
