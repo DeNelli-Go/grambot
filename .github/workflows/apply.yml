@@ -1,0 +1,32 @@
+name: apply-staged
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Move staged files into place
+        run: |
+          cat stage/*commit-msg.txt > /tmp/msg.txt 2>/dev/null || echo 'Apply staged changes' > /tmp/msg.txt
+          rm -f stage/*commit-msg.txt
+          for f in stage/*; do
+            n=$(basename "$f" | sed -E 's/^[0-9]+-//' | sed 's#__#/#g')
+            mkdir -p "$(dirname "$n")"
+            git mv -f "$f" "$n"
+          done
+          gofmt -l . | grep -v '^vendor/' || true
+          go build ./...
+          go vet ./...
+          go test ./... 2>&1 | tail -20
+      - name: Commit
+        run: |
+          git config user.name "Shamil Habeeb Nelli"
+          git config user.email "shamilhabeeb5@gmail.com"
+          git add -A
+          git commit -F /tmp/msg.txt
+          git push origin HEAD:main
