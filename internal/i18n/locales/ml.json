@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA-കൾ പ്രവർത്തനരഹിതമാക്കി. ഉപയോക്താക്കൾക്ക് സാധാരണ പോലെ ചേരാം.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "ഗണിത CAPTCHA-കൾക്ക് ഉപയോക്താവ് ഒരു അടിസ്ഥാന ഗണിത ചോദ്യം പരിഹരിക്കണം. ഗണിത അറിവ് കുറഞ്ഞ ഉപയോക്താക്കളോട് ഇത് വിവേചനമായേക്കാം എന്നത് ശ്രദ്ധിക്കുക.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "ടെക്സ്റ്റ് CAPTCHA-കൾക്ക് ഉപയോക്താവ് അക്ഷരങ്ങളും അക്കങ്ങളും അടങ്ങിയ ഒരു CAPTCHA-ക്ക് ഉത്തരം നൽകണം.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHA-കൾ സാധാരണ ടെക്സ്റ്റ് CAPTCHA-കൾ പോലെയാണ്, പക്ഷേ ഉത്തരങ്ങളുടെ പട്ടിക നൽകുന്നതിന് പകരം ഉപയോക്താവ് ഒന്നൊന്നായി ശരിയായ ക്രമത്തിൽ തിരഞ്ഞെടുക്കേണ്ട അക്ഷരങ്ങളുടെ പട്ടിക കാണിക്കുന്നു."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHA-കൾ സാധാരണ ടെക്സ്റ്റ് CAPTCHA-കൾ പോലെയാണ്, പക്ഷേ ഉത്തരങ്ങളുടെ പട്ടിക നൽകുന്നതിന് പകരം ഉപയോക്താവ് ഒന്നൊന്നായി ശരിയായ ക്രമത്തിൽ തിരഞ്ഞെടുക്കേണ്ട അക്ഷരങ്ങളുടെ പട്ടിക കാണിക്കുന്നു.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "മുകളിലെ CAPTCHA പൂർത്തിയാക്കൂ! നിങ്ങൾക്ക് %d/3 ശ്രമങ്ങൾ ബാക്കിയുണ്ട്.",
+"Note: If you can't see the full picture, try opening it.": "കുറിപ്പ്: ചിത്രം പൂർണ്ണമായി കാണാൻ കഴിയുന്നില്ലെങ്കിൽ തുറന്നു നോക്കൂ.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "പരിഹരിക്കാൻ, താഴെയുള്ള കീബോർഡിൽ നിന്ന് ഓരോ അക്ഷരവും ഇടത്തു നിന്ന് വലത്തോട്ട് ക്രമത്തിൽ തിരഞ്ഞെടുക്കൂ.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA പരാജയപ്പെട്ടു - വീണ്ടും ശ്രമിക്കൂ. %d/3 ശ്രമങ്ങൾ ബാക്കിയുണ്ട്.",
+"You are out of attempts. You have been removed from the chat.": "നിങ്ങളുടെ ശ്രമങ്ങൾ തീർന്നു. നിങ്ങളെ ചാറ്റിൽ നിന്ന് നീക്കം ചെയ്തു.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "അഭിനന്ദനങ്ങൾ, നിങ്ങൾ CAPTCHA വിജയിച്ചു. ചാറ്റിൽ നിങ്ങളുടെ മ്യൂട്ട് നീക്കി.",
+"You can now return to the chat.": "ഇനി നിങ്ങൾക്ക് ചാറ്റിലേക്ക് മടങ്ങാം.",
+"Complete": "പൂർത്തിയാക്കുക",
+"Clear": "മായ്ക്കുക"
 }

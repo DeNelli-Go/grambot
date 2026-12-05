@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "ה-CAPTCHA כובה. משתמשים יכולים להצטרף כרגיל.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "CAPTCHA מתמטי דורש מהמשתמש לפתור שאלת חשבון בסיסית. שימו לב שזה עלול להפלות משתמשים עם ידע מתמטי מועט.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "CAPTCHA טקסט דורש מהמשתמש לענות על CAPTCHA שמכיל אותיות ומספרים.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA מסוג Text2 דומה ל-CAPTCHA טקסט רגיל, אבל במקום רשימת תשובות הוא מציג רשימת תווים שהמשתמש צריך לבחור אחד אחד, בסדר הנכון."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA מסוג Text2 דומה ל-CAPTCHA טקסט רגיל, אבל במקום רשימת תשובות הוא מציג רשימת תווים שהמשתמש צריך לבחור אחד אחד, בסדר הנכון.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "השלם את ה-CAPTCHA שלמעלה! נותרו לך %d/3 ניסיונות.",
+"Note: If you can't see the full picture, try opening it.": "הערה: אם אינך רואה את התמונה המלאה, נסה לפתוח אותה.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "כדי לפתור, בחר כל תו במקלדת שלמטה לפי הסדר, משמאל לימין.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "ה-CAPTCHA נכשל - נסה שוב. נותרו %d/3 ניסיונות.",
+"You are out of attempts. You have been removed from the chat.": "נגמרו לך הניסיונות. הוסרת מהצ'אט.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "מזל טוב, עברת את ה-CAPTCHA. ההשתקה שלך בצ'אט בוטלה.",
+"You can now return to the chat.": "עכשיו אפשר לחזור לצ'אט.",
+"Complete": "סיום",
+"Clear": "נקה"
 }

@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA telah dinonaktifkan. Pengguna bisa bergabung seperti biasa.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "CAPTCHA matematika mengharuskan pengguna menyelesaikan soal matematika dasar. Perlu diingat bahwa ini bisa mendiskriminasi pengguna yang kurang paham matematika.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "CAPTCHA teks mengharuskan pengguna menjawab CAPTCHA yang berisi huruf dan angka.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 mirip dengan CAPTCHA teks biasa, tetapi alih-alih memberikan daftar jawaban, CAPTCHA ini menampilkan daftar karakter yang harus dipilih pengguna satu per satu, sesuai urutan yang benar."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 mirip dengan CAPTCHA teks biasa, tetapi alih-alih memberikan daftar jawaban, CAPTCHA ini menampilkan daftar karakter yang harus dipilih pengguna satu per satu, sesuai urutan yang benar.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "Selesaikan CAPTCHA di atas! Kamu punya sisa %d/3 percobaan.",
+"Note: If you can't see the full picture, try opening it.": "Catatan: jika kamu tidak bisa melihat gambar secara penuh, coba buka gambarnya.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "Untuk menyelesaikan, pilih setiap karakter di keyboard di bawah secara berurutan, dari kiri ke kanan.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA gagal - silakan coba lagi. Sisa %d/3 percobaan.",
+"You are out of attempts. You have been removed from the chat.": "Percobaanmu habis. Kamu telah dikeluarkan dari obrolan.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Selamat, kamu lulus CAPTCHA. Kamu tidak lagi dibisukan di obrolan.",
+"You can now return to the chat.": "Sekarang kamu bisa kembali ke obrolan.",
+"Complete": "Selesai",
+"Clear": "Hapus"
 }

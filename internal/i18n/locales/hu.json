@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "A CAPTCHA-k ki lettek kapcsolva. A felhasználók normálisan csatlakozhatnak.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "A matematikai CAPTCHA-k megkövetelik, hogy a felhasználó megoldjon egy egyszerű matematikai feladatot. Ez hátrányosan érintheti a gyenge matekismeretű felhasználókat.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "A szöveges CAPTCHA-k megkövetelik, hogy a felhasználó válaszoljon egy betűket és számokat tartalmazó CAPTCHA-ra.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "A Text2 CAPTCHA-k hasonlóak a szokásos szöveges CAPTCHA-khoz, de válaszlista helyett karakterek listáját mutatják, amelyeket a felhasználónak egyesével, a helyes sorrendben kell kiválasztania."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "A Text2 CAPTCHA-k hasonlóak a szokásos szöveges CAPTCHA-khoz, de válaszlista helyett karakterek listáját mutatják, amelyeket a felhasználónak egyesével, a helyes sorrendben kell kiválasztania.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "Old meg a fenti CAPTCHA-t! Még %d/3 próbálkozásod van.",
+"Note: If you can't see the full picture, try opening it.": "Megjegyzés: ha nem látod a teljes képet, próbáld megnyitni.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "A megoldáshoz válaszd ki az alábbi billentyűzeten sorban az egyes karaktereket, balról jobbra.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "A CAPTCHA sikertelen - próbáld újra. Még %d/3 próbálkozás maradt.",
+"You are out of attempts. You have been removed from the chat.": "Elfogytak a próbálkozásaid. El lettél távolítva a csevegésből.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Gratulálok, megoldottad a CAPTCHA-t. A némításod megszűnt a csevegésben.",
+"You can now return to the chat.": "Most visszatérhetsz a csevegéshez.",
+"Complete": "Kész",
+"Clear": "Törlés"
 }

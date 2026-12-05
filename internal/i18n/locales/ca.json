@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "Els CAPTCHA s'han desactivat. Els usuaris poden unir-se amb normalitat.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Els CAPTCHA de matemàtiques exigeixen que l'usuari resolgui una pregunta bàsica de matemàtiques. Tingues en compte que això pot discriminar usuaris amb pocs coneixements de matemàtiques.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Els CAPTCHA de text exigeixen que l'usuari respongui un CAPTCHA que conté lletres i números.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Els CAPTCHA Text2 són similars als CAPTCHA de text normals, però en lloc de donar una llista de respostes, mostren una llista de caràcters que l'usuari ha de seleccionar un per un, en l'ordre correcte."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Els CAPTCHA Text2 són similars als CAPTCHA de text normals, però en lloc de donar una llista de respostes, mostren una llista de caràcters que l'usuari ha de seleccionar un per un, en l'ordre correcte.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "Completa el CAPTCHA de dalt! Et queden %d/3 intents.",
+"Note: If you can't see the full picture, try opening it.": "Nota: si no pots veure la imatge sencera, prova d'obrir-la.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "Per resoldre'l, selecciona cada caràcter del teclat de sota, en ordre, d'esquerra a dreta.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA fallit - torna-ho a provar. Queden %d/3 intents.",
+"You are out of attempts. You have been removed from the chat.": "T'has quedat sense intents. T'han eliminat del xat.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Felicitats, has superat el CAPTCHA. Ja no estàs silenciat al xat.",
+"You can now return to the chat.": "Ara pots tornar al xat.",
+"Complete": "Fet",
+"Clear": "Esborra"
 }

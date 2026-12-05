@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA deaktiv edildi. İstifadəçilər normal qoşula bilər.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Riyaziyyat CAPTCHA-ları istifadəçidən sadə riyazi sualı həll etməyi tələb edir. Bunun riyaziyyat biliyi az olan istifadəçilərə qarşı ayrı-seçkilik yarada biləcəyini unutmayın.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Mətn CAPTCHA-ları istifadəçidən hərf və rəqəmlərdən ibarət CAPTCHA-nı cavablandırmağı tələb edir.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHA-ları adi mətn CAPTCHA-larına bənzəyir, lakin cavab siyahısı əvəzinə istifadəçinin tək-tək, düzgün ardıcıllıqla seçməli olduğu simvollar siyahısını göstərir."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHA-ları adi mətn CAPTCHA-larına bənzəyir, lakin cavab siyahısı əvəzinə istifadəçinin tək-tək, düzgün ardıcıllıqla seçməli olduğu simvollar siyahısını göstərir.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "Yuxarıdakı CAPTCHA-nı tamamla! %d/3 cəhdin qalıb.",
+"Note: If you can't see the full picture, try opening it.": "Qeyd: Şəklin hamısını görə bilmirsənsə, onu açmağa çalış.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "Həll etmək üçün aşağıdakı klaviaturada hər simvolu soldan sağa ardıcıllıqla seç.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA uğursuz oldu - yenidən cəhd et. %d/3 cəhd qalıb.",
+"You are out of attempts. You have been removed from the chat.": "Cəhdlərin bitdi. Çatdan çıxarıldın.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Təbriklər, CAPTCHA-dan keçdin. Çatda artıq səssizə alınmamısan.",
+"You can now return to the chat.": "İndi çata qayıda bilərsən.",
+"Complete": "Tamam",
+"Clear": "Təmizlə"
 }

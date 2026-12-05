@@ -91,6 +91,10 @@ func registerMisc(b *core.Bot) {
 				}
 			}
 		}
+		if cid, ok := captchaPayload(args); ok && captchaStart != nil {
+			captchaStart(ctx, m, cid)
+			return
+		}
 		if cid, ok := parseConnPayload(args); ok {
 			handleConnDeepLink(ctx, b, m, cid)
 			return

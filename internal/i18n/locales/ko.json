@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA가 비활성화되었습니다. 사용자는 정상적으로 참여할 수 있습니다.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "수학 CAPTCHA는 사용자가 간단한 수학 문제를 풀도록 요구합니다. 수학 지식이 부족한 사용자에게 불리할 수 있으니 참고하세요.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "텍스트 CAPTCHA는 사용자가 문자와 숫자가 포함된 CAPTCHA에 답하도록 요구합니다.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHA는 일반 텍스트 CAPTCHA와 비슷하지만, 답 목록을 제공하는 대신 사용자가 올바른 순서로 하나씩 선택해야 하는 문자 목록을 보여 줍니다."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHA는 일반 텍스트 CAPTCHA와 비슷하지만, 답 목록을 제공하는 대신 사용자가 올바른 순서로 하나씩 선택해야 하는 문자 목록을 보여 줍니다.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "위의 CAPTCHA를 완료하세요! 남은 시도 횟수는 %d/3회입니다.",
+"Note: If you can't see the full picture, try opening it.": "참고: 그림 전체가 보이지 않으면 열어서 확인해 보세요.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "해결하려면 아래 키보드에서 각 문자를 왼쪽에서 오른쪽 순서대로 선택하세요.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA 실패 - 다시 시도하세요. 남은 시도 횟수는 %d/3회입니다.",
+"You are out of attempts. You have been removed from the chat.": "시도 횟수를 모두 사용했습니다. 채팅에서 내보내졌습니다.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "축하합니다. CAPTCHA를 통과했습니다. 채팅에서 음소거가 해제되었습니다.",
+"You can now return to the chat.": "이제 채팅으로 돌아가셔도 됩니다.",
+"Complete": "완료",
+"Clear": "지우기"
 }

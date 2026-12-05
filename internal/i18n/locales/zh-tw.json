@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "驗證碼已停用。使用者可以正常加入。",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "數學驗證碼要求使用者解答一道基礎數學題。請注意，這可能會歧視數學知識較少的使用者。",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "文字驗證碼要求使用者回答一個包含字母和數字的驗證碼。",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 驗證碼與一般文字驗證碼類似，但它不提供答案清單，而是顯示一串字元，使用者必須依正確順序逐一選擇。"
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 驗證碼與一般文字驗證碼類似，但它不提供答案清單，而是顯示一串字元，使用者必須依正確順序逐一選擇。",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "請完成上方的驗證碼！您還有 %d/3 次機會。",
+"Note: If you can't see the full picture, try opening it.": "注意：如果看不到完整的圖片，請嘗試開啟它。",
+"To solve, select each character on the keyboard below, in order, from left to right.": "要解答，請在下方鍵盤上依照由左到右的順序逐一選擇每個字元。",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "驗證碼失敗，請重試。還剩 %d/3 次機會。",
+"You are out of attempts. You have been removed from the chat.": "您的機會已用完。您已被移出聊天。",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "恭喜，您已通過驗證碼。您在聊天中已被解除禁言。",
+"You can now return to the chat.": "您現在可以返回聊天了。",
+"Complete": "完成",
+"Clear": "清除"
 }

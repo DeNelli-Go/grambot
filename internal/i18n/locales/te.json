@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "CAPTCHAలు నిలిపివేయబడ్డాయి. వినియోగదారులు సాధారణంగా చేరవచ్చు.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "గణిత CAPTCHAలలో వినియోగదారు ఒక సాధారణ గణిత ప్రశ్నను పరిష్కరించాలి. గణిత పరిజ్ఞానం తక్కువ ఉన్న వినియోగదారుల పట్ల ఇది వివక్ష కావచ్చని గమనించండి.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "టెక్స్ట్ CAPTCHAలలో వినియోగదారు అక్షరాలు మరియు సంఖ్యలు ఉన్న CAPTCHAకి సమాధానం ఇవ్వాలి.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHAలు సాధారణ టెక్స్ట్ CAPTCHAల లాంటివే, కానీ సమాధానాల జాబితాకు బదులుగా వినియోగదారు ఒక్కొక్కటిగా సరైన క్రమంలో ఎంచుకోవాల్సిన అక్షరాల జాబితాను చూపిస్తాయి."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHAలు సాధారణ టెక్స్ట్ CAPTCHAల లాంటివే, కానీ సమాధానాల జాబితాకు బదులుగా వినియోగదారు ఒక్కొక్కటిగా సరైన క్రమంలో ఎంచుకోవాల్సిన అక్షరాల జాబితాను చూపిస్తాయి.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "పైన ఉన్న CAPTCHA ని పూర్తి చేయండి! మీకు %d/3 ప్రయత్నాలు మిగిలి ఉన్నాయి.",
+"Note: If you can't see the full picture, try opening it.": "గమనిక: మీరు పూర్తి చిత్రాన్ని చూడలేకపోతే, దాన్ని తెరిచి చూడండి.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "పరిష్కరించడానికి, కింద ఉన్న కీబోర్డ్ నుండి ప్రతి అక్షరాన్ని ఎడమ నుండి కుడికి క్రమంలో ఎంచుకోండి.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA విఫలమైంది - దయచేసి మళ్ళీ ప్రయత్నించండి. %d/3 ప్రయత్నాలు మిగిలి ఉన్నాయి.",
+"You are out of attempts. You have been removed from the chat.": "మీ ప్రయత్నాలు అయిపోయాయి. మిమ్మల్ని చాట్ నుండి తొలగించారు.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "అభినందనలు, మీరు CAPTCHA ను దాటారు. చాట్‌లో మీ మ్యూట్ తొలగించబడింది.",
+"You can now return to the chat.": "ఇప్పుడు మీరు చాట్‌కు తిరిగి వెళ్ళవచ్చు.",
+"Complete": "పూర్తి",
+"Clear": "క్లియర్"
 }

@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA a fost dezactivat. Utilizatorii se pot alătura normal.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "CAPTCHA matematic cere utilizatorului să rezolve o întrebare simplă de matematică. Rețineți că acest lucru poate discrimina utilizatorii cu puține cunoștințe de matematică.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "CAPTCHA text cere utilizatorului să răspundă la un CAPTCHA care conține litere și cifre.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 este similar cu CAPTCHA text obișnuit, dar în loc să ofere o listă de răspunsuri, afișează o listă de caractere pe care utilizatorul trebuie să le selecteze unul câte unul, în ordinea corectă."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 este similar cu CAPTCHA text obișnuit, dar în loc să ofere o listă de răspunsuri, afișează o listă de caractere pe care utilizatorul trebuie să le selecteze unul câte unul, în ordinea corectă.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "Completează CAPTCHA-ul de mai sus! Mai ai %d/3 încercări.",
+"Note: If you can't see the full picture, try opening it.": "Notă: dacă nu poți vedea imaginea întreagă, încearcă să o deschizi.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "Pentru a rezolva, selectează fiecare caracter de pe tastatura de mai jos, în ordine, de la stânga la dreapta.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA eșuat - te rog încearcă din nou. Au mai rămas %d/3 încercări.",
+"You are out of attempts. You have been removed from the chat.": "Nu mai ai încercări. Ai fost eliminat din chat.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Felicitări, ai trecut de CAPTCHA. Nu mai ești redus la tăcere în chat.",
+"You can now return to the chat.": "Acum te poți întoarce în chat.",
+"Complete": "Gata",
+"Clear": "Șterge"
 }

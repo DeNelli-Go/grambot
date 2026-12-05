@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "कैप्चा बंद कर दिए गए हैं। उपयोगकर्ता सामान्य रूप से जुड़ सकते हैं।",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "गणित कैप्चा में उपयोगकर्ता को एक आसान गणित का सवाल हल करना होता है। ध्यान दें कि इससे कम गणित जानने वाले उपयोगकर्ताओं के साथ भेदभाव हो सकता है।",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "टेक्स्ट कैप्चा में उपयोगकर्ता को अक्षरों और अंकों वाले कैप्चा का उत्तर देना होता है।",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 कैप्चा सामान्य टेक्स्ट कैप्चा जैसे ही होते हैं, लेकिन उत्तरों की सूची देने के बजाय वे अक्षरों की एक सूची दिखाते हैं जिन्हें उपयोगकर्ता को एक-एक करके सही क्रम में चुनना होता है।"
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 कैप्चा सामान्य टेक्स्ट कैप्चा जैसे ही होते हैं, लेकिन उत्तरों की सूची देने के बजाय वे अक्षरों की एक सूची दिखाते हैं जिन्हें उपयोगकर्ता को एक-एक करके सही क्रम में चुनना होता है।",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "ऊपर दिया गया कैप्चा पूरा करें! आपके पास %d/3 कोशिशें बची हैं।",
+"Note: If you can't see the full picture, try opening it.": "नोट: अगर आप पूरी तस्वीर नहीं देख पा रहे हैं, तो उसे खोलकर देखें।",
+"To solve, select each character on the keyboard below, in order, from left to right.": "हल करने के लिए, नीचे कीबोर्ड से हर अक्षर को बाएँ से दाएँ क्रम में चुनें।",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "कैप्चा विफल रहा - कृपया फिर से कोशिश करें। %d/3 कोशिशें बची हैं।",
+"You are out of attempts. You have been removed from the chat.": "आपकी कोशिशें खत्म हो गईं। आपको चैट से हटा दिया गया है।",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "बधाई हो, आपने कैप्चा पास कर लिया। चैट में आपका म्यूट हटा दिया गया है।",
+"You can now return to the chat.": "अब आप चैट में वापस जा सकते हैं।",
+"Complete": "पूरा करें",
+"Clear": "साफ़ करें"
 }

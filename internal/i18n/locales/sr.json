@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA је онемогућена. Корисници могу нормално да се придруже.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Математичка CAPTCHA захтева да корисник реши једноставно математичко питање. Имајте на уму да ово може дискриминисати кориснике са мало знања математике.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Текстуална CAPTCHA захтева да корисник одговори на CAPTCHA која садржи слова и бројеве.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 је слична обичној текстуалној CAPTCHA, али уместо листе одговора приказује листу знакова које корисник мора изабрати један по један, исправним редоследом."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 је слична обичној текстуалној CAPTCHA, али уместо листе одговора приказује листу знакова које корисник мора изабрати један по један, исправним редоследом.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "Решите CAPTCHA изнад! Остало вам је %d/3 покушаја.",
+"Note: If you can't see the full picture, try opening it.": "Напомена: ако не видите целу слику, покушајте да је отворите.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "Да бисте решили, изаберите сваки знак на тастатури испод по редоследу, слева надесно.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA није успела - покушајте поново. Остало је %d/3 покушаја.",
+"You are out of attempts. You have been removed from the chat.": "Остали сте без покушаја. Уклоњени сте из ћаскања.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Честитамо, прешли сте CAPTCHA. Утишавање у ћаскању је уклоњено.",
+"You can now return to the chat.": "Сада можете да се вратите у ћаскање.",
+"Complete": "Готово",
+"Clear": "Обриши"
 }

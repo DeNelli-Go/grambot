@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "Τα CAPTCHA απενεργοποιήθηκαν. Οι χρήστες μπορούν να εισέλθουν κανονικά.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Τα CAPTCHA μαθηματικών απαιτούν από τον χρήστη να λύσει μια απλή μαθηματική ερώτηση. Σημειώστε ότι αυτό μπορεί να αδικεί χρήστες με λίγες γνώσεις μαθηματικών.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Τα CAPTCHA κειμένου απαιτούν από τον χρήστη να απαντήσει σε ένα CAPTCHA που περιέχει γράμματα και αριθμούς.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Τα CAPTCHA Text2 μοιάζουν με τα κανονικά CAPTCHA κειμένου, αλλά αντί για λίστα απαντήσεων εμφανίζουν μια λίστα χαρακτήρων που ο χρήστης πρέπει να επιλέξει έναν-έναν με τη σωστή σειρά."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Τα CAPTCHA Text2 μοιάζουν με τα κανονικά CAPTCHA κειμένου, αλλά αντί για λίστα απαντήσεων εμφανίζουν μια λίστα χαρακτήρων που ο χρήστης πρέπει να επιλέξει έναν-έναν με τη σωστή σειρά.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "Ολοκλήρωσε το παραπάνω CAPTCHA! Έχεις %d/3 προσπάθειες.",
+"Note: If you can't see the full picture, try opening it.": "Σημείωση: αν δεν βλέπεις ολόκληρη την εικόνα, δοκίμασε να την ανοίξεις.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "Για να το λύσεις, επίλεξε κάθε χαρακτήρα στο παρακάτω πληκτρολόγιο, με τη σειρά, από αριστερά προς τα δεξιά.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "Το CAPTCHA απέτυχε - δοκίμασε ξανά. Απομένουν %d/3 προσπάθειες.",
+"You are out of attempts. You have been removed from the chat.": "Εξαντλήθηκαν οι προσπάθειές σου. Αφαιρέθηκες από τη συνομιλία.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Συγχαρητήρια, πέρασες το CAPTCHA. Δεν είσαι πλέον σε σίγαση στη συνομιλία.",
+"You can now return to the chat.": "Μπορείς τώρα να επιστρέψεις στη συνομιλία.",
+"Complete": "Ολοκλήρωση",
+"Clear": "Εκκαθάριση"
 }

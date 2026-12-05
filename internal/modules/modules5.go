@@ -5,13 +5,13 @@ package modules
 import (
 	"context"
 	"fmt"
-	"math/rand"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"denelli.in/gogram/gogram"
+	"github.com/DeNelli-Go/grambot/internal/captchagen"
 	"github.com/DeNelli-Go/grambot/internal/core"
 	"github.com/DeNelli-Go/grambot/internal/store"
 )
@@ -251,6 +251,10 @@ func registerAntiraid(b *core.Bot) {
 type pendingCaptcha struct {
 	MsgID  int
 	Answer string // expected text/answer for math and text modes; "" for button mode
+	DMMsg  int    // the picture captcha message in the user's PM
+	Ch     captchagen.Challenge
+	Left   int    // tries left
+	Sel    string // text2: characters tapped so far
 	Timer  *time.Timer
 }
 
@@ -558,34 +562,13 @@ func registerCaptcha(b *core.Bot) {
 			if text == "" {
 				text = fmt.Sprintf("Welcome %s! Please press the button below to prove you're human.", name)
 			}
-			var kb *gogram.InlineKeyboard
-			answer := ""
-			switch mode {
-			case "math":
-				a, c := rand.Intn(8)+1, rand.Intn(8)+1
-				answer = strconv.Itoa(a + c)
-				text = fmt.Sprintf("Welcome %s! Solve this to prove you're human: %d + %d = ?", name, a, c)
-				opts := map[int]bool{a + c: true}
-				var row []int
-				for len(row) < 4 {
-					n := a + c + rand.Intn(5) - 2
-					if n >= 0 && !opts[n] {
-						opts[n] = true
-						row = append(row, n)
-					}
-				}
-				row[rand.Intn(4)] = a + c
-				var btns []*gogram.Object
-				for _, n := range row {
-					btns = append(btns, gogram.CallbackButton(strconv.Itoa(n), fmt.Sprintf("captcha:%d:%d:%d", m.ChatID, id, n)))
-				}
-				kb = gogram.NewInlineKeyboard().Row(btns...)
-			case "text", "text2":
-				answer = "human"
-				text = fmt.Sprintf("Welcome %s! Type the word \"human\" to prove you're not a bot.", name)
-			default:
-				kb = gogram.NewInlineKeyboard().Row(gogram.CallbackButton("Click here to prove you're human", fmt.Sprintf("captcha:%d:%d:", m.ChatID, id)))
+			var verify *gogram.Object
+			if captchagen.Valid(mode) {
+				verify = gogram.URLButton("Click here to prove you're human", captchaLink(b, m.ChatID))
+			} else {
+				verify = gogram.CallbackButton("Click here to prove you're human", fmt.Sprintf("captcha:%d:%d:", m.ChatID, id))
 			}
+			kb := gogram.NewInlineKeyboard().Row(verify)
 			if s.CaptchaRules && s.Rules != "" {
 				if kb == nil {
 					kb = gogram.NewInlineKeyboard()
@@ -595,7 +578,7 @@ func registerCaptcha(b *core.Bot) {
 			sentID := 0
 			if captchaOwnsWelcome(ctx, b, m.ChatID, id) && !(s.CaptchaRules && s.Rules != "") && s.CaptchaText == "" {
 				// Rose puts the button under the welcome message itself.
-				btn := gogram.CallbackButton("Click here to prove you're human", fmt.Sprintf("captcha:%d:%d:", m.ChatID, id))
+				btn := verify
 				sentID = greetWithButton(ctx, m.ChatID, id, btn)
 			}
 			if sentID == 0 {
@@ -613,7 +596,7 @@ func registerCaptcha(b *core.Bot) {
 				}
 			}
 			chat, user := m.ChatID, id
-			p := &pendingCaptcha{Answer: answer}
+			p := &pendingCaptcha{}
 			p.MsgID = sentID
 			p.Timer = time.AfterFunc(time.Duration(kickIn)*time.Second, func() {
 				mu.Lock()
@@ -635,6 +618,7 @@ func registerCaptcha(b *core.Bot) {
 			mu.Unlock()
 		}
 	})
+	registerCaptchaDM(b, &mu, pending, drop)
 	// Captcha button answers.
 	b.OnCallbackQuery(func(ctx context.Context, q *gogram.CallbackQuery) {
 		parts := strings.Split(string(q.Data), ":")
@@ -695,9 +679,6 @@ func registerCaptcha(b *core.Bot) {
 func captchaOwnsWelcome(ctx context.Context, b *core.Bot, chat, user int64) bool {
 	s := b.Store.Settings(chat)
 	if !s.Captcha || !s.WelcomeOn() || greetWithButton == nil {
-		return false
-	}
-	if s.CaptchaMode != "" && s.CaptchaMode != "button" {
 		return false
 	}
 	return user != b.Me().ID && !b.IsAdmin(ctx, chat, user)

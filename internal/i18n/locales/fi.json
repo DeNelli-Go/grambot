@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "CAPTCHAt on poistettu käytöstä. Käyttäjät voivat liittyä normaalisti.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Matematiikka-CAPTCHAt vaativat käyttäjää ratkaisemaan perusmatematiikan kysymyksen. Huomaa, että tämä voi syrjiä käyttäjiä, joilla on vähän matematiikan taitoja.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Teksti-CAPTCHAt vaativat käyttäjää vastaamaan CAPTCHAan, joka sisältää kirjaimia ja numeroita.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2-CAPTCHAt ovat samanlaisia kuin tavalliset teksti-CAPTCHAt, mutta vastausluettelon sijaan ne näyttävät luettelon merkeistä, jotka käyttäjän on valittava yksi kerrallaan oikeassa järjestyksessä."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2-CAPTCHAt ovat samanlaisia kuin tavalliset teksti-CAPTCHAt, mutta vastausluettelon sijaan ne näyttävät luettelon merkeistä, jotka käyttäjän on valittava yksi kerrallaan oikeassa järjestyksessä.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "Suorita yllä oleva CAPTCHA! Sinulla on %d/3 yritystä jäljellä.",
+"Note: If you can't see the full picture, try opening it.": "Huomautus: jos et näe koko kuvaa, yritä avata se.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "Ratkaise valitsemalla alla olevalta näppäimistöltä jokainen merkki järjestyksessä vasemmalta oikealle.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA epäonnistui - yritä uudelleen. Yrityksiä jäljellä %d/3.",
+"You are out of attempts. You have been removed from the chat.": "Yrityksesi loppuivat. Sinut on poistettu keskustelusta.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Onnittelut, läpäisit CAPTCHAn. Mykistyksesi keskustelussa on poistettu.",
+"You can now return to the chat.": "Voit nyt palata keskusteluun.",
+"Complete": "Valmis",
+"Clear": "Tyhjennä"
 }

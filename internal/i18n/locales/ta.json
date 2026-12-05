@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA-கள் முடக்கப்பட்டன. பயனர்கள் வழக்கம்போல் சேரலாம்.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "கணித CAPTCHA-களில் பயனர் ஒரு அடிப்படை கணிதக் கேள்வியைத் தீர்க்க வேண்டும். குறைவான கணித அறிவுள்ள பயனர்களுக்கு இது பாகுபாடாக அமையலாம் என்பதை கவனிக்கவும்.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "உரை CAPTCHA-களில் பயனர் எழுத்துகளும் எண்களும் கொண்ட CAPTCHA-வுக்கு பதிலளிக்க வேண்டும்.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHA-கள் சாதாரண உரை CAPTCHA-களைப் போன்றவை, ஆனால் பதில்களின் பட்டியலுக்குப் பதிலாக பயனர் ஒவ்வொன்றாக, சரியான வரிசையில் தேர்ந்தெடுக்க வேண்டிய எழுத்துகளின் பட்டியலைக் காட்டுகின்றன."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Text2 CAPTCHA-கள் சாதாரண உரை CAPTCHA-களைப் போன்றவை, ஆனால் பதில்களின் பட்டியலுக்குப் பதிலாக பயனர் ஒவ்வொன்றாக, சரியான வரிசையில் தேர்ந்தெடுக்க வேண்டிய எழுத்துகளின் பட்டியலைக் காட்டுகின்றன.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "மேலே உள்ள CAPTCHA-வை முடிக்கவும்! உங்களுக்கு %d/3 முயற்சிகள் மீதமுள்ளன.",
+"Note: If you can't see the full picture, try opening it.": "குறிப்பு: முழு படத்தையும் பார்க்க முடியவில்லை என்றால், அதைத் திறந்து பாருங்கள்.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "தீர்க்க, கீழே உள்ள விசைப்பலகையில் இருந்து ஒவ்வொரு எழுத்தையும் இடமிருந்து வலமாக வரிசையில் தேர்ந்தெடுக்கவும்.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA தோல்வியடைந்தது - மீண்டும் முயற்சிக்கவும். %d/3 முயற்சிகள் மீதமுள்ளன.",
+"You are out of attempts. You have been removed from the chat.": "உங்கள் முயற்சிகள் தீர்ந்துவிட்டன. நீங்கள் அரட்டையிலிருந்து நீக்கப்பட்டீர்கள்.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "வாழ்த்துகள், நீங்கள் CAPTCHA-வில் தேர்ச்சி பெற்றீர்கள். அரட்டையில் உங்கள் முடக்கம் நீக்கப்பட்டது.",
+"You can now return to the chat.": "இப்போது நீங்கள் அரட்டைக்குத் திரும்பலாம்.",
+"Complete": "முடிக்கவும்",
+"Clear": "அழி"
 }

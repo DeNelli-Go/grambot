@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "Los CAPTCHA se desactivaron. Los usuarios pueden unirse normalmente.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Los CAPTCHA de matemática requieren que el usuario resuelva una pregunta básica de matemática. Tené en cuenta que esto puede discriminar a los usuarios con pocos conocimientos de matemática.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Los CAPTCHA de texto requieren que el usuario responda un CAPTCHA con letras y números.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Los CAPTCHA Text2 son parecidos a los CAPTCHA de texto comunes, pero en lugar de dar una lista de respuestas, muestran una lista de caracteres que el usuario debe elegir uno por uno, en el orden correcto."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Los CAPTCHA Text2 son parecidos a los CAPTCHA de texto comunes, pero en lugar de dar una lista de respuestas, muestran una lista de caracteres que el usuario debe elegir uno por uno, en el orden correcto.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "¡Completá el CAPTCHA de arriba! Te quedan %d/3 intentos.",
+"Note: If you can't see the full picture, try opening it.": "Nota: si no podés ver la imagen completa, probá abrirla.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "Para resolverlo, seleccioná cada carácter del teclado de abajo, en orden, de izquierda a derecha.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA fallido: intentá de nuevo. Quedan %d/3 intentos.",
+"You are out of attempts. You have been removed from the chat.": "Te quedaste sin intentos. Te sacaron del chat.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Felicitaciones, pasaste el CAPTCHA. Ya podés hablar en el chat.",
+"You can now return to the chat.": "Ya podés volver al chat.",
+"Complete": "Completar",
+"Clear": "Borrar"
 }

@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA вимкнено. Користувачі можуть приєднуватися як зазвичай.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Математична CAPTCHA вимагає, щоб користувач розв'язав простий математичний приклад. Зверніть увагу, що це може дискримінувати користувачів із невеликими знаннями математики.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Текстова CAPTCHA вимагає, щоб користувач відповів на CAPTCHA, що містить літери та цифри.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 схожа на звичайну текстову CAPTCHA, але замість списку відповідей показує список символів, які користувач має вибрати по одному в правильному порядку."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 схожа на звичайну текстову CAPTCHA, але замість списку відповідей показує список символів, які користувач має вибрати по одному в правильному порядку.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "Пройдіть CAPTCHA вище! Залишилось спроб: %d/3.",
+"Note: If you can't see the full picture, try opening it.": "Примітка: якщо ви не бачите картинку повністю, спробуйте відкрити її.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "Щоб розв'язати, виберіть на клавіатурі нижче кожен символ по порядку, зліва направо.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA не пройдено - спробуйте ще раз. Залишилось спроб: %d/3.",
+"You are out of attempts. You have been removed from the chat.": "Спроби закінчилися. Вас видалено з чату.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Вітаємо, ви пройшли CAPTCHA. З вас знято обмеження на надсилання повідомлень у чаті.",
+"You can now return to the chat.": "Тепер ви можете повернутися до чату.",
+"Complete": "Готово",
+"Clear": "Очистити"
 }

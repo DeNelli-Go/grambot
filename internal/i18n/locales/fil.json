@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "Naka-disable na ang mga CAPTCHA. Makakasali nang normal ang mga user.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Ang Math CAPTCHA ay nangangailangan sa user na sagutin ang isang simpleng tanong sa math. Tandaan na maaari itong makadiskrimina sa mga user na kaunti ang alam sa math.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Ang Text CAPTCHA ay nangangailangan sa user na sagutin ang isang CAPTCHA na may mga letra at numero.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Ang Text2 CAPTCHA ay katulad ng regular na text CAPTCHA, pero sa halip na magbigay ng listahan ng mga sagot, nagpapakita ito ng listahan ng mga karakter na dapat piliin ng user nang isa-isa, sa tamang pagkakasunod-sunod."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "Ang Text2 CAPTCHA ay katulad ng regular na text CAPTCHA, pero sa halip na magbigay ng listahan ng mga sagot, nagpapakita ito ng listahan ng mga karakter na dapat piliin ng user nang isa-isa, sa tamang pagkakasunod-sunod.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "Kumpletuhin ang CAPTCHA sa itaas! May natitira kang %d/3 na pagsubok.",
+"Note: If you can't see the full picture, try opening it.": "Tandaan: Kung hindi mo makita ang buong larawan, subukang buksan ito.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "Para ma-solve, piliin ang bawat karakter sa keyboard sa ibaba, ayon sa pagkakasunod-sunod, mula kaliwa pakanan.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "Nabigo ang CAPTCHA - pakisubukang muli. %d/3 na pagsubok ang natitira.",
+"You are out of attempts. You have been removed from the chat.": "Naubusan ka na ng pagsubok. Inalis ka na sa chat.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Congratulations, pasado ka sa CAPTCHA. Hindi ka na naka-mute sa chat.",
+"You can now return to the chat.": "Maaari ka nang bumalik sa chat.",
+"Complete": "Tapos na",
+"Clear": "I-clear"
 }

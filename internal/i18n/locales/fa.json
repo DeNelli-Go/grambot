@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "کپچا غیرفعال شد. کاربران می‌توانند به‌طور عادی بپیوندند.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "کپچای ریاضی از کاربر می‌خواهد یک سؤال ساده ریاضی را حل کند. توجه کنید که این ممکن است به ضرر کاربرانی باشد که دانش ریاضی کمی دارند.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "کپچای متنی از کاربر می‌خواهد به یک کپچا که شامل حروف و اعداد است پاسخ دهد.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "کپچای Text2 شبیه کپچای متنی معمولی است، اما به‌جای ارائه فهرست پاسخ‌ها، فهرستی از نویسه‌ها را نشان می‌دهد که کاربر باید یکی‌یکی و به ترتیب درست انتخاب کند."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "کپچای Text2 شبیه کپچای متنی معمولی است، اما به‌جای ارائه فهرست پاسخ‌ها، فهرستی از نویسه‌ها را نشان می‌دهد که کاربر باید یکی‌یکی و به ترتیب درست انتخاب کند.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "کپچای بالا را کامل کنید! %d/3 تلاش برایتان باقی مانده است.",
+"Note: If you can't see the full picture, try opening it.": "توجه: اگر نمی‌توانید تصویر کامل را ببینید، آن را باز کنید.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "برای حل، هر نویسه را روی صفحه‌کلید زیر به ترتیب و از چپ به راست انتخاب کنید.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "کپچا ناموفق بود - لطفاً دوباره تلاش کنید. %d/3 تلاش باقی مانده است.",
+"You are out of attempts. You have been removed from the chat.": "تلاش‌هایتان تمام شد. از گفتگو حذف شدید.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "تبریک، کپچا را گذراندید. بی‌صدایی شما در گفتگو برداشته شد.",
+"You can now return to the chat.": "اکنون می‌توانید به گفتگو برگردید.",
+"Complete": "تأیید",
+"Clear": "پاک کردن"
 }

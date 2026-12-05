@@ -846,5 +846,14 @@
 "CAPTCHAs have been disabled. Users can join normally.": "CAPTCHA е изключена. Потребителите могат да се присъединяват нормално.",
 "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.": "Математическата CAPTCHA изисква потребителят да реши прост математически въпрос. Имайте предвид, че това може да дискриминира потребители с малко знания по математика.",
 "Text CAPTCHAs require the user to answer a CAPTCHA containing letters and numbers.": "Текстовата CAPTCHA изисква потребителят да отговори на CAPTCHA, съдържаща букви и цифри.",
-"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 е подобна на обикновената текстова CAPTCHA, но вместо списък с отговори показва списък със символи, които потребителят трябва да избере един по един в правилния ред."
+"Text2 CAPTCHAs are similar to regular text CAPTCHAs, but instead of providing a list of answers, they display a list of characters that the user must select one by one, in the correct order.": "CAPTCHA Text2 е подобна на обикновената текстова CAPTCHA, но вместо списък с отговори показва списък със символи, които потребителят трябва да избере един по един в правилния ред.",
+"Please complete the above CAPTCHA! You have %d/3 tries left.": "Решете CAPTCHA по-горе! Остават ви %d/3 опита.",
+"Note: If you can't see the full picture, try opening it.": "Забележка: ако не виждате цялата картинка, опитайте да я отворите.",
+"To solve, select each character on the keyboard below, in order, from left to right.": "За да решите, изберете всеки символ от клавиатурата по-долу по ред, отляво надясно.",
+"CAPTCHA failed - please try again. %d/3 attempts remaining.": "CAPTCHA неуспешна - опитайте отново. Остават %d/3 опита.",
+"You are out of attempts. You have been removed from the chat.": "Изчерпахте опитите си. Бяхте премахнат от чата.",
+"Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Поздравления, преминахте CAPTCHA. Заглушаването ви в чата е премахнато.",
+"You can now return to the chat.": "Вече можете да се върнете в чата.",
+"Complete": "Готово",
+"Clear": "Изчисти"
 }
