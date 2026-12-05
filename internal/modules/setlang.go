@@ -18,7 +18,7 @@ type langOption struct{ flag, code, name string }
 // langPicker is Rose's list, in Rose's order.
 var langPicker = []langOption{
 	{"🇦🇪", "AR", "العربية"}, {"🇦🇿", "AZ", "azərbaycan"}, {"🇧🇾", "BE", "беларуская"}, {"🇧🇬", "BG", "български"},
-	{"🇪🇸", "CA", "català"}, {"🇩🇪", "DE", "Deutsch"}, {"🇬🇷", "EL", "Ελληνικά"}, {"🇬🇧", "EN-GB", "British English"},
+	{"🇪🇸", "CA", "català"}, {"🇨🇿", "CS", "čeština"}, {"🇩🇪", "DE", "Deutsch"}, {"🇬🇷", "EL", "Ελληνικά"}, {"🇬🇧", "EN-GB", "British English"},
 	{"🏴‍☠️", "EN-PT", "Pirate"}, {"🇪🇸", "ES", "español"}, {"🇦🇷", "ES-AR", "español"}, {"🇨🇴", "ES-CO", "español"},
 	{"🇮🇷", "FA", "فارسی"}, {"🇫🇮", "FI", "suomi"}, {"🇵🇭", "FIL", "Filipino"}, {"🇫🇷", "FR", "français"},
 	{"🇮🇱", "HE", "עברית"}, {"🇮🇳", "HI", "हिन्दी"}, {"🇭🇺", "HU", "magyar"}, {"🇮🇩", "ID", "Indonesia"},
@@ -42,7 +42,7 @@ func translatedLang(code string) (lang string, ok bool) {
 	case "ar", "az", "be", "bg", "ca", "de", "el", "es", "es-ar", "es-co",
 		"fa", "fi", "fil", "fr", "he", "hi", "hu", "id", "it", "ko", "ms",
 		"nl", "pl", "pt", "pt-br", "ro", "ru", "sr", "sr-cs", "ta", "te",
-		"tr", "uk", "uz", "vi", "zh-cn", "zh-tw":
+		"tr", "uk", "uz", "vi", "zh-cn", "zh-tw", "cs":
 		l := strings.ToLower(strings.TrimSpace(code))
 		return l, true
 	}

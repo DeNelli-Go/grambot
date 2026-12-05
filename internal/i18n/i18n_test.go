@@ -13,7 +13,7 @@ var pickerLangs = []string{
 	"en", "en-pt", "ml", "hi", "ar", "az", "be", "bg", "ca", "de", "el", "es",
 	"es-ar", "es-co", "fa", "fi", "fil", "fr", "he", "hu", "id", "it", "ko",
 	"ms", "nl", "pl", "pt", "pt-br", "ro", "ru", "sr", "sr-cs", "ta", "te",
-	"tr", "uk", "uz", "vi", "zh-cn", "zh-tw",
+	"tr", "uk", "uz", "vi", "zh-cn", "zh-tw", "cs",
 }
 
 // tokens lists what must survive translation. Printf verbs may be reordered

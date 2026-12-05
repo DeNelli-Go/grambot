@@ -24,7 +24,7 @@ var trStrings = map[string]map[string]string{
 		"nl": "Welkom!", "pl": "Witamy!", "pt": "Bem-vindo!", "pt-br": "Bem-vindo!",
 		"ro": "Bine ai venit!", "ru": "Добро пожаловать!", "sr": "Добродошли!", "sr-cs": "Dobrodošli!",
 		"ta": "வரவேற்கிறோம்!", "te": "స్వాగతం!", "tr": "Hoş geldiniz!", "uk": "Ласкаво просимо!",
-		"uz": "Xush kelibsiz!", "vi": "Chào mừng!", "zh-cn": "欢迎！", "zh-tw": "歡迎！",
+		"uz": "Xush kelibsiz!", "vi": "Chào mừng!", "zh-cn": "欢迎！", "zh-tw": "歡迎！", "cs": "Vítejte!",
 	},
 	"now_afk": {
 		"en": "You are now AFK.", "en-pt": "Ye be AFK now.", "ml": "നിങ്ങൾ ഇപ്പോൾ AFK ആണ്.", "hi": "आप अब AFK हैं.",
@@ -36,7 +36,7 @@ var trStrings = map[string]map[string]string{
 		"nl": "Je bent nu AFK.", "pl": "Jesteś teraz AFK.", "pt": "Está agora AFK.", "pt-br": "Você está AFK agora.",
 		"ro": "Acum ești AFK.", "ru": "Теперь вы AFK.", "sr": "Сада сте AFK.", "sr-cs": "Sada ste AFK.",
 		"ta": "நீங்கள் இப்போது AFK ஆக உள்ளீர்கள்.", "te": "మీరు ఇప్పుడు AFK.", "tr": "Artık AFK'sınız.", "uk": "Тепер ви AFK.",
-		"uz": "Endi siz AFK.", "vi": "Bạn hiện đang AFK.", "zh-cn": "你现在处于 AFK 状态。", "zh-tw": "你現在處於 AFK 狀態。",
+		"uz": "Endi siz AFK.", "vi": "Bạn hiện đang AFK.", "zh-cn": "你现在处于 AFK 状态。", "zh-tw": "你現在處於 AFK 狀態。", "cs": "Nyní jste AFK.",
 	},
 	"banned": {
 		"en": "Banned.", "en-pt": "Banned, ye scallywag!", "ml": "ബാൻ ചെയ്തു.", "hi": "बैन किया.",
@@ -48,7 +48,7 @@ var trStrings = map[string]map[string]string{
 		"nl": "Verbannen.", "pl": "Zbanowany.", "pt": "Banido.", "pt-br": "Banido.",
 		"ro": "Banat.", "ru": "Забанен.", "sr": "Банован.", "sr-cs": "Banovan.",
 		"ta": "தடை செய்யப்பட்டார்.", "te": "నిషేధించబడ్డారు.", "tr": "Yasaklandı.", "uk": "Забанено.",
-		"uz": "Bloklandi.", "vi": "Đã bị cấm.", "zh-cn": "已被封禁。", "zh-tw": "已被封鎖。",
+		"uz": "Bloklandi.", "vi": "Đã bị cấm.", "zh-cn": "已被封禁。", "zh-tw": "已被封鎖。", "cs": "Zabanován.",
 	},
 	// language_set takes one %s: the language code, uppercased as in the picker.
 	"language_set": {
@@ -61,6 +61,6 @@ var trStrings = map[string]map[string]string{
 		"nl": "Taal ingesteld op %s.", "pl": "Język ustawiony na %s.", "pt": "Idioma definido para %s.", "pt-br": "Idioma definido para %s.",
 		"ro": "Limba a fost setată la %s.", "ru": "Язык установлен: %s.", "sr": "Језик постављен на %s.", "sr-cs": "Jezik postavljen na %s.",
 		"ta": "மொழி %s ஆக அமைக்கப்பட்டது.", "te": "భాష %s గా సెట్ చేయబడింది.", "tr": "Dil %s olarak ayarlandı.", "uk": "Мову встановлено на %s.",
-		"uz": "Til %s ga o‘rnatildi.", "vi": "Ngôn ngữ được đặt thành %s.", "zh-cn": "语言已设置为 %s。", "zh-tw": "語言已設定為 %s。",
+		"uz": "Til %s ga o‘rnatildi.", "vi": "Ngôn ngữ được đặt thành %s.", "zh-cn": "语言已设置为 %s。", "zh-tw": "語言已設定為 %s。", "cs": "Jazyk nastaven na %s.",
 	},
 }

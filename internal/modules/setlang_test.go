@@ -7,8 +7,8 @@ import (
 )
 
 func TestLangPicker(t *testing.T) {
-	if len(langPicker) != 40 {
-		t.Fatalf("want 40 picker entries, got %d", len(langPicker))
+	if len(langPicker) != 41 {
+		t.Fatalf("want 41 picker entries, got %d", len(langPicker))
 	}
 	// Every picker language maps to a real translation now.
 	for _, o := range langPicker {
