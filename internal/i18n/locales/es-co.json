@@ -840,5 +840,5 @@
 "📜 Rules": "📜 Rules",
 "🔍 Docs Website": "Sitio web de documentos",
 "Yeah, I don't like your flooding. %s has been muted.": "El usuario %s ha sido silenciado por flood (demasiados mensajes seguidos).",
-"Yeah, I don't like your flooding. %s has been banned.": "Yeah, I don't like your flooding. %s has been banned."
+"Yeah, I don't like your flooding. %s has been banned.": "El usuario %s ha sido baneado por flood (demasiados mensajes seguidos)."
 }
