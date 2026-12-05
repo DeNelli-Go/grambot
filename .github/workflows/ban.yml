@@ -1,0 +1,61 @@
+name: ban-line
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Add Rose ban-mode flood line to every catalog
+        run: |
+          python3 - <<'PYEOF'
+          import glob, io
+          mute = '"Yeah, I don\'t like your flooding. %s has been muted.": '
+          banned_en = "Yeah, I don't like your flooding. %s has been banned."
+          hi = "मुझे आपकी flooding पसंद नहीं ' है। %s प्रतिबंधित हो गया है."
+          for p in sorted(glob.glob('internal/i18n/locales/*.json')):
+              lines = io.open(p, encoding='utf-8').read().split('\n')
+              out = []
+              done = False
+              for ln in lines:
+                  out.append(ln)
+                  if ln.startswith(mute) and not done:
+                      val = hi if p.endswith('/hi.json') else banned_en
+                      has_comma = ln.rstrip().endswith(',')
+                      if not has_comma:
+                          out[-1] = ln.rstrip() + ','
+                      new = '"' + banned_en.replace('"', '\\"') + '": "' + val.replace('"', '\\"') + '"'
+                      if has_comma:
+                          new += ','
+                      out.append(new)
+                      done = True
+              assert done, p
+              io.open(p, 'w', encoding='utf-8').write('\n'.join(out))
+          t = io.open('internal/i18n/flood_parity_test.go', encoding='utf-8').read()
+          t += '''
+          // Rose's flood reply for ban mode (hi), captured live.
+          func TestFloodBanLineMatchesRoseHi(t *testing.T) {
+          	want := "मुझे आपकी flooding पसंद नहीं ' है। Anna प्रतिबंधित हो गया है."
+          	got := Translate("hi", "Yeah, I don't like your flooding. Anna has been banned.")
+          	if got != want {
+          		t.Errorf("hi: got %q want %q", got, want)
+          	}
+          }
+          '''.replace('\n          ', '\n')
+          io.open('internal/i18n/flood_parity_test.go', 'w', encoding='utf-8').write(t)
+          PYEOF
+          gofmt -l internal/ || true
+          go build ./...
+          go vet ./...
+          go test ./... 2>&1 | tail -20
+      - name: Commit
+        run: |
+          git config user.name "Shamil Habeeb Nelli"
+          git config user.email "shamilhabeeb5@gmail.com"
+          git add -A
+          git commit -m "Add Rose's ban-mode flood line to every catalog"
+          git push origin HEAD:main
