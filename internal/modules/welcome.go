@@ -29,6 +29,10 @@ func cleansService(s store.Settings, kind string) bool {
 	return false
 }
 
+// greetWithButton sends the welcome message with one extra button row and
+// returns the message id (0 when nothing was sent). Set by registerGreetings.
+var greetWithButton func(ctx context.Context, chatID, userID int64, btn *gogram.Object) int
+
 func registerGreetings(b *core.Bot) {
 	var mu sync.Mutex
 	last := map[int64][]int{} // chat -> previous welcome/goodbye message ids
@@ -184,10 +188,16 @@ func registerGreetings(b *core.Bot) {
 		}
 	}))
 
-	greet := func(ctx context.Context, chatID int64, userID int64, text string, clean bool) {
+	greet := func(ctx context.Context, chatID int64, userID int64, text string, clean bool, extra ...*gogram.Object) int {
 		r := renderRose(text, fillFor(ctx, b, userID, chatID))
 		if r.HTML == "" {
-			return
+			return 0
+		}
+		if len(extra) > 0 {
+			if r.Keyboard == nil {
+				r.Keyboard = gogram.NewInlineKeyboard()
+			}
+			r.Keyboard.Row(extra...)
 		}
 		if clean {
 			mu.Lock()
@@ -201,13 +211,28 @@ func registerGreetings(b *core.Bot) {
 		sent, err := b.SendMessage(ctx, chatID, r.HTML, r.sendOpts(0)...)
 		if err != nil {
 			logf("greeting in %d failed: %v", chatID, err)
-			return
+			return 0
 		}
 		if clean && sent != nil {
 			mu.Lock()
 			last[chatID] = append(last[chatID], sent.ID)
 			mu.Unlock()
 		}
+		if sent != nil {
+			return sent.ID
+		}
+		return 0
+	}
+	greetWithButton = func(ctx context.Context, chatID, userID int64, btn *gogram.Object) int {
+		s := b.Store.Settings(chatID)
+		text := s.WelcomeText
+		if text == "" {
+			text = defaultWelcome
+		}
+		if btn == nil {
+			return greet(ctx, chatID, userID, text, s.CleanWelcome)
+		}
+		return greet(ctx, chatID, userID, text, s.CleanWelcome, btn)
 	}
 
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
@@ -235,6 +260,9 @@ func registerGreetings(b *core.Bot) {
 				text = defaultWelcome
 			}
 			for _, id := range joined {
+				if captchaOwnsWelcome(ctx, b, m.ChatID, id) {
+					continue // the captcha handler sends the welcome with its button
+				}
 				greet(ctx, m.ChatID, id, text, s.CleanWelcome)
 			}
 		case "messageActionChatDeleteUser":
