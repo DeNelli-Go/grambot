@@ -1,0 +1,53 @@
+name: ban-lines
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply
+        run: |
+          cat > /tmp/bl.json <<'JSONEOF'
+          {
+           "be": "Так, мне не падабаецца, што ты флудишь. %s было забаронены.",
+           "ca": "Ep, no m'agrada la teva allau. %s ha sigut prohibit.",
+           "es": "No me gusta que hagan flooding. %s ha sido baneado.",
+           "de": "Ich mag es nicht, wenn Du zu viele Nachrichten auf einmal sendest. %s wurde Verbannt.",
+           "fr": "Bon, je n'aime pas ton flood. %s a été banni.",
+           "he": "האמת, אני לא אוהבת את ההצפה הזו. משתמש %s כעת הורחק.",
+           "hu": "Igen, nem szeretem az áradásodat. %s volt kitiltva.",
+           "id": "Ya, saya tidak suka banjir pesan yang Anda lakukan. %s telah diblokir.",
+           "fa": "آره، من سیل راه‌انداختنت را دوست ندارم. %s ممنوع شد.",
+           "fi": "Joo, en pidä tulvimisestasi. %s on ollut bannattu.",
+           "it": "Eh no, non ' va bene il tuo flood.%s è statoBannato.",
+           "ms": "Anda didapati membanjiri bual ini. Untuk memberi peluang kepada ahli lain untuk berinteraksi, %s telah dilarang. Maaf.",
+           "nl": "Ja, ik hou niet van je flooding. %s is verbannen.",
+           "pl": "Nie podoba mi się twój flooding. %s zostaje zbanowano.",
+           "pt-br": "Sim, eu não gosto das suas mensagens em excesso. %s foi banido."
+          }
+JSONEOF
+          cat > /tmp/apply.py <<'PYEOF'
+          import json,collections
+          K="Yeah, I don't like your flooding. %s has been banned."
+          d=json.loads(open("/tmp/bl.json",encoding="utf-8").read())
+          for c,v in d.items():
+              p="internal/i18n/locales/%s.json"%c
+              raw=open(p,encoding="utf-8").read()
+              j=json.loads(raw,object_pairs_hook=collections.OrderedDict)
+              assert K in j,(c,"missing key")
+              j[K]=v
+              open(p,"w",encoding="utf-8").write(json.dumps(j,ensure_ascii=False,indent=0)+"\n")
+              print(c,"ok")
+          
+PYEOF
+          python3 /tmp/apply.py
+          git diff --stat | tail -3
+      - name: commit
+        run: |
+          git config user.name "Shamil Habeeb Nelli"
+          git config user.email "noreply@users.noreply.github.com"
+          git add -A internal/i18n/locales
+          git commit -m "Match Rose ban-mode flood lines for 15 locales"
+          git push
