@@ -1,5 +1,9 @@
 name: oneoff-purge-pin-guards
-on: workflow_dispatch
+on:
+  push:
+    paths:
+      - '.github/workflows/oneoff-purge-pin-guards.yml'
+  workflow_dispatch:
 permissions: contents: write
 jobs:
   patch:
