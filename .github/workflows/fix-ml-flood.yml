@@ -1,0 +1,163 @@
+name: fix-ml-flood
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: apply ml flood fix
+        run: |
+          cat > /tmp/fix.py <<'PYEOF'
+          import json, collections, sys
+
+          P = sys.argv[1] if len(sys.argv) > 1 else "internal/i18n/locales/ml.json"
+          raw = open(P, encoding="utf-8").read()
+          j = json.loads(raw, object_pairs_hook=collections.OrderedDict)
+
+          # Full-value replacements: key -> new Malayalam value (placeholders preserved)
+          FULL = {
+              "\nUsers that flood will be %s.": "\nഫ്ളോട് ചെയ്യുന്ന ഉപയോക്താക്കൾക്ക് നടപടി ലഭിക്കും: %s",
+              "%s has been %s for flooding.": "%s ഫ്ളോട് ചെയ്തതിനാൽ %s ആയി.",
+              "%s is an approved user. Locks, antiflood, and blocklists won't apply to them.":
+                  "%s അംഗീകൃത ഉപയോക്താവാണ്. ലോക്കുകൾ, ആന്റിഫ്ളോട്, ബ്ലോക്ക് ലിസ്റ്റുകൾ എന്നിവ അവർക്ക് ബാധകമല്ല.",
+              "Antiflood": "ആന്റിഫ്ളോട്",
+              "Antiflood clearing is currently disabled in %s.\nWhen someone floods, only the messages above the limit will be deleted.":
+                  "%s ൽ ആന്റിഫ്ളോട് ക്ലിയറിംഗ് നിലവിൽ പ്രവർത്തനരഹിതമാണ്.\nആരെങ്കിലും ഫ്ളോട് ചെയ്യുമ്പോൾ പരിധിക്ക് മുകളിലുള്ള സന്ദേശങ്ങൾ മാത്രമേ ഇല്ലാതാകൂ.",
+              "Antiflood clearing is currently enabled in %s.\nWhen someone floods, all their flood messages will be deleted.":
+                  "%s ൽ ആന്റിഫ്ളോട് ക്ലിയറിംഗ് നിലവിൽ പ്രവർത്തനക്ഷമമാണ്.\nആരെങ്കിലും ഫ്ളോട് ചെയ്താൽ അവരുടെ ഫ്ളോട് സന്ദേശങ്ങളെല്ലാം ഇല്ലാതാകും.",
+              "Antiflood has been disabled.": "ആന്റിഫ്ളോട് പ്രവർത്തനരഹിതമാക്കി.",
+              "Antiflood settings for %s have been updated to %d": "%s ലെ ആന്റിഫ്ളോട് ക്രമീകരണങ്ങൾ %d ആയി മാറ്റി",
+              "Antiflood timer has been disabled in ": "ആന്റിഫ്ളോട് ടൈമർ പ്രവർത്തനരഹിതമാക്കി: ",
+              "Flood control is currently enabled in %s.": "നിലവിൽ %s ൽ ഫ്ളോട് കണ്ട്രോൾ പ്രവർത്തനക്ഷമമാണ്.",
+              "I expected some arguments! Please provide a time, and a count of messages after which to trigger flood. eg: /setfloodtimer 10 30s. To disable, simply use /setfloodtimer off":
+                  "ചില ആർഗ്യുമെന്റുകൾ പ്രതീക്ഷിച്ചിരുന്നു! ഫ്ളോട് സജീവമാക്കാൻ ഒരു സമയവും അതിനുള്ളിലെ സന്ദേശങ്ങളുടെ എണ്ണവും നൽകുക. ഉദാ: /setfloodtimer 10 30s. പ്രവർത്തനരഹിതമാക്കാൻ /setfloodtimer off ഉപയോഗിക്കുക.",
+              "The antiflood clearing setting for %s has been updated to %t.": "%s ലെ ആന്റിഫ്ളോട് ക്ലിയറിംഗ് ക്രമീകരണം %t ആയി മാറ്റി.",
+              "The timed antiflood setting for %s has been updated to %d messages every %s.":
+                  "%[1]s ലെ ടൈംഡ് ആന്റിഫ്ളോട് ക്രമീകരണം ഓരോ %[3]s സമയത്തിലും %[2]d സന്ദേശങ്ങളായി മാറ്റി.",
+              "This chat is not currently enforcing flood control.": "ഈ ചാറ്റ് നിലവിൽ ഫ്ളോട് കണ്ട്രോൾ നടപ്പാക്കുന്നില്ല.",
+              "Timed antiflood has to be set to a value between 3 seconds and 1 hour.":
+                  "ടൈംഡ് ആന്റിഫ്ളോട് 3 സെക്കൻഡും 1 മണിക്കൂറും ഇടയിലുള്ള മൂല്യമായി ക്രമീകരിക്കണം.",
+              "Timed antiflood limits must be between 1 and 100": "ടൈംഡ് ആന്റിഫ്ളോട് പരിധി 1 മുതൽ 100 വരെ ആയിരിക്കണം.",
+              "Unapproved all users in chat. All users will now be affected by locks, blocklists, and antiflood.":
+                  "ചാറ്റിലെ എല്ലാ ഉപയോക്താക്കളുടെയും അംഗീകാരം നീക്കി. എല്ലാവരും ഇനി ലോക്കുകൾ, ബ്ലോക്ക് ലിസ്റ്റുകൾ, ആന്റിഫ്ളോട് എന്നിവയ്ക്ക് വിധേയരാകും.",
+              "Updated antiflood reaction in %s to: %s": "%s ലെ ആന്റിഫ്ളോട് നടപടി മാറ്റി: %s",
+              "You need to specify an action to take upon flooding. Current modes are: ":
+                  "ഫ്ളോട് ചെയ്യുമ്പോൾ എന്ത് നടപടി സ്വീകരിക്കണമെന്ന് വ്യക്തമാക്കണം. നിലവിലെ മോഡുകൾ: ",
+              "Yeah, I don't like your flooding. %s has been banned.":
+                  "അതെ, നിങ്ങളുടെ ഫ്ളോട് എനിക്കിഷ്ടമല്ല. %s നിരോധിക്കപ്പെട്ടു.",
+              "Yeah, I don't like your flooding. %s has been muted.":
+                  "അതെ, നിങ്ങളുടെ ഫ്ളോട് എനിക്കിഷ്ടമല്ല. %s മ്യൂട്ട് ചെയ്യപ്പെട്ടു.",
+          }
+
+          # Substring replacements inside long values: key -> [(old, new), ...]
+          SUBS = {
+              "<b>Help</b>\n\nHey! My name is Clara. I am a group management bot, here to help you get around and keep the order in your groups!\nI have lots of handy features, such as flood control, a warning system, a note keeping system, and even predetermined replies on certain keywords.\n\n<b>Helpful commands:</b>\n- /start: Starts me! You've probably already used this.\n- /help: Sends this message; I'll tell you more about myself!\n- /donate: Gives you info on how to support me and my creator.\n\nIf you have any bugs or questions on how to use me, have a look at my <a href=\"https://goclara.denelli.in\">website</a>, or head to @ClaraSupportChannel.\n\nAll commands can be used with the following: / !": [
+                  ("വെള്ളപ്പൊക്ക നിയന്ത്രണം", "ഫ്ളോട് കണ്ട്രോൾ"),
+              ],
+              "Some people just want to see the world burn. Others, just want to have a way of grouping their chat data in one place so they can export their configuration to other chats!\n\nClara allows you to import/export settings for chat, so you can quickly set up other chats using a preexisting template. Instead of setting the same settings over and over again in different chats, you can use this feature to copy the general configuration across groups.\nThe generated file is in standard JSON format, so if there are any settings you don't want to import to your other chats, just open the file and edit it before importing.\nExporting settings can be done by any administrator, but for security reasons, importing can only be done by the group creator.\n\nThe following modules will have their data exported:\n- admin\n- antiflood\n- blocklists\n- clean_command\n- clean_service\n- disabled\n- federations\n- filters\n- greetings\n- locks\n- notes\n- pins\n- raids\n- reports\n- rules\n- translations\n- warns\n\nChat owner commands:\n- /export: Generate a file containing all your chat data.\n- /import: Import the settings in the replied to data file.\n- /reset: Reset all the chat settings. This means removing all settings; federation, blocklist, filters, notes, greetings, etc.\n\nExamples:\n- To export only specific categories, use:\n-> /export notes filters\n\n- Or, to import only specific categories from a file, use:\n-> /import rules greetings\n\n\nNote: To avoid abuse, this command is heavily rate limited; this is to make sure that people importing/exporting data don't slow down the bot.": [
+                  ("- വെള്ളപ്പൊക്ക വിരുദ്ധ\n", "- ആന്റിഫ്ളോട്\n"),
+              ],
+              "Sometimes, you might trust a user not to send unwanted content.\nMaybe not enough to make them admin, but you might be ok with locks, blocklists, and antiflood not applying to them.\n\nThat's what approvals are for - approve of trustworthy users to allow them to send \n\nUser commands:\n- /approval: Check a user's approval status in this chat.\n\nAdmin commands:\n- /approve: Approve of a user. Locks, blocklists, and antiflood won't apply to them anymore.\n- /unapprove: Unapprove of a user. They will now be subject to locks, blocklists, and antiflood again.\n- /approved: List all approved users.\n- /unapproveall: Unapprove ALL users in a chat. This cannot be undone.": [
+                  ("ലോക്കുകൾ, ബ്ലോക്ക് ലിസ്റ്റുകൾ, വെള്ളപ്പൊക്ക വിരുദ്ധം എന്നിവ ഇനി അവയ്ക്ക് ബാധകമല്ല.",
+                   "ലോക്കുകൾ, ബ്ലോക്ക് ലിസ്റ്റുകൾ, ആന്റിഫ്ളോട് എന്നിവ ഇനി അവർക്ക് ബാധകമല്ല."),
+                  ("അവയെ ലോക്ക് ചെയ്യുകയും അവയെ തടയുകയും വീണ്ടും വെള്ളപ്പൊക്കത്തിനെതിരായ നടപടികൾ സ്വീകരിക്കുകയും ചെയ്യും.",
+                   "അവർ ഇനി വീണ്ടും ലോക്കുകൾക്കും ബ്ലോക്ക് ലിസ്റ്റുകൾക്കും ആന്റിഫ്ളോടിനും വിധേയരാകും."),
+              ],
+              "You know how sometimes, people join, send 100 messages, and ruin your chat? With antiflood, that happens no more!\n\nAntiflood allows you to take action on users that send more than x messages in a row. Actions are: ban/mute/kick/tban/tmute\n\nAdmin commands:\n- /flood: Get the current antiflood settings\n- /setflood <number/off/no>: Set the number of consecutive messages to trigger antiflood. Set to '0', 'off', or 'no' to disable.\n- /setfloodtimer <count> <duration>: Set the number of messages and time required for timed antiflood to take action on a user. Set to just 'off' or 'no' to disable.\n- /floodmode <action type>: Choose which action to take on a user who has been flooding. Possible actions: ban/mute/kick/tban/tmute\n- /clearflood <yes/no/on/off>: Whether to delete the messages that triggered the flood.\n\nExamples:\n- Set antiflood to trigger after 7 messages:\n-> /setflood 7\n\n- Disable antiflood:\n-> /setflood off\n\n- Set timed antiflood to trigger after 10 messages in 30 seconds:\n-> /setfloodtimer 10 30s\n\n- Disabled timed antiflood:\n-> /setfloodtimer off\n\n- Set the antiflood action to mute:\n-> /floodmode mute\n\n- Set the antiflood action to a 3 day ban:\n-> /floodmode tban 3d": [
+                  ("പ്രളയ വിരുദ്ധമായാൽ അത് ഇനി സംഭവിക്കില്ല!", "ആന്റിഫ്ളോട് ഉണ്ടെങ്കിൽ അത് ഇനി സംഭവിക്കില്ല!"),
+                  ("ഒരു- ൽ x- ൽ അധികം സന്ദേശങ്ങൾ അയയ്ക്കുന്ന ഉപയോക്താക്കളെ ആന്റിഫ്ലൂഡ് ആക്ടിവിറ്റിക്ക് അനുവദിക്കുന്നു.",
+                   "തുടർച്ചയായി x-ൽ കൂടുതൽ സന്ദേശങ്ങൾ അയയ്ക്കുന്ന ഉപയോക്താക്കൾക്കെതിരെ നടപടിയെടുക്കാൻ ആന്റിഫ്ളോട് സഹായിക്കുന്നു."),
+                  ("- /flood: നിലവിലെ പ്രളയ വിരുദ്ധ ക്രമീകരണങ്ങൾ നേടുക", "- /flood: നിലവിലെ ആന്റിഫ്ളോട് ക്രമീകരണങ്ങൾ കാണുക"),
+                  ("വെള്ളപ്പൊക്ക വിരുദ്ധ പ്രേരണയ്ക്ക് വേണ്ടി തുടർച്ചയായ സന്ദേശങ്ങളുടെ എണ്ണം ക്രമീകരിക്കുക.",
+                   "ആന്റിഫ്ളോട് സജീവമാക്കാൻ ആവശ്യമായ തുടർച്ചയായ സന്ദേശങ്ങളുടെ എണ്ണം ക്രമീകരിക്കുക."),
+                  ("ഒരു- ന്റെ സന്ദേശങ്ങളുടെ എണ്ണവും, ഒരു ഉപയോക്താവിന് റെ ആന്റിഫ്ലൂഡിനായി സമയം നിശ്ചയിക്കുന്ന സമയവും ക്രമീകരിക്കുക.",
+                   "ഒരു ഉപയോക്താവിനെതിരേ ടൈംഡ് ആന്റിഫ്ളോട് പ്രവർത്തിക്കാൻ ആവശ്യമായ സന്ദേശങ്ങളുടെ എണ്ണവും സമയവും ക്രമീകരിക്കുക."),
+                  ("വെള്ളപ്പൊക്കത്തിലായ ഒരു ഉപയോക്താവിനെ എതിര് ക്കാന് എന്തു നടപടി സ്വീകരിക്കണം എന്ന് തിരഞ്ഞെടുക്കുക.",
+                   "ഫ്ളോട് ചെയ്ത ഉപയോക്താവിനെതിരേ എന്ത് നടപടി സ്വീകരിക്കണമെന്ന് തിരഞ്ഞെടുക്കുക."),
+                  ("വെള്ളപ്പൊക്കത്തിന് കാരണമായ സന്ദേശങ്ങള് നീക്കം ചെയ്യണോ വേണ്ടയോ എന്ന്.",
+                   "ഫ്ളോടിന് കാരണമായ സന്ദേശങ്ങൾ നീക്കം ചെയ്യണോ എന്ന്."),
+                  ("7 സന്ദേശങ്ങള് ക്ക് ശേഷം ആന്റിഫ്ലൂഡ് സജീവമാക്കാന് സജ്ജമാക്കുക .",
+                   "7 സന്ദേശങ്ങൾക്ക് ശേഷം ആന്റിഫ്ളോട് സജീവമാക്കാൻ ക്രമീകരിക്കുക:"),
+                  ("വെള്ളപ്പൊക്കം നിർത്തുക:", "ആന്റിഫ്ളോട് പ്രവർത്തനരഹിതമാക്കുക:"),
+                  ("30 സെക്കൻഡിനുള്ളില് 10 സന്ദേശങ്ങള് ക്ക് ശേഷം ആന്റിഫ്ലൂഡ് സജീവമാകാന് സമയബന്ധിതമായി ക്രമീകരിക്കുക:",
+                   "30 സെക്കൻഡിനുള്ളിൽ 10 സന്ദേശങ്ങൾക്ക് ശേഷം ടൈംഡ് ആന്റിഫ്ളോട് സജീവമാകാൻ ക്രമീകരിക്കുക:"),
+                  ("കാലികമായി തടയപ്പെട്ട പ്രളയവിരുദ്ധംഃ", "ടൈംഡ് ആന്റിഫ്ളോട് പ്രവർത്തനരഹിതമാക്കുക:"),
+                  ("പ്രളയവിരുദ്ധ പ്രവർത്തനം നിശബ്ദമാക്കൂ:", "ആന്റിഫ്ളോട് നടപടി മ്യൂട്ട് ആക്കുക:"),
+                  ("വെള്ളപ്പൊക്ക വിരുദ്ധ നടപടി 3 ദിവസത്തെ നിരോധനമായി മാറ്റുക.",
+                   "ആന്റിഫ്ളോട് നടപടി 3 ദിവസത്തെ ബാൻ ആക്കുക."),
+              ],
+          }
+
+          # Spelling normalization across every value: old flood/antiflood spellings -> ഫ്ളോട് family
+          SPELL = [
+              ("ആന്റിഫ്ലൂഡും", "ആന്റിഫ്ളോടും"),
+              ("ആന്റിഫ്ലൂഡിന്", "ആന്റിഫ്ളോടിന്"),
+              ("ആന്റിഫ്ലോഡ്", "ആന്റിഫ്ളോട്"),
+              ("ആന്റിഫ്ലൂഡ്", "ആന്റിഫ്ളോട്"),
+              ("ആന്റി ഫ്ലോഡ്", "ആന്റിഫ്ളോട്"),
+              ("ആന്റി ഫ്ലൂഡ്", "ആന്റിഫ്ളോട്"),
+              ("ഫ്ലഡിംഗ്", "ഫ്ളോട്"),
+          ]
+
+          changed = []
+          for k, nv in FULL.items():
+              if k not in j:
+                  print("MISSING KEY for FULL:", k[:60]); sys.exit(1)
+              if j[k] != nv:
+                  changed.append((k, j[k], nv))
+                  j[k] = nv
+
+          for k, pairs in SUBS.items():
+              if k not in j:
+                  print("MISSING KEY for SUBS:", k[:60]); sys.exit(1)
+              v = j[k]
+              for old, new in pairs:
+                  if old not in v:
+                      print("MISSING SUBSTR in key", k[:40], "->", old[:50]); sys.exit(1)
+                  v = v.replace(old, new)
+              if v != j[k]:
+                  changed.append((k, j[k], v))
+                  j[k] = v
+
+          # spelling normalization on remaining values (skip keys already fully replaced; harmless either way)
+          for k in list(j.keys()):
+              v = j[k]
+              for old, new in SPELL:
+                  if old in v:
+                      v = v.replace(old, new)
+              if v != j[k]:
+                  changed.append((k, j[k], v))
+                  j[k] = v
+
+          # his correction: ഫ്ലഡ് spelling, not ഫ്ളോട്
+          for k in list(j.keys()):
+              v = j[k]
+              if "ഫ്ളോട്" in v:
+                  j[k] = v.replace("ഫ്ളോട്", "ഫ്ലഡ്")
+                  changed.append((k, v, j[k]))
+
+          out = json.dumps(j, ensure_ascii=False, indent=0)
+          open(P, "w", encoding="utf-8").write(out + ("\n" if raw.endswith("\n") else ""))
+          print("changed values:", len(changed))
+          for k, o, n in changed:
+              print("KEY:", k[:70].replace("\n", "\\n"))
+              print("  OLD:", o[:110].replace("\n", "\\n"))
+              print("  NEW:", n[:110].replace("\n", "\\n"))
+
+          PYEOF
+          python3 /tmp/fix.py internal/i18n/locales/ml.json
+      - name: test
+        run: go test ./...
+      - name: commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add internal/i18n/locales/ml.json
+          git diff --cached --quiet && echo "no change" && exit 0
+          git commit -m "i18n(ml): fix flood wording (ഫ്ലഡ് family), repair garbled antiflood lines"
+          git push
