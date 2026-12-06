@@ -88,20 +88,21 @@ func registerPins(b *core.Bot) {
 	})
 
 	b.OnCommand("pin", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		if m.ReplyToMessageID == 0 {
+		target, ok := replyTargetID(m)
+		if !ok {
 			m.Reply(ctx, "You need to reply to a message to pin it!")
 			return
 		}
 		mode := strings.ToLower(strings.TrimSpace(args))
 		notify := mode == "loud" || mode == "notify" || mode == "violent"
-		if err := b.PinMessage(ctx, m.ChatID, m.ReplyToMessageID, !notify); err != nil {
+		if err := b.PinMessage(ctx, m.ChatID, target, !notify); err != nil {
 			m.Reply(ctx, pinErr(err))
 			return
 		}
-		save(ctx, m, func(s *store.Settings) { s.LastPin = m.ReplyToMessageID })
-		t := fmt.Sprintf("I have pinned %s.", linkedThis(m.ChatID, m.ReplyToMessageID))
+		save(ctx, m, func(s *store.Settings) { s.LastPin = target })
+		t := fmt.Sprintf("I have pinned %s.", linkedThis(m.ChatID, target))
 		if notify {
-			t = fmt.Sprintf("I have pinned %s and notified all members.", linkedThis(m.ChatID, m.ReplyToMessageID))
+			t = fmt.Sprintf("I have pinned %s and notified all members.", linkedThis(m.ChatID, target))
 		}
 		htmlReply(ctx, m, t, nil)
 	}))
@@ -127,12 +128,12 @@ func registerPins(b *core.Bot) {
 	}))
 
 	b.OnCommand("unpin", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		if m.ReplyToMessageID != 0 {
-			if err := b.UnpinMessage(ctx, m.ChatID, m.ReplyToMessageID); err != nil {
+		if target, ok := replyTargetID(m); ok {
+			if err := b.UnpinMessage(ctx, m.ChatID, target); err != nil {
 				m.Reply(ctx, "failed to unpin message: "+err.Error())
 				return
 			}
-			htmlReply(ctx, m, fmt.Sprintf("Unpinned %s.", linkedThis(m.ChatID, m.ReplyToMessageID)), nil)
+			htmlReply(ctx, m, fmt.Sprintf("Unpinned %s.", linkedThis(m.ChatID, target)), nil)
 			return
 		}
 		p, err := b.PinnedMessage(ctx, m.ChatID)

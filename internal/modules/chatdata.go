@@ -37,35 +37,50 @@ func purgeRange(ctx context.Context, b *core.Bot, chatID int64, from, to int) er
 	return nil
 }
 
+// replyTargetID returns the id of the message m replies to, or false when m
+// carries no usable reply reference. Reply metadata can report an id that is
+// zero, negative, or not before the command's own id; purge and pin style
+// handlers must treat every one of those as "no reply" and answer with their
+// usage error instead of acting on a bogus target.
+func replyTargetID(m *gogram.Message) (int, bool) {
+	if m.ReplyToMessageID <= 0 || m.ReplyToMessageID >= m.ID {
+		return 0, false
+	}
+	return m.ReplyToMessageID, true
+}
+
 func registerPurge(b *core.Bot) {
 	var mu sync.Mutex
 	marks := map[int64]int{}
 
 	b.OnCommand("purge", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		if m.ReplyToMessageID == 0 {
+		from, ok := replyTargetID(m)
+		if !ok {
 			m.Reply(ctx, "Reply to a message to show me where to purge from.")
 			return
 		}
-		if err := purgeRange(ctx, b, m.ChatID, m.ReplyToMessageID, m.ID); err != nil {
+		if err := purgeRange(ctx, b, m.ChatID, from, m.ID); err != nil {
 			m.Reply(ctx, "Purge failed: "+err.Error())
 			return
 		}
 		b.SendMessage(ctx, m.ChatID, "Purge complete.")
 	}))
 	b.OnCommand("spurge", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		if m.ReplyToMessageID == 0 {
+		from, ok := replyTargetID(m)
+		if !ok {
 			m.Reply(ctx, "Reply to a message to show me where to purge from.")
 			return
 		}
-		purgeRange(ctx, b, m.ChatID, m.ReplyToMessageID, m.ID)
+		purgeRange(ctx, b, m.ChatID, from, m.ID)
 	}))
 	b.OnCommand("purgefrom", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		if m.ReplyToMessageID == 0 {
+		from, ok := replyTargetID(m)
+		if !ok {
 			m.Reply(ctx, "Reply to a message to show me where to purge from.") // NOT CAPTURED
 			return
 		}
 		mu.Lock()
-		marks[m.ChatID] = m.ReplyToMessageID
+		marks[m.ChatID] = from
 		mu.Unlock()
 		m.Reply(ctx, "Message marked for deletion. Reply to another message with /purgeto to delete all messages in between.")
 	}))
@@ -77,11 +92,12 @@ func registerPurge(b *core.Bot) {
 			m.Reply(ctx, "Use /purgefrom on a message first, then reply to another message with /purgeto.") // NOT CAPTURED
 			return
 		}
-		if m.ReplyToMessageID == 0 {
+		to, ok := replyTargetID(m)
+		if !ok {
 			m.Reply(ctx, "Reply to the message to purge up to.") // NOT CAPTURED
 			return
 		}
-		lo, hi := from, m.ReplyToMessageID
+		lo, hi := from, to
 		if lo > hi {
 			lo, hi = hi, lo
 		}
@@ -95,11 +111,12 @@ func registerPurge(b *core.Bot) {
 		b.SendMessage(ctx, m.ChatID, "Purge complete.")
 	}))
 	b.OnCommand("del", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		if m.ReplyToMessageID == 0 {
+		target, ok := replyTargetID(m)
+		if !ok {
 			m.Reply(ctx, "Reply to a message to let me know what to delete.")
 			return
 		}
-		if _, err := b.DeleteMessages(ctx, m.ChatID, m.ReplyToMessageID, m.ID); err != nil {
+		if _, err := b.DeleteMessages(ctx, m.ChatID, target, m.ID); err != nil {
 			m.Reply(ctx, "Delete failed: "+err.Error())
 			return
 		}
