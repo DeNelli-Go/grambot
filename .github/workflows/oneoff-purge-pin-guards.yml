@@ -1,8 +1,8 @@
 name: oneoff-purge-pin-guards
-on: [push, workflow_dispatch]
-permissions: contents: write
+on: [push]
 jobs:
   patch:
+    permissions: contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
