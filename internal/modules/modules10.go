@@ -94,8 +94,7 @@ func privacyReport(ud interface{}) ([]byte, error) {
 func registerPrivacy(b *core.Bot) {
 	b.OnCommand("privacy", func(ctx context.Context, m *gogram.Message, _ string) {
 		if m.ChatID < 0 {
-			m.Reply(ctx, "Contact me in PM to see the privacy policy.")
-			return
+			return // groups stay silent, like Rose
 		}
 		htmlReply(ctx, m, privacyIntro, privacyMainKeyboard())
 	})
