@@ -10,7 +10,7 @@ jobs:
           go-version: '1.24'
       - name: apply patch, test, push
         run: |
-          (
+          cat > /tmp/patch.b64 <<'B64EOF'
           aW1wb3J0IGlvLCBzeXMKCmRlZiByZXAocCwgb2xkLCBuZXcpOgogICAgcyA9IGlvLm9wZW4ocCwg
           ZW5jb2Rpbmc9J3V0Zi04JykucmVhZCgpCiAgICBpZiBzLmNvdW50KG9sZCkgIT0gMToKICAgICAg
           ICBwcmludCgnRkFUQUw6ICVzOiBwYXR0ZXJuIGNvdW50ICVkOiAlcicgJSAocCwgcy5jb3VudChv
@@ -115,7 +115,8 @@ jobs:
           ICVkIiwgdGMuaWQsIHRjLnJlcGx5VG8sIGdvdCwgdGMud2FudElEKQoJCQl9CgkJfSkKCX0KfQon
           JycKaW8ub3BlbihUU1QsICd3JywgZW5jb2Rpbmc9J3V0Zi04Jykud3JpdGUocykKcHJpbnQoJ29r
           OiB0ZXN0IGFwcGVuZGVkJykK
-          ) | base64 -d > /tmp/patch.py
+          B64EOF
+          base64 -d /tmp/patch.b64 > /tmp/patch.py
           python3 /tmp/patch.py
           go build ./...
           go test ./...
