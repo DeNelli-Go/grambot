@@ -2,6 +2,8 @@ name: oneoff-purge-pin-guards
 on: [push]
 jobs:
   patch:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
