@@ -102,6 +102,10 @@ func registerRules(b *core.Bot) {
 			}
 		}
 		if strings.TrimSpace(args) == "" {
+			if b.Store.Settings(m.ChatID).Rules == "" {
+				m.Reply(ctx, "You haven't set any rules yet; how about you do that first?")
+				return
+			}
 			say(b.Store.Settings(m.ChatID).PrivateRules)
 			return
 		}
