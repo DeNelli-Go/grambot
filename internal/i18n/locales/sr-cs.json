@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Čestitamo, prešli ste CAPTCHA. Utišavanje u ćaskanju je uklonjeno.",
   "You can now return to the chat.": "Sada možete da se vratite u ćaskanje.",
   "Complete": "Gotovo",
-  "Clear": "Obriši"
+  "Clear": "Obriši",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Ne možete da brišete poruke starije od dva dana. Izaberite noviju poruku."
 }

@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Gratulálok, megoldottad a CAPTCHA-t. A némításod megszűnt a csevegésben.",
   "You can now return to the chat.": "Most visszatérhetsz a csevegéshez.",
   "Complete": "Kész",
-  "Clear": "Törlés"
+  "Clear": "Törlés",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Két napnál régebbi üzeneteket nem törölhetsz. Kérjük, válassz egy frissebb üzenetet."
 }

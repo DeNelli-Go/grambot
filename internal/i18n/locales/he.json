@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "מזל טוב, עברת את ה-CAPTCHA. ההשתקה שלך בצ'אט בוטלה.",
   "You can now return to the chat.": "עכשיו אפשר לחזור לצ'אט.",
   "Complete": "סיום",
-  "Clear": "נקה"
+  "Clear": "נקה",
+"You cannot delete messages over two days old. Please choose a more recent message.": "אי אפשר למחוק הודעות שעברו עליהן יותר מיומיים. אנא בחרו הודעה עדכנית יותר."
 }

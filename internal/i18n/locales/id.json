@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Selamat, kamu lulus CAPTCHA. Kamu tidak lagi dibisukan di obrolan.",
   "You can now return to the chat.": "Sekarang kamu bisa kembali ke obrolan.",
   "Complete": "Selesai",
-  "Clear": "Hapus"
+  "Clear": "Hapus",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Anda tidak dapat menghapus pesan yang berusia lebih dari dua hari. Silakan pilih pesan yang lebih baru."
 }

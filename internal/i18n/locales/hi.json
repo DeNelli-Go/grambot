@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "बधाई हो, आपने कैप्चा पास कर लिया। चैट में आपका म्यूट हटा दिया गया है।",
   "You can now return to the chat.": "अब आप चैट में वापस जा सकते हैं।",
   "Complete": "पूरा करें",
-  "Clear": "साफ़ करें"
+  "Clear": "साफ़ करें",
+"You cannot delete messages over two days old. Please choose a more recent message.": "आप दो दिन से अधिक पुराने संदेश नहीं हटा सकते। कृपया कोई नया संदेश चुनें।"
 }

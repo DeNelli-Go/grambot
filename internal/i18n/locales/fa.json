@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "تبریک، کپچا را گذراندید. بی‌صدایی شما در گفتگو برداشته شد.",
   "You can now return to the chat.": "اکنون می‌توانید به گفتگو برگردید.",
   "Complete": "تأیید",
-  "Clear": "پاک کردن"
+  "Clear": "پاک کردن",
+"You cannot delete messages over two days old. Please choose a more recent message.": "شما نمی‌توانید پیام‌هایی را که بیش از دو روز از آنها گذشته است حذف کنید. لطفاً یک پیام جدیدتر انتخاب کنید."
 }

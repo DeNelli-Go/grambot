@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Tebrikler, CAPTCHA'yı geçtin. Sohbette artık susturulmuş değilsin.",
   "You can now return to the chat.": "Artık sohbete dönebilirsin.",
   "Complete": "Tamam",
-  "Clear": "Temizle"
+  "Clear": "Temizle",
+"You cannot delete messages over two days old. Please choose a more recent message.": "İki günden eski mesajları silemezsiniz. Lütfen daha yeni bir mesaj seçin."
 }

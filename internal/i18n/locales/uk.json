@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Вітаємо, ви пройшли CAPTCHA. З вас знято обмеження на надсилання повідомлень у чаті.",
   "You can now return to the chat.": "Тепер ви можете повернутися до чату.",
   "Complete": "Готово",
-  "Clear": "Очистити"
+  "Clear": "Очистити",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Не можна видаляти повідомлення, яким більше двох днів. Будь ласка, виберіть новіше повідомлення."
 }

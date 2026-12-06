@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "恭喜，您已通过验证码。您在聊天中已被解除禁言。",
   "You can now return to the chat.": "您现在可以返回聊天了。",
   "Complete": "完成",
-  "Clear": "清除"
+  "Clear": "清除",
+"You cannot delete messages over two days old. Please choose a more recent message.": "无法删除超过两天的消息。请选择一条更近的消息。"
 }

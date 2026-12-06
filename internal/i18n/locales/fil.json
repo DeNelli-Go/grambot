@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Congratulations, pasado ka sa CAPTCHA. Hindi ka na naka-mute sa chat.",
   "You can now return to the chat.": "Maaari ka nang bumalik sa chat.",
   "Complete": "Tapos na",
-  "Clear": "I-clear"
+  "Clear": "I-clear",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Hindi ka maaaring mag-delete ng mga mensaheng lampas dalawang araw na. Mangyaring pumili ng mas bagong mensahe."
 }

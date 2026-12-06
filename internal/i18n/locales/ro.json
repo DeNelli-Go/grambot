@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Felicitări, ai trecut de CAPTCHA. Nu mai ești redus la tăcere în chat.",
   "You can now return to the chat.": "Acum te poți întoarce în chat.",
   "Complete": "Gata",
-  "Clear": "Șterge"
+  "Clear": "Șterge",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Nu poți șterge mesaje mai vechi de două zile. Te rugăm să alegi un mesaj mai recent."
 }

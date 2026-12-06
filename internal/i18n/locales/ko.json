@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "축하합니다. CAPTCHA를 통과했습니다. 채팅에서 음소거가 해제되었습니다.",
   "You can now return to the chat.": "이제 채팅으로 돌아가셔도 됩니다.",
   "Complete": "완료",
-  "Clear": "지우기"
+  "Clear": "지우기",
+"You cannot delete messages over two days old. Please choose a more recent message.": "2일이 지난 메시지는 삭제할 수 없습니다. 더 최근 메시지를 선택해 주세요."
 }

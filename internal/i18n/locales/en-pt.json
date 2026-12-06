@@ -737,6 +737,7 @@
 "You can only perform one fedbanlist related command every 30 minutes. Please wait.": "Ye can only perform one fedbanlist related command every 30 minutes. Please wait.",
 "You can only rename your fed in PM.": "Ye can only rename yer fed in PM.",
 "You can only retrieve your data once every 7 days.": "Ye can only retrieve yer data once every 7 days.",
+"You cannot delete messages over two days old. Please choose a more recent message.": "You cannot delete messages over two days old. Please choose a more recent message.",
 "You didn't specify what to reply with!": "Ye didn't specify what to reply wit'!",
 "You have been connected to %s!": "Ye have been connected to %s!",
 "You have no recent chats to reconnect to!": "Ye have nay recent chats to reconnect to!",

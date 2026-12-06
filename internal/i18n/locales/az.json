@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Təbriklər, CAPTCHA-dan keçdin. Çatda artıq səssizə alınmamısan.",
   "You can now return to the chat.": "İndi çata qayıda bilərsən.",
   "Complete": "Tamam",
-  "Clear": "Təmizlə"
+  "Clear": "Təmizlə",
+"You cannot delete messages over two days old. Please choose a more recent message.": "İki gündən köhnə mesajları silə bilməzsiniz. Zəhmət olmasa daha yeni bir mesaj seçin."
 }

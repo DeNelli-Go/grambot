@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "تهانينا، لقد اجتزت CAPTCHA. تم رفع الكتم عنك في الدردشة.",
   "You can now return to the chat.": "يمكنك الآن العودة إلى الدردشة.",
   "Complete": "إتمام",
-  "Clear": "مسح"
+  "Clear": "مسح",
+"You cannot delete messages over two days old. Please choose a more recent message.": "لا يمكنك حذف الرسائل التي مضى عليها أكثر من يومين. الرجاء اختيار رسالة أحدث."
 }

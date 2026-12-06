@@ -737,6 +737,7 @@
 "You can only perform one fedbanlist related command every 30 minutes. Please wait.": "ഓരോ 30 മിനിറ്റിലും ഒരു ഫെഡ്ബാൻ ലിസ്റ്റുമായി ബന്ധപ്പെട്ട കമാൻഡ് മാത്രമേ നിങ്ങൾക്ക് നടപ്പിലാക്കാനാവൂ. ദയവായി കാത്തിരിക്കൂ.",
 "You can only rename your fed in PM.": "നിങ്ങളുടെ ഫെഡറലിന് PM എന്ന് മാത്രമേ പേര് മാറ്റാൻ കഴിയൂ.",
 "You can only retrieve your data once every 7 days.": "ഏഴ് ദിവസത്തിലൊരിക്കല് മാത്രമേ നിങ്ങള് ക്ക് നിങ്ങളുടെ ഡാറ്റ വീണ്ടെടുക്കാന് കഴിയൂ.",
+"You cannot delete messages over two days old. Please choose a more recent message.": "രണ്ട് ദിവസത്തിലും പഴയ സന്ദേശങ്ങൾ ഇല്ലാതാക്കാൻ കഴിയില്ല. ദയവായി കൂടുതൽ പുതിയ ഒരു സന്ദേശം തിരഞ്ഞെടുക്കുക.",
 "You didn't specify what to reply with!": "എന്ത് മറുപടി പറയണം എന്ന് പറഞ്ഞില്ല!",
 "You have been connected to %s!": "നിങ്ങൾ %s എന്നതിലേക്ക് ബന്ധിപ്പിക്കപ്പെട്ടിരിക്കുന്നു!",
 "You have no recent chats to reconnect to!": "അടുത്തിടെ സംസാരിച്ച ചാറ്റുകളൊന്നും ഇല്ല.",

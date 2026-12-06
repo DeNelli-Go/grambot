@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "అభినందనలు, మీరు CAPTCHA ను దాటారు. చాట్‌లో మీ మ్యూట్ తొలగించబడింది.",
   "You can now return to the chat.": "ఇప్పుడు మీరు చాట్‌కు తిరిగి వెళ్ళవచ్చు.",
   "Complete": "పూర్తి",
-  "Clear": "క్లియర్"
+  "Clear": "క్లియర్",
+"You cannot delete messages over two days old. Please choose a more recent message.": "రెండు రోజుల కంటే పాత సందేశాలను తొలగించలేరు. దయచేసి మరింత కొత్త సందేశాన్ని ఎంచుకోండి."
 }

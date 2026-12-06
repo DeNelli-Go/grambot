@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Felicitats, has superat el CAPTCHA. Ja no estàs silenciat al xat.",
   "You can now return to the chat.": "Ara pots tornar al xat.",
   "Complete": "Fet",
-  "Clear": "Esborra"
+  "Clear": "Esborra",
+"You cannot delete messages over two days old. Please choose a more recent message.": "No pots suprimir missatges de més de dos dies. Tria un missatge més recent."
 }

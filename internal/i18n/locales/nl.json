@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Gefeliciteerd, je hebt de CAPTCHA gehaald. Je bent niet meer gedempt in de chat.",
   "You can now return to the chat.": "Je kunt nu terugkeren naar de chat.",
   "Complete": "Klaar",
-  "Clear": "Wissen"
+  "Clear": "Wissen",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Je kunt berichten ouder dan twee dagen niet verwijderen. Kies een recenter bericht."
 }

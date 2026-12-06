@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Chúc mừng, bạn đã vượt qua CAPTCHA. Bạn đã được bỏ tắt tiếng trong cuộc trò chuyện.",
   "You can now return to the chat.": "Bây giờ bạn có thể quay lại cuộc trò chuyện.",
   "Complete": "Hoàn tất",
-  "Clear": "Xóa"
+  "Clear": "Xóa",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Bạn không thể xóa tin nhắn quá hai ngày tuổi. Vui lòng chọn tin nhắn gần đây hơn."
 }

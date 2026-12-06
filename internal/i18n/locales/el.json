@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Συγχαρητήρια, πέρασες το CAPTCHA. Δεν είσαι πλέον σε σίγαση στη συνομιλία.",
   "You can now return to the chat.": "Μπορείς τώρα να επιστρέψεις στη συνομιλία.",
   "Complete": "Ολοκλήρωση",
-  "Clear": "Εκκαθάριση"
+  "Clear": "Εκκαθάριση",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Δεν μπορείτε να διαγράψετε μηνύματα παλαιότερα των δύο ημερών. Επιλέξτε ένα πιο πρόσφατο μήνυμα."
 }

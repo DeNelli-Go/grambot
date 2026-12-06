@@ -737,6 +737,7 @@
 "You can only perform one fedbanlist related command every 30 minutes. Please wait.": "Příkaz související se seznamem fbanů můžete použít pouze jednou za 30 minut. Počkejte prosím.",
 "You can only rename your fed in PM.": "Svou federaci můžete přejmenovat pouze v soukromém chatu.",
 "You can only retrieve your data once every 7 days.": "Svá data můžete získat pouze jednou za 7 dní.",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Nelze mazat zprávy starší než dva dny. Vyberte prosím novější zprávu.",
 "You didn't specify what to reply with!": "Nezadali jste, čím odpovědět!",
 "You have been connected to %s!": "Byli jste připojeni k %s!",
 "You have no recent chats to reconnect to!": "Nemáte žádné nedávné chaty, ke kterým by se šlo znovu připojit!",

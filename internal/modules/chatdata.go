@@ -3,6 +3,7 @@ package modules
 import (
 	"context"
 	"fmt"
+	"strings"
 	"sync"
 
 	"denelli.in/gogram/gogram"
@@ -49,6 +50,26 @@ func replyTargetID(m *gogram.Message) (int, bool) {
 	return m.ReplyToMessageID, true
 }
 
+// deleteTooOldText is the reply when Telegram refuses to delete a message:
+// MESSAGE_DELETE_FORBIDDEN means the message is over two days old.
+const deleteTooOldText = "You cannot delete messages over two days old. Please choose a more recent message."
+
+// deleteForbidden reports whether err is Telegram's MESSAGE_DELETE_FORBIDDEN,
+// returned when the bot may not delete the message.
+func deleteForbidden(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "MESSAGE_DELETE_FORBIDDEN")
+}
+
+// purgeFail answers a failed purge-family delete: the friendly too-old text
+// when Telegram refused, otherwise the raw error with its prefix.
+func purgeFail(ctx context.Context, m *gogram.Message, prefix string, err error) {
+	if deleteForbidden(err) {
+		m.Reply(ctx, deleteTooOldText)
+		return
+	}
+	m.Reply(ctx, prefix+err.Error())
+}
+
 func registerPurge(b *core.Bot) {
 	var mu sync.Mutex
 	marks := map[int64]int{}
@@ -60,7 +81,7 @@ func registerPurge(b *core.Bot) {
 			return
 		}
 		if err := purgeRange(ctx, b, m.ChatID, from, m.ID); err != nil {
-			m.Reply(ctx, "Purge failed: "+err.Error())
+			purgeFail(ctx, m, "Purge failed: ", err)
 			return
 		}
 		b.SendMessage(ctx, m.ChatID, "Purge complete.")
@@ -71,7 +92,9 @@ func registerPurge(b *core.Bot) {
 			m.Reply(ctx, "Reply to a message to show me where to purge from.")
 			return
 		}
-		purgeRange(ctx, b, m.ChatID, from, m.ID)
+		if err := purgeRange(ctx, b, m.ChatID, from, m.ID); err != nil && deleteForbidden(err) {
+			m.Reply(ctx, deleteTooOldText)
+		}
 	}))
 	b.OnCommand("purgefrom", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
 		from, ok := replyTargetID(m)
@@ -102,7 +125,7 @@ func registerPurge(b *core.Bot) {
 			lo, hi = hi, lo
 		}
 		if err := purgeRange(ctx, b, m.ChatID, lo, hi); err != nil {
-			m.Reply(ctx, "Purge failed: "+err.Error())
+			purgeFail(ctx, m, "Purge failed: ", err)
 			return
 		}
 		mu.Lock()
@@ -117,7 +140,7 @@ func registerPurge(b *core.Bot) {
 			return
 		}
 		if _, err := b.DeleteMessages(ctx, m.ChatID, target, m.ID); err != nil {
-			m.Reply(ctx, "Delete failed: "+err.Error())
+			purgeFail(ctx, m, "Delete failed: ", err)
 			return
 		}
 		b.SendMessage(ctx, m.ChatID, "Purge complete.")

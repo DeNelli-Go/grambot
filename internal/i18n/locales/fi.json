@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Onnittelut, läpäisit CAPTCHAn. Mykistyksesi keskustelussa on poistettu.",
   "You can now return to the chat.": "Voit nyt palata keskusteluun.",
   "Complete": "Valmis",
-  "Clear": "Tyhjennä"
+  "Clear": "Tyhjennä",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Et voi poistaa yli kaksi päivää vanhoja viestejä. Valitse uudempi viesti."
 }

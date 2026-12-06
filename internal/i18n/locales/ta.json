@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "வாழ்த்துகள், நீங்கள் CAPTCHA-வில் தேர்ச்சி பெற்றீர்கள். அரட்டையில் உங்கள் முடக்கம் நீக்கப்பட்டது.",
   "You can now return to the chat.": "இப்போது நீங்கள் அரட்டைக்குத் திரும்பலாம்.",
   "Complete": "முடிக்கவும்",
-  "Clear": "அழி"
+  "Clear": "அழி",
+"You cannot delete messages over two days old. Please choose a more recent message.": "இரண்டு நாட்களுக்கும் பழைய செய்திகளை நீக்க முடியாது. தயவுசெய்து புதிய செய்தியைத் தேர்ந்தெடுக்கவும்."
 }

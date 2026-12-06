@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Tabriklaymiz, CAPTCHA dan o'tdingiz. Chatda ovozingiz ochildi.",
   "You can now return to the chat.": "Endi chatga qaytishingiz mumkin.",
   "Complete": "Tayyor",
-  "Clear": "Tozalash"
+  "Clear": "Tozalash",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Ikki kundan eski xabarlarni oʻchirib boʻlmaydi. Iltimos, yangiroq xabarni tanlang."
 }

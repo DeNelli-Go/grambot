@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"errors"
 	"testing"
 
 	"denelli.in/gogram/gogram"
@@ -45,3 +46,16 @@ func TestReplyTargetID(t *testing.T) {
 		})
 	}
 }
+
+func TestDeleteForbidden(t *testing.T) {
+	if deleteForbidden(nil) {
+		t.Fatal("nil error must not match")
+	}
+	if !deleteForbidden(errors.New("telegram rpc error 403: MESSAGE_DELETE_FORBIDDEN")) {
+		t.Fatal("the 403 must match")
+	}
+	if deleteForbidden(errors.New("telegram rpc error 400: MESSAGE_ID_INVALID")) {
+		t.Fatal("other errors must not match")
+	}
+}
+

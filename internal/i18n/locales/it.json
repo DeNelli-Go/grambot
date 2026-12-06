@@ -855,5 +855,6 @@
   "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Congratulazioni, hai superato il CAPTCHA. Non sei più silenziato nella chat.",
   "You can now return to the chat.": "Ora puoi tornare alla chat.",
   "Complete": "Conferma",
-  "Clear": "Cancella"
+  "Clear": "Cancella",
+"You cannot delete messages over two days old. Please choose a more recent message.": "Non puoi eliminare messaggi più vecchi di due giorni. Scegli un messaggio più recente."
 }
