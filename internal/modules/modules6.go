@@ -1,6 +1,6 @@
 package modules
 
-// Rose-style PM help: a button menu of modules, each opening its captured page.
+// PM help: a button menu of modules, each opening its captured page.
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 	"github.com/DeNelli-Go/grambot/internal/core"
 )
 
-// helpMenuText is the PM help intro, in Rose's own wording with the bot name
+// helpMenuText is the PM help intro, in the classic wording with the bot name
 // swapped. It is sent as HTML.
 const helpMenuText = "<b>Help</b>\n\nHey! My name is Clara. I am a group management bot, here to help you get around and keep the order in your groups!\nI have lots of handy features, such as flood control, a warning system, a note keeping system, and even predetermined replies on certain keywords.\n\n<b>Helpful commands:</b>\n- /start: Starts me! You've probably already used this.\n- /help: Sends this message; I'll tell you more about myself!\n- /donate: Gives you info on how to support me and my creator.\n\nIf you have any bugs or questions on how to use me, have a look at my <a href=\"https://goclara.denelli.in\">website</a>, or head to @ClaraSupportChannel.\n\nAll commands can be used with the following: / !"
 
