@@ -1,7 +1,7 @@
 package modules
 
 // Privacy and donate modules. All strings, buttons and callback data are
-// Rose's, captured live, with the bot name swapped to Clara. The donation
+// captured live, with the bot name swapped to Clara. The donation
 // links are placeholders until the owner supplies real ones.
 
 import (
@@ -22,7 +22,7 @@ const (
 
 	privacyDeleteConfirm = "Are you sure you want to delete your data?\n\nNote that this will:\n- delete all notes/filters you have saved to your private chat.\n- delete your federation.\n- remove your admin status in other federations.\n- remove all your approvals from all chats.\n\nThis action CANNOT be undone."
 
-	// The text shown once a deletion has run was not captured (Rose's confirm
+	// The text shown once a deletion has run was not captured (the confirm
 	// step was never pressed); this wording is Clara's own.
 	privacyDeleted = "All your data has been deleted."
 
@@ -31,7 +31,7 @@ const (
 
 	donateIntro = "Hey, thanks for wanting to donate! Clara is entirely run by volunteers, so this means a lot.\nWe accept the following donation methods:"
 
-	// The owner's own donation addresses (never copied from Rose).
+	// The owner's own donation addresses.
 	donateCrypto = "We currently accept the following cryptocurrencies.\nIf you need us to add another one, let us know and we can investigate adding it to the list.\n\nBTC: bc1q2f3yvgcq4nuqf7dlr93dznmy23g62ukqfp58q3\nUSDT (TON): UQCZovBTkyX5K-dQlLvnJJ0MzHDqi8jEErC9uvHbvC7R8sD6\nUSDT (ERC20): 0xC81ECC9cAA50F6b13FBB7217Dfe3f99143C12037\nUSDT (SOL): 6ppDdEPDc6QGwQpwLTYTLMjhWqd9TUZWwgDCRv5fyNt8\nUSDT (TRC20): TVW4B77jsPdwoq6E213xao9T4JKuwWefQZ"
 
 	donateLink = "https://github.com/sponsors/shamilhabeebnelli"
@@ -94,7 +94,7 @@ func privacyReport(ud interface{}) ([]byte, error) {
 func registerPrivacy(b *core.Bot) {
 	b.OnCommand("privacy", func(ctx context.Context, m *gogram.Message, _ string) {
 		if m.ChatID < 0 {
-			return // groups stay silent, like Rose
+			return // groups stay silent
 		}
 		htmlReply(ctx, m, privacyIntro, privacyMainKeyboard())
 	})
