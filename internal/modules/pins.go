@@ -21,7 +21,7 @@ func msgLink(chatID int64, id int) string {
 	return fmt.Sprintf("https://t.me/c/%d/%d", base-chatID, id)
 }
 
-// linkedThis renders "[link]this message" the way Rose words it.
+// linkedThis renders "[link]this message".
 func linkedThis(chatID int64, id int) string {
 	if l := msgLink(chatID, id); l != "" {
 		return fmt.Sprintf(`<a href="%s">this message</a>`, l)
@@ -113,7 +113,7 @@ func registerPins(b *core.Bot) {
 			m.Reply(ctx, "Error pinning message: no message content given")
 			return
 		}
-		r := renderRose(raw, fillFor(ctx, b, m.FromID, m.ChatID))
+		r := renderFmt(raw, fillFor(ctx, b, m.FromID, m.ChatID))
 		sent, err := b.SendMessage(ctx, m.ChatID, r.HTML, r.sendOpts(0)...)
 		if err != nil || sent == nil {
 			m.Reply(ctx, "Could not send that message.")
