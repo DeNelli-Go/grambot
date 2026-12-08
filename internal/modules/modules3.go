@@ -151,7 +151,7 @@ func registerLocks(b *core.Bot) {
 		s := b.Store.Settings(m.ChatID)
 		kinds := lockKinds(m.Text, m.Entities, m.MediaType, m.Raw, m.ViaBotID)
 		kind := ""
-		for _, name := range roseLockTypes {
+		for _, name := range lockTypeList {
 			if s.Locks[name] && kinds[name] {
 				kind = name
 				break
@@ -168,19 +168,19 @@ func registerLocks(b *core.Bot) {
 	})
 }
 
-// roseLockTypes is the full list Rose shows in /locktypes.
-var roseLockTypes = []string{"all", "album", "anonchannel", "audio", "bot", "botlink", "button", "cashtag", "checklist", "cjk", "collage", "command", "comment", "contact", "cyrillic", "document", "email", "emoji", "emojicustom", "emojigame", "emojionly", "externalreply", "forward", "forwardbot", "forwardchannel", "forwardstory", "forwarduser", "game", "gif", "guestbot", "inline", "invitelink", "location", "outsidereaction", "phone", "photo", "poll", "reaction", "richmessage", "rtl", "slideshow", "spoiler", "sticker", "stickeranimated", "stickerpremium", "text", "url", "video", "videonote", "voice", "widget", "zalgo"}
+// lockTypeList is the full list shown in /locktypes.
+var lockTypeList = []string{"all", "album", "anonchannel", "audio", "bot", "botlink", "button", "cashtag", "checklist", "cjk", "collage", "command", "comment", "contact", "cyrillic", "document", "email", "emoji", "emojicustom", "emojigame", "emojionly", "externalreply", "forward", "forwardbot", "forwardchannel", "forwardstory", "forwarduser", "game", "gif", "guestbot", "inline", "invitelink", "location", "outsidereaction", "phone", "photo", "poll", "reaction", "richmessage", "rtl", "slideshow", "spoiler", "sticker", "stickeranimated", "stickerpremium", "text", "url", "video", "videonote", "voice", "widget", "zalgo"}
 
 func registerLockTypes(b *core.Bot) {
 	b.OnCommand("locktypes", func(ctx context.Context, m *gogram.Message, _ string) {
 		kb := gogram.NewInlineKeyboard()
-		for i := 0; i < len(roseLockTypes); i += 3 {
+		for i := 0; i < len(lockTypeList); i += 3 {
 			end := i + 3
-			if end > len(roseLockTypes) {
-				end = len(roseLockTypes)
+			if end > len(lockTypeList) {
+				end = len(lockTypeList)
 			}
 			var row []*gogram.Object
-			for _, t := range roseLockTypes[i:end] {
+			for _, t := range lockTypeList[i:end] {
 				row = append(row, gogram.CallbackButton(t, "locktype:"+t))
 			}
 			kb.Row(row...)
@@ -197,7 +197,7 @@ func lockTypes() []string {
 }
 
 func validLock(s string) bool {
-	for _, t := range roseLockTypes {
+	for _, t := range lockTypeList {
 		if t == s {
 			return true
 		}
