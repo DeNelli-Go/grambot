@@ -191,6 +191,31 @@ func TestOwnerLogAndFirstSeen(t *testing.T) {
 	}
 }
 
+func TestOwnerUsage(t *testing.T) {
+	s, err := Open(t.TempDir() + "/db.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.TouchUser(-100, 1)
+	s.TouchUser(-100, 2)
+	s.TouchUser(-200, 2)
+	s.CountCommand(-100)
+	s.CountCommand(-100)
+	s.CountCommand(-200)
+	users, chats, today, top := s.OwnerUsage()
+	if users != 2 || chats != 2 || today != 3 {
+		t.Fatalf("usage: %d %d %d", users, chats, today)
+	}
+	if len(top) != 2 || top[0].Chat != -100 || top[0].Count != 2 || top[1].Chat != -200 {
+		t.Fatalf("top: %+v", top)
+	}
+	s.d.CmdByDay["2000-01-01"] = 9
+	s.CountCommand(-100)
+	if _, ok := s.d.CmdByDay["2000-01-01"]; ok {
+		t.Fatal("old day should be pruned")
+	}
+}
+
 func TestUserDataExportAndDelete(t *testing.T) {
 	s, err := Open(t.TempDir() + "/db.json")
 	if err != nil {
@@ -225,7 +250,7 @@ func TestUserDataExportAndDelete(t *testing.T) {
 func TestGreetingsDefaultOn(t *testing.T) {
 	var s Settings
 	if !s.WelcomeOn() || !s.GoodbyeOn() {
-		t.Fatal("welcome and goodbye are on by default, like Rose")
+		t.Fatal("welcome and goodbye are on by default")
 	}
 	s.Goodbye, s.GoodbyeOff = false, true
 	if s.GoodbyeOn() {
