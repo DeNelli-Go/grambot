@@ -1,8 +1,8 @@
 package modules
 
 // Connections: link a user's PM to a group they administer, so data commands
-// (notes, filters, ...) run in PM act on the group's database, like Rose.
-// Reply strings captured verbatim from live @MissRose_bot (pm_cmds capture).
+// (notes, filters, ...) run in PM act on the group's database.
+// Reply strings captured verbatim from the live classic bot (pm_cmds capture).
 // The [Admin commands]/[User commands] buttons' callback payloads were not
 // captured; they open grambot's own command lists for the connected chat.
 
@@ -15,7 +15,7 @@ import (
 	"github.com/DeNelli-Go/grambot/internal/core"
 )
 
-// connCmdsKeyboard is the button pair Rose attaches to connect/connection replies.
+// connCmdsKeyboard is the button pair attached to connect/connection replies.
 func connCmdsKeyboard() *gogram.InlineKeyboard {
 	return gogram.NewInlineKeyboard().
 		Row(gogram.CallbackButton("Admin commands", "conncmd:admin")).
@@ -161,7 +161,7 @@ func registerConnections(b *core.Bot) {
 
 	// [Admin commands]/[User commands] on connect replies: list what the user
 	// can run against the connected chat from PM. (Button callbacks were not
-	// captured; lists follow Rose's help pages.)
+	// captured; lists follow the help pages.)
 	b.OnCallbackQuery(func(ctx context.Context, q *gogram.CallbackQuery) {
 		var text string
 		if string(q.Data) == "conncmd:back" {
