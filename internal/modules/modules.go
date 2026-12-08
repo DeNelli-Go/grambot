@@ -14,7 +14,7 @@ import (
 	"github.com/DeNelli-Go/grambot/internal/i18n"
 )
 
-// startText is the PM /start greeting (Rose's wording, bot name swapped).
+// startText is the PM /start greeting (classic wording, bot name swapped).
 const startText = "Hey there! My name is Clara - I'm here to help you manage your groups! Use /help to find out how to use me to my full potential.\n\nJoin my <a href=\"https://t.me/ClaraSupportChannel\">news channel</a> to get information on all the latest updates.\n\nCheck /privacy to view the privacy policy, and interact with your data."
 
 // Register wires every module's commands onto the bot.
@@ -83,7 +83,7 @@ func registerMisc(b *core.Bot) {
 			if cs, name, ok := strings.Cut(rest, "_"); ok {
 				if cid, err := strconv.ParseInt(cs, 10, 64); err == nil {
 					if n, found := b.Store.Note(cid, name); found {
-						replyRose(ctx, b, m, n.Text, nil, cid)
+						replyFmt(ctx, b, m, n.Text, nil, cid)
 					} else {
 						m.Reply(ctx, "This note does not exist!")
 					}
@@ -102,7 +102,7 @@ func registerMisc(b *core.Bot) {
 		if chatID, err := strconv.ParseInt(strings.TrimSpace(args), 10, 64); err == nil && chatID < 0 {
 			// Deep link from a group's "Rules" button: DM that chat's rules.
 			if rules := b.Store.Settings(chatID).Rules; rules != "" {
-				replyRose(ctx, b, m, rules, nil, chatID)
+				replyFmt(ctx, b, m, rules, nil, chatID)
 			} else {
 				m.Reply(ctx, "The group admins haven't set any rules for this chat yet. This probably doesn't mean it's lawless though...!")
 			}
@@ -305,7 +305,7 @@ func registerNotes(b *core.Bot) {
 		if privateNoteButton(ctx, b, m, name) {
 			return
 		}
-		replyRose(ctx, b, m, n.Text, nil, scopedChat(b, m))
+		replyFmt(ctx, b, m, n.Text, nil, scopedChat(b, m))
 	})
 	b.OnCommand("clear", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		name := strings.TrimSpace(args)
@@ -345,7 +345,7 @@ func registerNotes(b *core.Bot) {
 			if privateNoteButton(ctx, b, m, m.Text[1:]) {
 				return
 			}
-			replyRose(ctx, b, m, n.Text, nil, m.ChatID)
+			replyFmt(ctx, b, m, n.Text, nil, m.ChatID)
 		}
 	})
 }
