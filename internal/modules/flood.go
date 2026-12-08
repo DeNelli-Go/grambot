@@ -1,6 +1,6 @@
 package modules
 
-// Antiflood, as Rose does it: N consecutive messages from one user, or an
+// Antiflood: N consecutive messages from one user, or an
 // optional timed rule (N messages within S seconds), with a configurable
 // punishment and optional clean-up of every flooding message.
 
@@ -259,8 +259,8 @@ func registerAntiflood(b *core.Bot) {
 
 const floodTimerUsage = "I expected some arguments! Please provide a time, and a count of messages after which to trigger flood. eg: /setfloodtimer 10 30s. To disable, simply use /setfloodtimer off"
 
-// parseFloodTime reads "<number><unit>" and returns seconds, or Rose's error
-// text. The number is checked before the unit, as Rose does.
+// parseFloodTime reads "<number><unit>" and returns seconds, or the error
+// text. The number is checked before the unit.
 func parseFloodTime(s string) (int64, string) {
 	if len(s) < 2 {
 		return 0, fmt.Sprintf("'%s' isn't a valid time - %s is not a valid time char; expected one of w/d/h/m (weeks, days, hours, minutes)", s, s)
