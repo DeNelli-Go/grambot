@@ -9,7 +9,7 @@ func langStr(lang, key string) string {
 }
 
 // Clara's translated user-facing strings. The language keys match what
-// translatedLang returns for Rose's /setlang picker codes. Every picker
+// translatedLang returns for the /setlang picker codes. Every picker
 // language has real strings here; unknown languages fall back to English in
 // tr(). Translations are hand-written; placeholders and formatting are kept
 // identical across languages.
