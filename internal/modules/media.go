@@ -92,7 +92,7 @@ func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text str
 			caption = r.Text
 		} else if hasMedia(r) {
 			// "/filter name text" as a reply to media: the media is kept and
-			// the typed text becomes its caption, as Rose does.
+			// the typed text becomes its caption.
 			src = r
 		}
 	}
