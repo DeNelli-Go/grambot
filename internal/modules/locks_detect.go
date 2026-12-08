@@ -1,7 +1,7 @@
 package modules
 
 // Message-type detection for the locks module. lockKinds reports which of
-// Rose's lock types a message belongs to, using only what the MTProto message
+// Lock types a message belongs to, using only what the MTProto message
 // carries (text, entities, media constructor and a few header fields).
 
 import (
