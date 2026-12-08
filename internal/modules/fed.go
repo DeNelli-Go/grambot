@@ -1,6 +1,6 @@
 package modules
 
-// Rose's federations module. Texts come from live Rose captures
+// Federations module. Texts come from live captures
 // (/downloads/batch1_federations). Lines marked NOT CAPTURED are placeholders.
 
 import (
@@ -717,7 +717,7 @@ func registerFederations(b *core.Bot) {
 	b.OnCommand("fbroadcast", func(ctx context.Context, m *gogram.Message, args string) {
 		f, ok := b.Store.FedOwnedBy(m.FromID)
 		if !ok || strings.TrimSpace(args) == "" {
-			return // Rose stays silent here
+			return // stay silent here
 		}
 		sent := 0
 		for _, c := range b.Store.FedChatIDs(f.ID) {
