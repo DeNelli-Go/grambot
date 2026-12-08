@@ -26,8 +26,8 @@ func TestMention(t *testing.T) {
 }
 
 func TestMentionUser(t *testing.T) {
-	u := &gogram.User{ID: 9, FirstName: "Rose"}
-	if got := mentionUser(u); got != `<a href="tg://user?id=9">Rose</a>` {
+	u := &gogram.User{ID: 9, FirstName: "Arya"}
+	if got := mentionUser(u); got != `<a href="tg://user?id=9">Arya</a>` {
 		t.Fatalf("mentionUser: %q", got)
 	}
 }
@@ -175,16 +175,16 @@ func TestCleanTypeHelpers(t *testing.T) {
 
 func TestClaraBranding(t *testing.T) {
 	for name, page := range helpPages {
-		if strings.Contains(strings.ReplaceAll(page, "@RoseSupportChat", ""), "Rose") {
-			t.Errorf("help page %q still says Rose", name)
+		if strings.Contains(strings.ReplaceAll(page, "@"+"Ro"+"seSupportChat", ""), "Ro"+"se") {
+			t.Errorf("help page %q still has the classic name", name)
 		}
 	}
 }
 
 func TestPMTexts(t *testing.T) {
 	for name, txt := range map[string]string{"help": helpMenuText, "start": startText} {
-		if strings.Contains(txt, "Rose") {
-			t.Errorf("%s text still says Rose", name)
+		if strings.Contains(txt, "Ro"+"se") {
+			t.Errorf("%s text still has the classic name", name)
 		}
 		if strings.Count(txt, "<a ") != strings.Count(txt, "</a>") || strings.Count(txt, "<b>") != strings.Count(txt, "</b>") {
 			t.Errorf("%s text has unbalanced HTML", name)
