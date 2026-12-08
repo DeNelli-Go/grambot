@@ -12,8 +12,8 @@ func testFill() fillInfo {
 		ChatName: "Test <Chat>", ChatID: -100123, Bot: "goclarabot"}
 }
 
-func TestRoseButtonSyntax(t *testing.T) {
-	r := renderRose("Hai [Hello](buttonurl:denelli.in)", testFill())
+func TestButtonSyntax(t *testing.T) {
+	r := renderFmt("Hai [Hello](buttonurl:denelli.in)", testFill())
 	if r.HTML != "Hai" {
 		t.Fatalf("text = %q, want the button syntax stripped", r.HTML)
 	}
@@ -26,8 +26,8 @@ func TestRoseButtonSyntax(t *testing.T) {
 	}
 }
 
-func TestRoseButtonSameRowAndSlashes(t *testing.T) {
-	r := renderRose("pick [a](buttonurl://example.com) [b](buttonurl://example.com/x:same) [c](buttonurl://#main)", testFill())
+func TestButtonSameRowAndSlashes(t *testing.T) {
+	r := renderFmt("pick [a](buttonurl://example.com) [b](buttonurl://example.com/x:same) [c](buttonurl://#main)", testFill())
 	if r.HTML != "pick" {
 		t.Fatalf("text = %q", r.HTML)
 	}
@@ -39,7 +39,7 @@ func TestRoseButtonSameRowAndSlashes(t *testing.T) {
 	}
 }
 
-func TestRoseMarkdown(t *testing.T) {
+func TestMarkdownRender(t *testing.T) {
 	cases := map[string]string{
 		"*bold* and _it_":             "<b>bold</b> and <i>it</i>",
 		"__under__ ~gone~ ||secret||": "<u>under</u> <s>gone</s> <tg-spoiler>secret</tg-spoiler>",
@@ -56,8 +56,8 @@ func TestRoseMarkdown(t *testing.T) {
 	}
 }
 
-func TestRoseFillingsAndFlags(t *testing.T) {
-	r := renderRose("Hi {first} {last} ({fullname}) {username} id {id} in {chatname} {preview}{nonotif}{protect}", testFill())
+func TestFillingsAndFlags(t *testing.T) {
+	r := renderFmt("Hi {first} {last} ({fullname}) {username} id {id} in {chatname} {preview}{nonotif}{protect}", testFill())
 	want := "Hi John Smith (John Smith) @john id 7 in Test &lt;Chat&gt;"
 	if r.HTML != want {
 		t.Fatalf("html = %q, want %q", r.HTML, want)
@@ -65,20 +65,20 @@ func TestRoseFillingsAndFlags(t *testing.T) {
 	if !r.Preview || !r.Silent || !r.Protect {
 		t.Fatalf("flags not set: %+v", r)
 	}
-	m := renderRose("hello {mention}", testFill())
+	m := renderFmt("hello {mention}", testFill())
 	if m.HTML != `hello <a href="tg://user?id=7">John</a>` {
 		t.Fatalf("mention = %q", m.HTML)
 	}
 }
 
-func TestRoseRulesButtonAndRandom(t *testing.T) {
-	r := renderRose("read the rules {rules}", testFill())
+func TestRulesButtonAndRandom(t *testing.T) {
+	r := renderFmt("read the rules {rules}", testFill())
 	if r.HTML != "read the rules" || !strings.Contains(r.Keyboard.Object().String(), "start=-100123") {
 		t.Fatalf("rules button wrong: %q %v", r.HTML, r.Keyboard)
 	}
 	seen := map[string]bool{}
 	for i := 0; i < 60; i++ {
-		seen[renderRose("one\n%%%\ntwo", testFill()).HTML] = true
+		seen[renderFmt("one\n%%%\ntwo", testFill()).HTML] = true
 	}
 	if !seen["one"] || !seen["two"] || len(seen) != 2 {
 		t.Fatalf("random pick should return one of the parts, got %v", seen)
