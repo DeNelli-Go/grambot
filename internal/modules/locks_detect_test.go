@@ -53,12 +53,12 @@ func TestLockKinds(t *testing.T) {
 
 func TestUndetectableLocksAreKnownTypes(t *testing.T) {
 	known := map[string]bool{}
-	for _, l := range roseLockTypes {
+	for _, l := range lockTypeList {
 		known[l] = true
 	}
 	for l := range lockKindsUndetectable {
 		if !known[l] {
-			t.Errorf("%q is not a Rose lock type", l)
+			t.Errorf("%q is not a known lock type", l)
 		}
 	}
 }
