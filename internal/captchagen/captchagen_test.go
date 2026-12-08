@@ -83,7 +83,7 @@ func TestCheckIgnoresCaseAndRejectsEmpty(t *testing.T) {
 	}
 }
 
-func TestPromptMatchesRose(t *testing.T) {
+func TestPromptMatchesCapture(t *testing.T) {
 	const note = "Note: If you can't see the full picture, try opening it."
 	cases := map[string]string{
 		Prompt("math", 3, false):  "Please complete the above CAPTCHA! You have 3/3 tries left.\n\n" + note,
