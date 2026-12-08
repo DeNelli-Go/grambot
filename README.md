@@ -6,7 +6,7 @@ our own MTProto client. No Bot API server: the bot talks MTProto directly.
 
 ## Features
 
-Clara (@goclarabot) follows the Rose group management bot command by command:
+Clara (@goclarabot) follows the classic tgbot command set command by command:
 reply texts, keyboards and settings screens are matched against live captures.
 
 - Moderation: `/ban` `/unban` `/kick` `/kickme`, `/mute` `/unmute`, timed `/tban` `/tmute`, `/purge` family, `/del`
@@ -14,7 +14,7 @@ reply texts, keyboards and settings screens are matched against live captures.
 - Admins: `/promote` `/demote` `/adminlist` `/admincache`, anonymous admin and admin error toggles
 - Blocklist and allowlist: modes, delete toggle, per-word actions
 - Filters and notes: `/filter` `/stop` `/save` `/get` `#tag`, private notes, saved list
-- Locks: all 52 Rose lock types are accepted, with enforcement for every type the message data exposes (`/locktypes` lists them), `/lockwarns`, `/allowlist`
+- Locks: all 52 classic lock types are accepted, with enforcement for every type the message data exposes (`/locktypes` lists them), `/lockwarns`, `/allowlist`
 - Antiflood and antiraid: `/setflood` `/floodmode` `/clearflood`, `/antiraid` `/raidtime` `/raidactiontime` `/autoantiraid`
 - Greetings: `/welcome` `/goodbye` `/welcomemute` `/cleanwelcome` `/cleanservice`, captchas (button, math, text)
 - Rules: `/rules` `/setrules` `/privaterules` `/rulesbutton`
@@ -31,7 +31,7 @@ reply texts, keyboards and settings screens are matched against live captures.
 - Lock types Telegram does not expose on an ordinary message are accepted but never match:
   bot, collage, comment, forwardbot, guestbot, outsidereaction, reaction, richmessage,
   slideshow, stickerpremium, widget.
-- Some status and success texts could not be captured from Rose and are guesses. They are
+- Some status and success texts could not be captured and are best-effort guesses. They are
   marked `NOT CAPTURED` in the source.
 - Inline mode is not in go-gram yet.
 
