@@ -1,6 +1,6 @@
 package modules
 
-// Rose's disabling module: /disable /enable /disabled /disableable
+// Disabling module: /disable /enable /disabled /disableable
 // /disableadmin /disabledel. The block itself lives in core.OnCommand.
 
 import (
