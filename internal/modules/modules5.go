@@ -1,6 +1,6 @@
 package modules
 
-// Batch 2 modules: antiraid and join captcha (Rose's antiraid/captcha modules).
+// Batch 2 modules: antiraid and join captcha.
 
 import (
 	"context"
@@ -22,7 +22,7 @@ func raidActive(until, now int64) bool {
 	return until == -1 || until > now
 }
 
-// raidDuration is the chat's default raid length (Rose default 6h).
+// raidDuration is the chat's default raid length (6h).
 func raidDuration(s store.Settings) int64 {
 	if s.RaidTime > 0 {
 		return s.RaidTime
@@ -30,7 +30,7 @@ func raidDuration(s store.Settings) int64 {
 	return 6 * 3600
 }
 
-// humanDuration renders seconds like Rose's "6 hours".
+// humanDuration renders seconds like "6 hours".
 func humanDuration(sec int64) string {
 	switch {
 	case sec%86400 == 0:
@@ -144,7 +144,7 @@ func registerAntiraid(b *core.Bot) {
 		arg := strings.TrimSpace(strings.ToLower(args))
 		s := b.Store.Settings(m.ChatID)
 		if arg == "" {
-			// Disabled wording captured from Rose; enabled wording is NOT CAPTURED.
+			// Disabled wording is captured; enabled wording is NOT CAPTURED.
 			if s.AutoAntiraid == 0 {
 				m.Reply(ctx, fmt.Sprintf("Automatic antiraid is currently disabled in %s.", chatTitle(ctx, b, m.ChatID)))
 			} else {
@@ -267,7 +267,7 @@ func captchaToggle(ctx context.Context, b *core.Bot, m *gogram.Message, args str
 	case "off", "no":
 		s.Captcha = false
 	default:
-		// Rose's bare /captcha replies with the join-mute status text.
+		// Bare /captcha replies with the join-mute status text.
 		if s.Captcha {
 			m.Reply(ctx, "Before being allowed to speak, people will be asked to complete a CAPTCHA.\nTo change this setting, try this command again followed by one of yes/no/on/off")
 		} else {
@@ -577,7 +577,7 @@ func registerCaptcha(b *core.Bot) {
 			}
 			sentID := 0
 			if captchaOwnsWelcome(ctx, b, m.ChatID, id) && !(s.CaptchaRules && s.Rules != "") && s.CaptchaText == "" {
-				// Rose puts the button under the welcome message itself.
+				// Put the button under the welcome message itself.
 				btn := verify
 				sentID = greetWithButton(ctx, m.ChatID, id, btn)
 			}
@@ -675,7 +675,7 @@ func registerCaptcha(b *core.Bot) {
 
 // captchaOwnsWelcome reports whether the join captcha sends the welcome
 // message itself (button mode with the welcome on), so the button sits under
-// the welcome like Rose's does and no second message is sent.
+// the welcome itself and no second message is sent.
 func captchaOwnsWelcome(ctx context.Context, b *core.Bot, chat, user int64) bool {
 	s := b.Store.Settings(chat)
 	if !s.Captcha || !s.WelcomeOn() || greetWithButton == nil {
