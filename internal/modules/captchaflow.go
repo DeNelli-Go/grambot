@@ -1,6 +1,6 @@
 package modules
 
-// Rose's picture captcha: the welcome button opens the bot's PM, where the
+// Picture captcha: the welcome button opens the bot's PM, where the
 // user solves a picture challenge. Wrong answers redraw the picture in place,
 // the last wrong answer bans, a right one unmutes.
 
