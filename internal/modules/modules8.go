@@ -1,7 +1,7 @@
 package modules
 
-// Cleaning (Rose clean_command + clean_service) and chat data export/reset.
-// Status strings captured verbatim from live @MissRose_bot; the enable/disable
+// Cleaning (clean_command + clean_service) and chat data export/reset.
+// Status strings captured verbatim from the live classic bot; the enable/disable
 // acknowledgements were not captured and are marked "NOT CAPTURED".
 
 import (
@@ -20,7 +20,7 @@ import (
 var cleanCommandTypes = []string{"all", "admin", "user", "other"}
 
 // cleanServiceTypes maps /cleanservice categories to a short explanation, in
-// the order of Rose's Clean Service help page.
+// the order of the Clean Service help page.
 var cleanServiceTypes = []struct{ name, desc string }{
 	{"all", "All service messages."},
 	{"join", "When a new user joins, or is added. eg: 'X joined the chat'"},
@@ -312,7 +312,7 @@ type chatExport struct {
 	Settings store.Settings        `json:"settings"`
 }
 
-// exportableCategories lists the /export categories Rose supports.
+// exportableCategories lists the supported /export categories.
 var exportableCategories = []string{"notes", "filters", "settings"}
 
 func registerExport(b *core.Bot) {
