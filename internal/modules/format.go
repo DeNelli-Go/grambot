@@ -13,7 +13,7 @@ import (
 	"github.com/DeNelli-Go/grambot/internal/store"
 )
 
-// Rose-style message formatting for filters, notes and greetings: markdown,
+// Message formatting for filters, notes and greetings: markdown,
 // [label](buttonurl://link) buttons, {first}-style fillings, the {preview},
 // {nonotif}, {protect} and {rules} flags and %%% random picks.
 
@@ -50,8 +50,8 @@ var (
 
 var htmlEsc = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
 
-// renderRose turns Rose-formatted text into Telegram HTML plus buttons.
-func renderRose(raw string, f fillInfo) Rendered {
+// renderFmt turns formatted text into Telegram HTML plus buttons.
+func renderFmt(raw string, f fillInfo) Rendered {
 	var out Rendered
 	if parts := reRandomSplit.Split(raw, -1); len(parts) > 1 {
 		raw = strings.TrimSpace(parts[rand.Intn(len(parts))])
@@ -107,7 +107,7 @@ func buttonURL(target string, f fillInfo) string {
 	return target
 }
 
-// markdownToHTML converts Rose markdown to Telegram HTML. The text is escaped
+// markdownToHTML converts markdown to Telegram HTML. The text is escaped
 // first, and code and link pieces are set aside so nothing inside them is
 // formatted twice.
 func markdownToHTML(s string) string {
@@ -226,16 +226,16 @@ func fillFor(ctx context.Context, b *core.Bot, userID, chatID int64) fillInfo {
 	return fillInfo{User: u, ChatName: chatTitle(ctx, b, chatID), ChatID: chatID, Bot: b.Me().Username}
 }
 
-// replyRose answers m with formatted text and an optional stored file.
-func replyRose(ctx context.Context, b *core.Bot, m *gogram.Message, raw string, md *store.Media, chatID int64) error {
-	return replyRoseTo(ctx, b, m, raw, md, chatID, m.FromID, 0)
+// replyFmt answers m with formatted text and an optional stored file.
+func replyFmt(ctx context.Context, b *core.Bot, m *gogram.Message, raw string, md *store.Media, chatID int64) error {
+	return replyFmtTo(ctx, b, m, raw, md, chatID, m.FromID, 0)
 }
 
-// replyRoseTo is replyRose with the {fillings} user and the message being
+// replyFmtTo is replyFmt with the {fillings} user and the message being
 // answered chosen by the caller (the {replytag} filling targets the user the
 // trigger replied to). replyTo 0 means m itself.
-func replyRoseTo(ctx context.Context, b *core.Bot, m *gogram.Message, raw string, md *store.Media, chatID, fillUser int64, replyTo int) error {
-	r := renderRose(raw, fillFor(ctx, b, fillUser, chatID))
+func replyFmtTo(ctx context.Context, b *core.Bot, m *gogram.Message, raw string, md *store.Media, chatID, fillUser int64, replyTo int) error {
+	r := renderFmt(raw, fillFor(ctx, b, fillUser, chatID))
 	if replyTo == 0 {
 		replyTo = m.ID
 	}
