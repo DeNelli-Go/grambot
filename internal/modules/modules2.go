@@ -79,7 +79,7 @@ func registerFilters(b *core.Bot) {
 		}
 		m.Reply(ctx, sb.String())
 	})
-	// Answer messages that contain a filter word. Like Rose this also fires on
+	// Answer messages that contain a filter word. This also fires on
 	// text that starts with "/", even next to a command the bot handles.
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
 		if m.Out || m.Service {
@@ -112,7 +112,7 @@ func registerFilters(b *core.Bot) {
 				fillUser, replyTo = rm.FromID, m.ReplyToMessageID
 			}
 		}
-		if err := replyRoseTo(ctx, b, m, r, mdp, m.ChatID, fillUser, replyTo); err != nil {
+		if err := replyFmtTo(ctx, b, m, r, mdp, m.ChatID, fillUser, replyTo); err != nil {
 			log.Printf("filter %q reply failed: %v", w, err)
 		}
 	})
@@ -243,7 +243,7 @@ func since(ts int64) string {
 	return fmt.Sprintf("%d hours", int(d.Hours()))
 }
 
-// userInfoText is Rose's "User info" block.
+// userInfoText is the "User info" block.
 func userInfoText(ctx context.Context, b *core.Bot, m *gogram.Message, u *gogram.User) string {
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "<b>User info</b>:\n<b>ID</b>: <code>%d</code>\n<b>First Name</b>: %s", u.ID, esc(u.FirstName))
@@ -314,7 +314,7 @@ func registerReports(b *core.Bot) {
 			return
 		}
 		if m.ReplyToMessageID == 0 {
-			return // Rose ignores /report without a reply
+			return // ignore /report without a reply
 		}
 		reason := strings.TrimSpace(args)
 		admins, err := b.AdminList(ctx, m.ChatID)
