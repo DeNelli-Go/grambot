@@ -1,10 +1,10 @@
 package modules
 
-// Rose's log channel module. A channel is bound to a chat by sending /setlog
+// Log channel module. A channel is bound to a chat by sending /setlog
 // in the channel and forwarding that message to the group. Actions are logged
 // per category; /nolog switches a category off.
 //
-// Strings marked NOT CAPTURED are placeholders until Rose's replies are
+// Strings marked NOT CAPTURED are placeholders until the real replies are
 // captured live.
 
 import (
@@ -223,7 +223,7 @@ func enabledCategoriesText(s store.Settings) string {
 	return sb.String()
 }
 
-// buildLogText renders one log channel entry in Rose's layout. userName is
+// buildLogText renders one log channel entry in the classic layout. userName is
 // empty for entries with no target user; link is empty when the chat has no
 // message links; extra goes on the lines after the link.
 func buildLogText(tag, chatTitle string, adminID int64, adminName string, userID int64, userName, link, extra string) string {
