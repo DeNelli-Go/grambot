@@ -1,6 +1,6 @@
 package modules
 
-// Rose's welcome, goodbye and cleanwelcome modules. Joins and leaves arrive
+// Welcome, goodbye and cleanwelcome modules. Joins and leaves arrive
 // as service messages.
 
 import (
@@ -47,7 +47,7 @@ func registerGreetings(b *core.Bot) {
 		return true
 	}
 	showText := func(ctx context.Context, m *gogram.Message, text string) {
-		r := renderRose(text, fillFor(ctx, b, m.FromID, m.ChatID))
+		r := renderFmt(text, fillFor(ctx, b, m.FromID, m.ChatID))
 		if r.HTML == "" {
 			m.Reply(ctx, text)
 			return
@@ -189,7 +189,7 @@ func registerGreetings(b *core.Bot) {
 	}))
 
 	greet := func(ctx context.Context, chatID int64, userID int64, text string, clean bool, extra ...*gogram.Object) int {
-		r := renderRose(text, fillFor(ctx, b, userID, chatID))
+		r := renderFmt(text, fillFor(ctx, b, userID, chatID))
 		if r.HTML == "" {
 			return 0
 		}
