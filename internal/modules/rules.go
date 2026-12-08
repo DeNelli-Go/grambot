@@ -85,7 +85,7 @@ func registerRules(b *core.Bot) {
 			htmlReply(ctx, m, rulesHeader(title)+"\n\n"+esc(s.Rules), nil) // NOT CAPTURED
 			return
 		}
-		r := renderRose(s.Rules, fillFor(ctx, b, m.FromID, chatID))
+		r := renderFmt(s.Rules, fillFor(ctx, b, m.FromID, chatID))
 		opts := r.sendOpts(m.ID)
 		if _, err := b.SendMessage(ctx, m.ChatID, rulesHeader(title)+"\n\n"+r.HTML, opts...); err != nil { // header NOT CAPTURED
 			logf("rules reply to %d failed: %v", m.ChatID, err)
