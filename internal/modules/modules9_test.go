@@ -20,14 +20,15 @@ func TestParseOwnerLogTarget(t *testing.T) {
 
 func TestOwnerLogEntry(t *testing.T) {
 	u := &gogram.User{FirstName: "Ann", LastName: "Lee", Username: "ann"}
-	got := ownerLogEntry("New user in a group", u, 5, -100, "Club")
-	for _, want := range []string{"User ID: 5", "Name: Ann Lee", "Username: @ann", "Chat ID: -100", "Chat: Club"} {
+	chat := &gogram.Chat{Title: "Club", Username: "club", MembersCount: 42}
+	got := ownerLogEntry("New user in a group", u, 5, -100, chat)
+	for _, want := range []string{"User ID: 5", "Name: Ann Lee", "Username: @ann", "Chat ID: -100", "Chat: Club", "Chat username: @club", "Members: 42"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("entry missing %q: %q", want, got)
 		}
 	}
-	none := ownerLogEntry("x", nil, 1, 1, "")
-	if !strings.Contains(none, "Username: none") || strings.Contains(none, "Chat: ") {
+	none := ownerLogEntry("x", nil, 1, 1, nil)
+	if !strings.Contains(none, "Username: none") || strings.Contains(none, "Chat: ") || strings.Contains(none, "Members: ") {
 		t.Errorf("nil user entry: %q", none)
 	}
 }
