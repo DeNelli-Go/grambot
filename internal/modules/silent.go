@@ -1,6 +1,6 @@
 package modules
 
-// Silent and delete variants of ban, kick and mute, as Rose has them:
+// Silent and delete variants of ban, kick and mute:
 // /dban /dkick /dmute act on the replied-to user and delete that message;
 // /sban /skick /smute do the same job and delete the command, saying nothing.
 
