@@ -38,7 +38,7 @@ func hasSettings(data []byte) bool {
 func registerImport(b *core.Bot) {
 	b.OnCommand("import", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
 		if m.ReplyToMessageID == 0 {
-			// NOT CAPTURED: Rose's wording for a missing reply.
+			// NOT CAPTURED: wording for a missing reply.
 			m.Reply(ctx, "Reply to an export file with /import to restore it.")
 			return
 		}
@@ -80,7 +80,7 @@ func registerImport(b *core.Bot) {
 				logf("import settings in %d failed: %v", m.ChatID, err)
 			}
 		}
-		// NOT CAPTURED: Rose's success wording.
+		// NOT CAPTURED: success wording.
 		m.Reply(ctx, fmt.Sprintf("Import complete: %d notes, %d filters and the chat settings were restored.", notes, filters))
 	}))
 }
