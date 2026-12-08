@@ -1,8 +1,8 @@
 package modules
 
-// Rose PM /help pages, captured verbatim from @MissRose_bot (2026-12-03).
+// PM /help pages, captured verbatim (2026-12-03).
 
-// helpMenuOrder is the module order on Rose's PM help keyboard.
+// helpMenuOrder is the module order on the PM help keyboard.
 var helpMenuOrder = []string{
 	"Admin",
 	"Antiflood",
