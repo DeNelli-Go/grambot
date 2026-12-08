@@ -59,6 +59,9 @@ func (b *Bot) OnCommand(name string, h func(ctx context.Context, m *gogram.Messa
 			if b.commandDisabled(ctx, m, n) {
 				return
 			}
+			if b.Store != nil {
+				b.Store.CountCommand(m.ChatID)
+			}
 			h(ctx, m, a)
 		}
 	})
@@ -85,7 +88,7 @@ func commandForUs(text, username string) bool {
 	return !has || strings.EqualFold(target, username)
 }
 
-// DisableableList is the set of commands /disable accepts, in the order Rose
+// DisableableList is the set of commands /disable accepts, in the classic order
 // lists them.
 var DisableableList = []string{
 	"adminlist", "antiflood", "antifloodtimer", "approval", "connect", "fedadmins",
