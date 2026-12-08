@@ -2,7 +2,7 @@ package modules
 
 import "fmt"
 
-// Rose's /captchamode wording, copied from a live capture (EN-GB).
+// /captchamode wording, copied from a live capture (EN-GB).
 var captchaModeDescs = map[string]string{
 	"button": "Button CAPTCHAs simply require a user to press a button in their welcome message to confirm they're human.",
 	"math":   "Math CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge.",
