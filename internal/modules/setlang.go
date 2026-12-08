@@ -1,6 +1,6 @@
 package modules
 
-// /setlang shows Rose's language picker. Every language in the picker has
+// /setlang shows the language picker. Every language in the picker has
 // real strings in trStrings (translations.go), so tapping any button switches
 // the chat language. tr() falls back to English for anything missing.
 
@@ -15,7 +15,7 @@ import (
 
 type langOption struct{ flag, code, name string }
 
-// langPicker is Rose's list, in Rose's order.
+// langPicker is the classic list, in the classic order.
 var langPicker = []langOption{
 	{"🇦🇪", "AR", "العربية"}, {"🇦🇿", "AZ", "azərbaycan"}, {"🇧🇾", "BE", "беларуская"}, {"🇧🇬", "BG", "български"},
 	{"🇪🇸", "CA", "català"}, {"🇨🇿", "CS", "čeština"}, {"🇩🇪", "DE", "Deutsch"}, {"🇬🇷", "EL", "Ελληνικά"}, {"🇬🇧", "EN-GB", "British English"},
