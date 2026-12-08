@@ -354,7 +354,7 @@ func (b *Bot) AdminList(ctx context.Context, chatID int64) ([]string, error) {
 	for _, uo := range o.List("users") {
 		if u, ok := uo.(*gogram.Object); ok {
 			if u.Bool("bot") {
-				continue // Rose's /adminlist lists people only
+				continue // /adminlist lists people only
 			}
 			name := u.Str("username")
 			if name == "" {
@@ -404,7 +404,7 @@ func (b *Bot) AdminListDetailed(ctx context.Context, chatID int64) ([]AdminEntry
 				name = fmt.Sprintf("%d", u.Int("id"))
 			}
 			if u.Bool("bot") {
-				continue // Rose lists human admins only
+				continue // list human admins only
 			}
 			names[u.Int("id")] = name
 		}
