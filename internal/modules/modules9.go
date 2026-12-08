@@ -16,7 +16,7 @@ import (
 )
 
 // ownerLogEntry formats one log entry. Message text is never included.
-func ownerLogEntry(event string, u *gogram.User, userID, chatID int64, chatTitle string) string {
+func ownerLogEntry(event string, u *gogram.User, userID, chatID int64, chat *gogram.Chat) string {
 	name, uname := "unknown", "none"
 	if u != nil {
 		name = strings.TrimSpace(u.FirstName + " " + u.LastName)
@@ -30,8 +30,16 @@ func ownerLogEntry(event string, u *gogram.User, userID, chatID int64, chatTitle
 	var sb strings.Builder
 	sb.WriteString(event + "\n")
 	fmt.Fprintf(&sb, "User ID: %d\nName: %s\nUsername: %s\nChat ID: %d", userID, name, uname, chatID)
-	if chatTitle != "" {
-		fmt.Fprintf(&sb, "\nChat: %s", chatTitle)
+	if chat != nil {
+		if chat.Title != "" {
+			fmt.Fprintf(&sb, "\nChat: %s", chat.Title)
+		}
+		if chat.Username != "" {
+			fmt.Fprintf(&sb, "\nChat username: @%s", chat.Username)
+		}
+		if chat.MembersCount > 0 {
+			fmt.Fprintf(&sb, "\nMembers: %d", chat.MembersCount)
+		}
 	}
 	return sb.String()
 }
@@ -56,7 +64,11 @@ func registerOwnerLog(b *core.Bot) {
 			return
 		}
 		u, _ := b.GetUser(ctx, userID)
-		b.SendMessage(ctx, ch, ownerLogEntry(event, u, userID, chatID, chatTitle(ctx, b, chatID)), gogram.Silent())
+		var chat *gogram.Chat
+		if chatID < 0 {
+			chat, _ = b.GetChat(ctx, chatID)
+		}
+		b.SendMessage(ctx, ch, ownerLogEntry(event, u, userID, chatID, chat), gogram.Silent())
 	}
 
 	ownerOnly := func(h func(ctx context.Context, m *gogram.Message, args string)) func(ctx context.Context, m *gogram.Message, args string) {
@@ -96,6 +108,25 @@ func registerOwnerLog(b *core.Bot) {
 		}
 		m.Reply(ctx, "No owner activity log is set.")
 	}))
+	b.OnCommand("ownerstats", ownerOnly(func(ctx context.Context, m *gogram.Message, _ string) {
+		users, chats, today, top := b.Store.OwnerUsage()
+		var sb strings.Builder
+		fmt.Fprintf(&sb, "Users: %d\nChats: %d\nCommands today: %d", users, chats, today)
+		if len(top) > 0 {
+			sb.WriteString("\nTop chats:")
+			for i, t := range top {
+				title := ""
+				if ch, err := b.GetChat(ctx, t.Chat); err == nil && ch != nil {
+					title = ch.Title
+				}
+				if title == "" {
+					title = strconv.FormatInt(t.Chat, 10)
+				}
+				fmt.Fprintf(&sb, "\n%d. %s: %d", i+1, title, t.Count)
+			}
+		}
+		m.Reply(ctx, sb.String())
+	}))
 
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
 		if m.Out || m.Post || m.FromID == 0 || b.Store.OwnerLog() == 0 {
@@ -105,8 +136,12 @@ func registerOwnerLog(b *core.Bot) {
 		if m.Service {
 			for _, id := range m.ActionUsers {
 				if fmt.Sprint(id) == me {
-					post(ctx, "Bot added to a chat", m.FromID, m.ChatID)
-					b.Store.FirstSeen(m.FromID, m.ChatID)
+					if m.Action == "messageActionChatDeleteUser" {
+						post(ctx, "Bot removed from a chat", m.FromID, m.ChatID)
+					} else {
+						post(ctx, "Bot added to a chat", m.FromID, m.ChatID)
+						b.Store.FirstSeen(m.FromID, m.ChatID)
+					}
 					return
 				}
 			}
