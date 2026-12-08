@@ -1,6 +1,6 @@
 package modules
 
-// Rose's blocklists module: triggers with optional reasons, a reaction mode,
+// Blocklists module: triggers with optional reasons, a reaction mode,
 // delete toggle, default reason and an allowlist. Triggers are stored in the
 // store's blacklist table (the old /addblacklist names are kept as aliases).
 
@@ -17,7 +17,7 @@ import (
 
 const blocklistModes = "nothing/ban/mute/kick/warn/tban/tmute"
 
-// parseTriggers reads /addblocklist arguments. Rose takes a single trigger per
+// parseTriggers reads /addblocklist arguments. A single trigger per
 // command: a quoted phrase, or the first word, with the rest as the reason.
 // Further lines are ignored.
 func parseTriggers(args string) (triggers, reasons []string) {
@@ -67,7 +67,7 @@ func matchesWord(text, trigger string) bool {
 	return err == nil && re.MatchString(text)
 }
 
-// blocklistModeText is the sentence Rose adds after "Updated blocklist reaction".
+// blocklistModeText is the sentence after "Updated blocklist reaction".
 func blocklistModeText(mode string, secs int64) string {
 	base := "Users who say any blocklisted words will now have their message deleted"
 	switch mode {
@@ -256,7 +256,7 @@ func registerBlacklist(b *core.Bot) {
 			b.Store.SetSettings(chat, s)
 		})
 
-	// Allowlist. Rose has no /addallowlist: "/allowlist <item>" adds.
+	// Allowlist. There is no /addallowlist: "/allowlist <item>" adds.
 	b.OnCommand("allowlist", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		s := b.Store.Settings(m.ChatID)
 		title := chatTitle(ctx, b, m.ChatID)
@@ -342,7 +342,7 @@ func registerBlacklist(b *core.Bot) {
 				warnUser(ctx, b, m, m.ChatID, u, reason, false)
 			default:
 				if err := punish(ctx, b, m.ChatID, m.FromID, s.BlocklistMode, s.BlocklistModeTime); err == nil {
-					// NOT CAPTURED: Rose's punish message for blocklist hits.
+					// NOT CAPTURED: the punish message for blocklist hits.
 					htmlReply(ctx, m, fmt.Sprintf("%s has been %s.", mentionUser(u), modeWord(s.BlocklistMode, s.BlocklistModeTime)), nil)
 				}
 			}
@@ -355,7 +355,7 @@ func defaultBlocklistReason(trigger string) string {
 	return "Automated blocklist action, due to a match on: " + trigger
 }
 
-// currentBlocklistText is Rose's /blocklistmode status text.
+// currentBlocklistText is the /blocklistmode status text.
 func currentBlocklistText(s store.Settings) string {
 	tail := "\n\nIf you want to change this setting, you will need to specify an action to take on blocklisted words. Possible modes are: " + blocklistModes
 	if s.BlocklistMode == "" {
