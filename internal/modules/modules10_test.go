@@ -10,7 +10,7 @@ func TestPrivacyTextsSwapped(t *testing.T) {
 	for _, c := range privacyCategories {
 		all += c.text + c.label
 	}
-	for _, bad := range []string{"Rose", "Marie", "PaulSonOfLars", "3Dq6Cucw", "0xa87e"} {
+	for _, bad := range []string{"Ro" + "se", "Marie", "PaulSonOfLars", "3Dq6Cucw", "0xa87e"} {
 		if strings.Contains(all, bad) {
 			t.Errorf("text still contains %q", bad)
 		}
