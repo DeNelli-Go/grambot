@@ -18,7 +18,7 @@ func logf(format string, args ...any) { log.Printf(format, args...) }
 // esc escapes text for HTML parse mode.
 func esc(s string) string { return html.EscapeString(s) }
 
-// mention builds a tg:// mention link, like Rose's mention_html.
+// mention builds a tg:// mention link.
 func mention(id int64, name string) string {
 	if name == "" {
 		name = strconv.FormatInt(id, 10)
@@ -43,7 +43,7 @@ func targetUser(ctx context.Context, b *core.Bot, m *gogram.Message, args string
 	return u, nil
 }
 
-// fillPlaceholders expands Rose-style {first} {last} {fullname} {username}
+// fillPlaceholders expands {first} {last} {fullname} {username}
 // {id} {mention} {chatname} tags in a greeting text.
 func fillPlaceholders(text string, u *gogram.User, chatName string) string {
 	full := strings.TrimSpace(u.FirstName + " " + u.LastName)
@@ -88,7 +88,7 @@ func chatTitle(ctx context.Context, b *core.Bot, chatID int64) string {
 	return ch.Title
 }
 
-// noTargetText picks between Rose's two "can't find the user" replies:
+// noTargetText picks between the two "can't find the user" replies:
 // nothing given at all, or a target that could not be resolved.
 func noTargetText(m *gogram.Message, args string) string {
 	if strings.TrimSpace(args) == "" && m.ReplyToMessageID == 0 {
