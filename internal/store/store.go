@@ -65,7 +65,7 @@ type Settings struct {
 	Welcome     bool            `json:"welcome"`
 	WelcomeText string          `json:"welcome_text,omitempty"`
 	Rules       string          `json:"rules,omitempty"`
-	// Captcha for new members (Rose captcha module).
+	// Captcha for new members.
 	Captcha         bool   `json:"captcha,omitempty"`
 	CaptchaMode     string `json:"captcha_mode,omitempty"`      // button|math|text|text2 (default button)
 	CaptchaKick     bool   `json:"captcha_kick,omitempty"`      // kick when the captcha is not solved in time
@@ -73,48 +73,48 @@ type Settings struct {
 	CaptchaMuteTime int64  `json:"captcha_mute_time,omitempty"` // seconds before an automatic unmute; 0 = never
 	CaptchaText     string `json:"captcha_text,omitempty"`      // custom captcha message
 	CaptchaRules    bool   `json:"captcha_rules,omitempty"`     // attach a rules button to the captcha
-	// Antiraid (Rose antiraid module).
+	// Antiraid.
 	AntiraidUntil  int64 `json:"antiraid_until,omitempty"`   // raid mode active until this unix time; 0 = off
 	RaidTime       int64 `json:"raid_time,omitempty"`        // default raid duration in seconds (default 6h)
 	RaidActionTime int64 `json:"raid_action_time,omitempty"` // seconds a raider is banned for (default 3600)
 	AutoAntiraid   int   `json:"autoantiraid,omitempty"`     // joins per minute that auto-enable raid; 0 = off
-	// Cleaning (Rose clean_command / clean_service modules).
+	// Cleaning (clean_command / clean_service).
 	CleanCommands []string `json:"clean_commands,omitempty"` // command types deleted: all|admin|user|other
 	CleanServices []string `json:"clean_services,omitempty"` // service types deleted: all|join|leave|other|photo|pin|title|videochat
-	// Warn settings (Rose warns module).
+	// Warn settings.
 	WarnLimit    int    `json:"warn_limit,omitempty"`     // warns before the action; 0 = default 3
 	WarnMode     string `json:"warn_mode,omitempty"`      // ban|mute|kick|tban|tmute; empty = ban
 	WarnModeTime int64  `json:"warn_mode_time,omitempty"` // seconds for tban/tmute
 	WarnTime     int64  `json:"warn_time,omitempty"`      // seconds a warn lasts; 0 = forever
 	LockWarns    bool   `json:"lock_warns,omitempty"`     // warn users who send locked content
-	// Antiflood (Rose antiflood module).
+	// Antiflood.
 	FloodMode       string `json:"flood_mode,omitempty"`        // ban|mute|kick|tban|tmute; empty = ban
 	FloodModeTime   int64  `json:"flood_mode_time,omitempty"`   // seconds for tban/tmute
 	FloodTimerCount int    `json:"flood_timer_count,omitempty"` // timed flood: messages...
 	FloodTimerSecs  int64  `json:"flood_timer_secs,omitempty"`  // ...within this many seconds; 0 = off
 	ClearFlood      bool   `json:"clear_flood,omitempty"`       // delete every flooding message
-	// Disabling (Rose disabling module); Disabled itself is declared above.
+	// Disabling; Disabled itself is declared above.
 	DisableAdmin bool `json:"disable_admin,omitempty"` // disabled commands also stop for admins
 	DisableDel   bool `json:"disable_del,omitempty"`   // delete disabled commands used by non-admins
-	// Greetings (Rose welcome/goodbye modules); Welcome and WelcomeText are above.
+	// Greetings; Welcome and WelcomeText are above.
 	Goodbye bool `json:"goodbye,omitempty"`
-	// Rose has welcomes and goodbyes on until an admin switches them off.
+	// Welcomes and goodbyes stay on until an admin switches them off.
 	WelcomeOff   bool   `json:"welcome_off,omitempty"`
 	GoodbyeOff   bool   `json:"goodbye_off,omitempty"`
 	GoodbyeText  string `json:"goodbye_text,omitempty"`
 	WelcomeMute  bool   `json:"welcome_mute,omitempty"`  // mute new members on join
 	CleanWelcome bool   `json:"clean_welcome,omitempty"` // delete the previous welcome/goodbye
-	// Log channel categories switched off with /nolog (Rose log channels module).
+	// Log channel categories switched off with /nolog.
 	LogOff   map[string]bool `json:"log_off,omitempty"`
 	QuietFed bool            `json:"quiet_fed,omitempty"` // no fban notices in this chat
-	// Blocklist (Rose blocklists module).
+	// Blocklist.
 	BlocklistMode     string            `json:"blocklist_mode,omitempty"`      // ""=delete only, else warn|ban|mute|kick|tban|tmute
 	BlocklistModeTime int64             `json:"blocklist_mode_time,omitempty"` // seconds for tban/tmute
 	BlocklistNoDelete bool              `json:"blocklist_no_delete,omitempty"` // keep blocklisted messages
 	BlocklistReason   string            `json:"blocklist_reason,omitempty"`    // default reason
 	BlocklistReasons  map[string]string `json:"blocklist_reasons,omitempty"`   // per-trigger reason
 	Allowlist         []string          `json:"allowlist,omitempty"`
-	// Pins, rules and toggles (Rose pin / rules / reports / notes modules).
+	// Pins, rules and toggles.
 	AntiChannelPin bool   `json:"anti_channel_pin,omitempty"`
 	CleanLinked    bool   `json:"clean_linked,omitempty"`
 	PrivateRules   bool   `json:"private_rules,omitempty"`
@@ -151,6 +151,8 @@ type data struct {
 	Settings    map[int64]Settings           `json:"settings"`
 	OwnerLog    int64                        `json:"owner_log,omitempty"`   // private channel for the owner activity log
 	OwnerSeen   map[string]bool              `json:"owner_seen,omitempty"`  // "user:chat" pairs already logged
+	CmdByChat   map[int64]int64              `json:"cmd_by_chat,omitempty"` // commands run per chat
+	CmdByDay    map[string]int64             `json:"cmd_by_day,omitempty"`  // commands per UTC day, last 7 kept
 	Retrieved   map[int64]int64              `json:"retrieved,omitempty"`   // user id -> unix time of the last data retrieval
 	Feds        map[string]*Fed              `json:"feds,omitempty"`        // federations by id
 	FedChats    map[int64]string             `json:"fed_chats,omitempty"`   // chat -> federation id
@@ -755,6 +757,71 @@ func (s *Store) UserCount(chat int64) int {
 	return len(s.d.Users[chat])
 }
 
+// ChatUsage is one chat's command total for /ownerstats.
+type ChatUsage struct {
+	Chat  int64
+	Count int64
+}
+
+// CountCommand records one command run in a chat, per chat and per UTC day.
+func (s *Store) CountCommand(chat int64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.d.CmdByChat == nil {
+		s.d.CmdByChat = map[int64]int64{}
+	}
+	s.d.CmdByChat[chat]++
+	if s.d.CmdByDay == nil {
+		s.d.CmdByDay = map[string]int64{}
+	}
+	now := time.Now().UTC()
+	s.d.CmdByDay[now.Format("2006-01-02")]++
+	cutoff := now.Add(-7 * 24 * time.Hour).Format("2006-01-02")
+	for d := range s.d.CmdByDay {
+		if d < cutoff {
+			delete(s.d.CmdByDay, d)
+		}
+	}
+	_ = s.saveLocked()
+}
+
+// OwnerUsage returns usage totals for /ownerstats: distinct users seen, chats
+// seen, commands today (UTC) and the five chats with the most commands.
+func (s *Store) OwnerUsage() (users, chats int, today int64, top []ChatUsage) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	seen := map[int64]bool{}
+	chatIDs := map[int64]bool{}
+	for chat, us := range s.d.Users {
+		if chat < 0 {
+			chatIDs[chat] = true
+		}
+		for u := range us {
+			seen[u] = true
+		}
+	}
+	for chat := range s.d.CmdByChat {
+		if chat < 0 {
+			chatIDs[chat] = true
+		}
+	}
+	users, chats = len(seen), len(chatIDs)
+	today = s.d.CmdByDay[time.Now().UTC().Format("2006-01-02")]
+	for chat, n := range s.d.CmdByChat {
+		top = append(top, ChatUsage{Chat: chat, Count: n})
+	}
+	sort.Slice(top, func(i, j int) bool {
+		if top[i].Count != top[j].Count {
+			return top[i].Count > top[j].Count
+		}
+		return top[i].Chat < top[j].Chat
+	})
+	if len(top) > 5 {
+		top = top[:5]
+	}
+	return
+}
+
 // OwnerLog returns the owner activity log channel id, or 0 when unset.
 func (s *Store) OwnerLog() int64 {
 	s.mu.Lock()
@@ -904,9 +971,9 @@ func (s *Store) SetRetrieved(user, at int64) error {
 	return s.saveLocked()
 }
 
-// WelcomeOn reports whether welcomes are enabled; like Rose they are on until
+// WelcomeOn reports whether welcomes are enabled; they are on until
 // an admin turns them off.
 func (s Settings) WelcomeOn() bool { return s.Welcome || !s.WelcomeOff }
 
-// GoodbyeOn reports whether goodbyes are enabled; on by default like Rose.
+// GoodbyeOn reports whether goodbyes are enabled; on by default.
 func (s Settings) GoodbyeOn() bool { return s.Goodbye || !s.GoodbyeOff }
