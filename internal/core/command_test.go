@@ -10,8 +10,8 @@ func TestCommandForUs(t *testing.T) {
 		{"/warn user", true},
 		{"/warn@goclarabot user", true},
 		{"/warn@GoClaraBot", true},
-		{"/warn@MissRose_bot user", false},
-		{"/notes@MissRose_bot", false},
+		{"/warn@someotherbot user", false},
+		{"/notes@someotherbot", false},
 	}
 	for _, c := range cases {
 		if got := commandForUs(c.text, "goclarabot"); got != c.want {
