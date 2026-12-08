@@ -11,7 +11,7 @@ import (
 	"github.com/DeNelli-Go/grambot/internal/core"
 )
 
-// runStrings are the /runs replies. NOT CAPTURED: Rose's own list was never
+// runStrings are the /runs replies. NOT CAPTURED: the classic list was never
 // recorded, so these are Clara's own lines.
 var runStrings = []string{
 	"You just keep on running...",
