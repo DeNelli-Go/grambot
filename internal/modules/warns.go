@@ -23,7 +23,7 @@ func warnLimitOf(s store.Settings) int {
 	return defaultWarnLimit
 }
 
-// modeWord describes a punishment the way Rose words it ("banned",
+// modeWord describes a punishment the way the classic bot words it ("banned",
 // "temporarily muted for 3 days").
 func modeWord(mode string, secs int64) string {
 	switch mode {
@@ -267,7 +267,7 @@ func registerWarns(b *core.Bot) {
 }
 
 // confirmAll asks the chat creator to confirm a destructive "all" command.
-// The buttons are stacked, as Rose shows them. done and cancelled are the
+// The buttons are stacked. done and cancelled are the
 // texts the prompt is edited to.
 func confirmAll(b *core.Bot, cmd, prompt, yes, yesData, done, cancelled string, do func(ctx context.Context, chatID int64)) {
 	b.OnCommand(cmd, func(ctx context.Context, m *gogram.Message, _ string) {
