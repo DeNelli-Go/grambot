@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestCaptchaModeSetReplyMatchesRose(t *testing.T) {
+func TestCaptchaModeSetReply(t *testing.T) {
 	got := captchaModeSetReply("math")
 	want := "CAPTCHA set to math.\nMath CAPTCHAs require the user to solve a basic maths question. Please note that this may discriminate against users with little maths knowledge."
 	if got != want {
