@@ -33,6 +33,20 @@ func cleansService(s store.Settings, kind string) bool {
 // returns the message id (0 when nothing was sent). Set by registerGreetings.
 var greetWithButton func(ctx context.Context, chatID, userID int64, btn *gogram.Object) int
 
+// joinGreetIDs drops the ids a join must never be greeted with: the bot
+// itself, which Telegram reports as a joined member when it is added to a
+// chat, and empty ids. Rose does the same ("Don't welcome yourself").
+func joinGreetIDs(joined []int64, self int64) []int64 {
+	out := make([]int64, 0, len(joined))
+	for _, id := range joined {
+		if id == 0 || id == self {
+			continue
+		}
+		out = append(out, id)
+	}
+	return out
+}
+
 func registerGreetings(b *core.Bot) {
 	var mu sync.Mutex
 	last := map[int64][]int{} // chat -> previous welcome/goodbye message ids
@@ -259,7 +273,7 @@ func registerGreetings(b *core.Bot) {
 			if text == "" {
 				text = defaultWelcome
 			}
-			for _, id := range joined {
+			for _, id := range joinGreetIDs(joined, b.Me().ID) {
 				if captchaOwnsWelcome(ctx, b, m.ChatID, id) {
 					continue // the captcha handler sends the welcome with its button
 				}
