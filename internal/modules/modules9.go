@@ -213,6 +213,36 @@ func botAPISend(ctx context.Context, chatID int64, text string) error {
 	return nil
 }
 
+// botAPISendHTML posts HTML text with the Bot API sendMessage method, for the
+// cases where an MTProto send needs an access hash the bot does not have yet.
+func botAPISendHTML(ctx context.Context, chatID int64, html string) error {
+	token := os.Getenv("GRAMBOT_BOT_TOKEN")
+	if token == "" {
+		return errors.New("no bot token in the environment")
+	}
+	form := url.Values{}
+	form.Set("chat_id", strconv.FormatInt(chatID, 10))
+	form.Set("text", html)
+	form.Set("parse_mode", "HTML")
+	form.Set("disable_notification", "true")
+	req, err := http.NewRequestWithContext(ctx, "POST",
+		"https://api.telegram.org/bot"+token+"/sendMessage", strings.NewReader(form.Encode()))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("bot api %s: %s", resp.Status, strings.TrimSpace(string(body)))
+	}
+	return nil
+}
+
 // ownerScanEvery is how often the bot re-reads its own channel list. Telegram
 // sends no update when a bot is added to a channel, so this is the only way to
 // learn about it.
@@ -263,28 +293,37 @@ func watchOwnerChannels(b *core.Bot) {
 	defer t.Stop()
 	for range t.C {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-		scanOwnerChannels(ctx, b)
+		stop := scanOwnerChannels(ctx, b)
 		cancel()
+		if stop {
+			return
+		}
 	}
 }
 
 // scanOwnerChannels compares the channels the bot is in with the ones the log
 // already knows, and posts one entry per change.
-func scanOwnerChannels(ctx context.Context, b *core.Bot) {
+func scanOwnerChannels(ctx context.Context, b *core.Bot) (stop bool) {
 	ch := b.Store.OwnerLog()
 	if ch == 0 {
-		return
+		return false
 	}
 	chats, complete, err := b.ChannelDialogs(ctx)
 	if err != nil {
+		// Telegram does not let a bot account list its own chats, so the scan
+		// can never work here. Say so once and stop asking.
+		if strings.Contains(err.Error(), "BOT_METHOD_INVALID") {
+			logf("owner log: channel adds cannot be watched: a bot account cannot list its chats")
+			return true
+		}
 		logf("owner log: channel scan: %v", err)
-		return
+		return false
 	}
 	if !complete {
 		// A complete list is what a removal check needs; a paged answer would
 		// report every channel past the first page as removed.
 		logf("owner log: channel scan: dialog list not complete, skipping")
-		return
+		return false
 	}
 	cur := make(map[int64]bool, len(chats))
 	for _, c := range chats {
@@ -298,7 +337,7 @@ func scanOwnerChannels(ctx context.Context, b *core.Bot) {
 			logf("owner log: save channels: %v", err)
 		}
 		logf("owner log: watching %d channels", len(cur))
-		return
+		return false
 	}
 	added, removed := ownerChannelChanges(chats, known)
 	for _, c := range added {
@@ -318,4 +357,5 @@ func scanOwnerChannels(ctx context.Context, b *core.Bot) {
 			logf("owner log: save channels: %v", err)
 		}
 	}
+	return false
 }
