@@ -510,21 +510,33 @@ func (c *Client) inputPeer(ctx context.Context, peer any) (*Object, error) {
 		return nil, errors.New("gogram: cannot resolve " + p)
 	case int, int32, int64:
 		id, _ := toInt64(p)
-		c.cmu.Lock()
-		defer c.cmu.Unlock()
 		switch {
 		case id > 0:
-			if id == c.selfID {
+			c.cmu.Lock()
+			self := c.selfID
+			h, ok := c.users[id]
+			c.cmu.Unlock()
+			if id == self {
 				return TL("inputPeerSelf"), nil
 			}
-			h, ok := c.users[id]
 			if !ok {
 				return nil, fmt.Errorf("gogram: no access hash for user %d yet (the user must have written to you or be resolved by username first)", id)
 			}
 			return TL("inputPeerUser", "user_id", id, "access_hash", h), nil
 		case id <= channelBase:
 			cid := channelBase - id
+			c.cmu.Lock()
 			h, ok := c.channels[cid]
+			c.cmu.Unlock()
+			if !ok {
+				// A bot gets no channel object with the service message that
+				// announces it, so a chat it was just added to has no access
+				// hash until a dialog sync fills the cache.
+				c.learnPeers(ctx)
+				c.cmu.Lock()
+				h, ok = c.channels[cid]
+				c.cmu.Unlock()
+			}
 			if !ok {
 				return nil, fmt.Errorf("gogram: no access hash for channel %d yet", cid)
 			}
@@ -534,6 +546,17 @@ func (c *Client) inputPeer(ctx context.Context, peer any) (*Object, error) {
 		}
 	}
 	return nil, fmt.Errorf("gogram: unsupported peer type %T", peer)
+}
+
+// learnPeers fills the access-hash cache from the bot's dialog list, which is
+// the only answer that carries a hash for every chat the bot is in.
+func (c *Client) learnPeers(ctx context.Context) {
+	v, err := c.Invoke(ctx, TL("messages.getDialogs", "limit", 200,
+		"offset_peer", TL("inputPeerEmpty"), "offset_date", 0, "offset_id", 0, "hash", int64(0)))
+	if err != nil {
+		return
+	}
+	c.cache(v)
 }
 
 type msgHandler struct {
