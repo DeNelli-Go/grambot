@@ -20,7 +20,7 @@ const dialogsLimit = 200
 // what a removal check needs.
 func (b *Bot) ChannelDialogs(ctx context.Context) (chans []*gogram.Chat, complete bool, err error) {
 	v, err := b.Invoke(ctx, gogram.TL("messages.getDialogs", "limit", dialogsLimit,
-		"offset_peer", gogram.TL("inputPeerEmpty"), "offset_date", 0, "offset_id", 0))
+		"offset_peer", gogram.TL("inputPeerEmpty"), "offset_date", 0, "offset_id", 0, "hash", int64(0)))
 	if err != nil {
 		return nil, false, err
 	}
