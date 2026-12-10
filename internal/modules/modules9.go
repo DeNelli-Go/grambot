@@ -7,7 +7,12 @@ package modules
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -70,9 +75,7 @@ func registerOwnerLog(b *core.Bot) {
 		if chatID < 0 {
 			chat, _ = b.GetChat(ctx, chatID)
 		}
-		if _, err := b.SendMessage(ctx, ch, ownerLogEntry(event, u, userID, chatID, chat), gogram.Silent()); err != nil {
-			logf("owner log: send %d: %v", ch, err)
-		}
+		sendOwnerLog(ctx, b, ch, ownerLogEntry(event, u, userID, chatID, chat))
 	}
 
 	ownerOnly := func(h func(ctx context.Context, m *gogram.Message, args string)) func(ctx context.Context, m *gogram.Message, args string) {
@@ -166,6 +169,50 @@ func registerOwnerLog(b *core.Bot) {
 	go watchOwnerChannels(b)
 }
 
+// sendOwnerLog posts one owner-log entry. It goes through the Bot API because
+// the log lives in a private channel: a fresh MTProto session has no access
+// hash for that channel yet, and the MTProto send fails with "no access hash
+// for channel ... yet" until something arrives from it. The Bot API needs only
+// the chat id. MTProto is the fallback when the Bot API cannot be reached.
+func sendOwnerLog(ctx context.Context, b *core.Bot, chatID int64, text string) error {
+	if err := botAPISend(ctx, chatID, text); err != nil {
+		logf("owner log: bot api send %d: %v", chatID, err)
+		if _, mErr := b.SendMessage(ctx, chatID, text, gogram.Silent()); mErr != nil {
+			logf("owner log: mtproto send %d: %v", chatID, mErr)
+			return mErr
+		}
+	}
+	return nil
+}
+
+// botAPISend posts a message with the Bot API sendMessage method.
+func botAPISend(ctx context.Context, chatID int64, text string) error {
+	token := os.Getenv("GRAMBOT_BOT_TOKEN")
+	if token == "" {
+		return errors.New("no bot token in the environment")
+	}
+	form := url.Values{}
+	form.Set("chat_id", strconv.FormatInt(chatID, 10))
+	form.Set("text", text)
+	form.Set("disable_notification", "true")
+	req, err := http.NewRequestWithContext(ctx, "POST",
+		"https://api.telegram.org/bot"+token+"/sendMessage", strings.NewReader(form.Encode()))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("bot api %s: %s", resp.Status, strings.TrimSpace(string(body)))
+	}
+	return nil
+}
+
 // ownerScanEvery is how often the bot re-reads its own channel list. Telegram
 // sends no update when a bot is added to a channel, so this is the only way to
 // learn about it.
@@ -255,15 +302,13 @@ func scanOwnerChannels(ctx context.Context, b *core.Bot) {
 	}
 	added, removed := ownerChannelChanges(chats, known)
 	for _, c := range added {
-		if _, err := b.SendMessage(ctx, ch, ownerChannelEntry("Bot added to a channel", c.ID, c), gogram.Silent()); err != nil {
-			logf("owner log: send %d: %v", ch, err)
+		if err := sendOwnerLog(ctx, b, ch, ownerChannelEntry("Bot added to a channel", c.ID, c)); err != nil {
 			continue
 		}
 		logf("owner log: bot added to channel %d", c.ID)
 	}
 	for _, id := range removed {
-		if _, err := b.SendMessage(ctx, ch, ownerChannelEntry("Bot removed from a channel", id, nil), gogram.Silent()); err != nil {
-			logf("owner log: send %d: %v", ch, err)
+		if err := sendOwnerLog(ctx, b, ch, ownerChannelEntry("Bot removed from a channel", id, nil)); err != nil {
 			continue
 		}
 		logf("owner log: bot removed from channel %d", id)
