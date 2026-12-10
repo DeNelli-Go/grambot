@@ -181,8 +181,20 @@ func sendOwnerLog(ctx context.Context, b *core.Bot, chatID int64, text string) e
 			logf("owner log: mtproto send %d: %v", chatID, mErr)
 			return mErr
 		}
+		logf("owner log: entry posted via mtproto: %s", entryHeadline(text))
+		return nil
 	}
+	logf("owner log: entry posted: %s", entryHeadline(text))
 	return nil
+}
+
+// entryHeadline is the first line of an owner-log entry, which is the event
+// itself, so the bot log says what was posted.
+func entryHeadline(text string) string {
+	if i := strings.IndexByte(text, '\n'); i >= 0 {
+		return text[:i]
+	}
+	return text
 }
 
 // botAPISend posts a message with the Bot API sendMessage method.
