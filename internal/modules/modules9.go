@@ -8,8 +8,10 @@ package modules
 import (
 	"context"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"denelli.in/gogram/gogram"
 	"github.com/DeNelli-Go/grambot/internal/core"
@@ -68,7 +70,9 @@ func registerOwnerLog(b *core.Bot) {
 		if chatID < 0 {
 			chat, _ = b.GetChat(ctx, chatID)
 		}
-		b.SendMessage(ctx, ch, ownerLogEntry(event, u, userID, chatID, chat), gogram.Silent())
+		if _, err := b.SendMessage(ctx, ch, ownerLogEntry(event, u, userID, chatID, chat), gogram.Silent()); err != nil {
+			logf("owner log: send %d: %v", ch, err)
+		}
 	}
 
 	ownerOnly := func(h func(ctx context.Context, m *gogram.Message, args string)) func(ctx context.Context, m *gogram.Message, args string) {
@@ -158,4 +162,115 @@ func registerOwnerLog(b *core.Bot) {
 			post(ctx, event, m.FromID, m.ChatID)
 		}
 	})
+
+	go watchOwnerChannels(b)
+}
+
+// ownerScanEvery is how often the bot re-reads its own channel list. Telegram
+// sends no update when a bot is added to a channel, so this is the only way to
+// learn about it.
+const ownerScanEvery = 2 * time.Minute
+
+// ownerChannelEntry formats a channel add or removal for the owner log.
+// Message text is never included.
+func ownerChannelEntry(event string, chatID int64, chat *gogram.Chat) string {
+	var sb strings.Builder
+	sb.WriteString(event)
+	fmt.Fprintf(&sb, "\nChat ID: %d", chatID)
+	if chat != nil {
+		if chat.Title != "" {
+			fmt.Fprintf(&sb, "\nChat: %s", chat.Title)
+		}
+		if chat.Username != "" {
+			fmt.Fprintf(&sb, "\nChat username: @%s", chat.Username)
+		}
+		if chat.MembersCount > 0 {
+			fmt.Fprintf(&sb, "\nMembers: %d", chat.MembersCount)
+		}
+	}
+	return sb.String()
+}
+
+// ownerChannelChanges reports the channels that appeared since the last scan
+// and the ones that are gone. Added keeps the order of chats.
+func ownerChannelChanges(chats []*gogram.Chat, known map[int64]bool) (added []*gogram.Chat, removed []int64) {
+	cur := make(map[int64]bool, len(chats))
+	for _, c := range chats {
+		cur[c.ID] = true
+		if !known[c.ID] {
+			added = append(added, c)
+		}
+	}
+	for id := range known {
+		if !cur[id] {
+			removed = append(removed, id)
+		}
+	}
+	sort.Slice(removed, func(i, j int) bool { return removed[i] < removed[j] })
+	return added, removed
+}
+
+// watchOwnerChannels logs the channels Clara is added to or removed from.
+func watchOwnerChannels(b *core.Bot) {
+	t := time.NewTicker(ownerScanEvery)
+	defer t.Stop()
+	for range t.C {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		scanOwnerChannels(ctx, b)
+		cancel()
+	}
+}
+
+// scanOwnerChannels compares the channels the bot is in with the ones the log
+// already knows, and posts one entry per change.
+func scanOwnerChannels(ctx context.Context, b *core.Bot) {
+	ch := b.Store.OwnerLog()
+	if ch == 0 {
+		return
+	}
+	chats, complete, err := b.ChannelDialogs(ctx)
+	if err != nil {
+		logf("owner log: channel scan: %v", err)
+		return
+	}
+	if !complete {
+		// A complete list is what a removal check needs; a paged answer would
+		// report every channel past the first page as removed.
+		logf("owner log: channel scan: dialog list not complete, skipping")
+		return
+	}
+	cur := make(map[int64]bool, len(chats))
+	for _, c := range chats {
+		cur[c.ID] = true
+	}
+	known := b.Store.OwnerChans()
+	if len(known) == 0 {
+		// First scan only records what is already there, so channels Clara was
+		// in before this existed are not reported as new.
+		if err := b.Store.SetOwnerChans(cur); err != nil {
+			logf("owner log: save channels: %v", err)
+		}
+		logf("owner log: watching %d channels", len(cur))
+		return
+	}
+	added, removed := ownerChannelChanges(chats, known)
+	for _, c := range added {
+		if _, err := b.SendMessage(ctx, ch, ownerChannelEntry("Bot added to a channel", c.ID, c), gogram.Silent()); err != nil {
+			logf("owner log: send %d: %v", ch, err)
+			continue
+		}
+		logf("owner log: bot added to channel %d", c.ID)
+	}
+	for _, id := range removed {
+		if _, err := b.SendMessage(ctx, ch, ownerChannelEntry("Bot removed from a channel", id, nil), gogram.Silent()); err != nil {
+			logf("owner log: send %d: %v", ch, err)
+			continue
+		}
+		logf("owner log: bot removed from channel %d", id)
+	}
+	if len(added) > 0 || len(removed) > 0 {
+		if err := b.Store.SetOwnerChans(cur); err != nil {
+			logf("owner log: save channels: %v", err)
+		}
+	}
 }
