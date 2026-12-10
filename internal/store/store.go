@@ -151,6 +151,7 @@ type data struct {
 	Settings    map[int64]Settings           `json:"settings"`
 	OwnerLog    int64                        `json:"owner_log,omitempty"`   // private channel for the owner activity log
 	OwnerSeen   map[string]bool              `json:"owner_seen,omitempty"`  // "user:chat" pairs already logged
+	OwnerChans  map[int64]bool               `json:"owner_chans,omitempty"` // channels the bot was in at the last owner-log scan
 	CmdByChat   map[int64]int64              `json:"cmd_by_chat,omitempty"` // commands run per chat
 	CmdByDay    map[string]int64             `json:"cmd_by_day,omitempty"`  // commands per UTC day, last 7 kept
 	Retrieved   map[int64]int64              `json:"retrieved,omitempty"`   // user id -> unix time of the last data retrieval
@@ -834,6 +835,25 @@ func (s *Store) SetOwnerLog(chat int64) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.d.OwnerLog = chat
+	return s.saveLocked()
+}
+
+// OwnerChans returns the channels recorded at the last owner-log scan.
+func (s *Store) OwnerChans() map[int64]bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := make(map[int64]bool, len(s.d.OwnerChans))
+	for id := range s.d.OwnerChans {
+		out[id] = true
+	}
+	return out
+}
+
+// SetOwnerChans replaces the channels recorded by the owner-log scan.
+func (s *Store) SetOwnerChans(chans map[int64]bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.d.OwnerChans = chans
 	return s.saveLocked()
 }
 
