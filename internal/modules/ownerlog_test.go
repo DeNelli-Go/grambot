@@ -83,7 +83,7 @@ func TestChatLinkLine(t *testing.T) {
 		t.Fatalf("public: %q", got)
 	}
 	// a basic group has no invite link, so no call is made either
-	if got := chatLinkLine(ctx, -123456, &gogram.Chat{ID: -123456, Type: gogram.ChatGroup}); got != "Link: none - a basic group has no invite link" {
+	if got := chatLinkLine(ctx, -123456, &gogram.Chat{ID: -123456, Type: gogram.ChatGroup}); got != "Link: none - this is a basic group, not a supergroup" {
 		t.Fatalf("basic group: %q", got)
 	}
 

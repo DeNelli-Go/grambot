@@ -278,7 +278,7 @@ func chatLinkLine(ctx context.Context, chatID int64, chat *gogram.Chat) string {
 		return "Link: https://t.me/" + chat.Username
 	}
 	if chat != nil && chat.Type == gogram.ChatGroup {
-		return "Link: none - a basic group has no invite link"
+		return "Link: none - this is a basic group, not a supergroup"
 	}
 	// Clara is often promoted to admin a moment after she joins, so a rights
 	// refusal is retried for a short while before the entry gives up on a
@@ -336,7 +336,7 @@ func inviteLinkProblem(err error) string {
 		strings.Contains(s, "PEER_ID_INVALID"):
 		return "Clara is not a member here"
 	case strings.Contains(s, "supergroup"):
-		return "a basic group has no invite link"
+		return "this is a basic group, not a supergroup"
 	}
 	return "Telegram did not give an invite link"
 }
