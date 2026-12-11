@@ -280,11 +280,48 @@ func chatLinkLine(ctx context.Context, chatID int64, chat *gogram.Chat) string {
 	if chat != nil && chat.Type == gogram.ChatGroup {
 		return "Link: none - a basic group has no invite link"
 	}
-	link, err := botAPICreateInviteLink(ctx, chatID)
-	if err != nil {
-		return "Link: none - " + inviteLinkProblem(err)
+	// Clara is often promoted to admin a moment after she joins, so a rights
+	// refusal is retried for a short while before the entry gives up on a
+	// link. Nothing is created by a failed attempt, so retrying is safe.
+	lctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), inviteLinkWindow)
+	defer cancel()
+	var err error
+	for try := 0; try < inviteLinkTries; try++ {
+		if try > 0 {
+			select {
+			case <-lctx.Done():
+				return "Link: none - " + inviteLinkProblem(err)
+			case <-time.After(inviteLinkWait):
+			}
+		}
+		var link string
+		link, err = botAPICreateInviteLink(lctx, chatID)
+		if err == nil {
+			return "Invite link: " + link
+		}
+		if !notAdminError(err) {
+			return "Link: none - " + inviteLinkProblem(err)
+		}
 	}
-	return "Invite link: " + link
+	return "Link: none - " + inviteLinkProblem(err)
+}
+
+// inviteLinkTries and inviteLinkWait bound the wait for a promotion that
+// lands just after the bot joins. inviteLinkWindow caps the whole wait.
+var (
+	inviteLinkTries = 4
+	inviteLinkWait  = 5 * time.Second
+)
+
+const inviteLinkWindow = 40 * time.Second
+
+// notAdminError reports whether a Bot API failure is the missing admin right
+// that a promotion may still fix.
+func notAdminError(err error) bool {
+	s := err.Error()
+	return strings.Contains(s, "not enough rights") ||
+		strings.Contains(s, "CHAT_ADMIN_REQUIRED") ||
+		strings.Contains(s, "administrator")
 }
 
 // inviteLinkProblem says, in plain words, why a chat got no invite link.
@@ -292,9 +329,7 @@ func chatLinkLine(ctx context.Context, chatID int64, chat *gogram.Chat) string {
 func inviteLinkProblem(err error) string {
 	s := err.Error()
 	switch {
-	case strings.Contains(s, "not enough rights"),
-		strings.Contains(s, "CHAT_ADMIN_REQUIRED"),
-		strings.Contains(s, "administrator"):
+	case notAdminError(err):
 		return "Clara is not an admin here, so she cannot make an invite link"
 	case strings.Contains(s, "not a member"),
 		strings.Contains(s, "chat not found"),

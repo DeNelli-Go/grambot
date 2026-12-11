@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"denelli.in/gogram/gogram"
@@ -72,8 +73,10 @@ func stubBotAPI(t *testing.T, status int, body string) string {
 func TestChatLinkLine(t *testing.T) {
 	ctx := context.Background()
 	t.Setenv("GRAMBOT_BOT_TOKEN", "test-token")
-	old := botAPIBase
-	defer func() { botAPIBase = old }()
+	oldBase := botAPIBase
+	oldTries, oldWait := inviteLinkTries, inviteLinkWait
+	inviteLinkWait = 0 // the retry wait is real time in production
+	defer func() { botAPIBase, inviteLinkTries, inviteLinkWait = oldBase, oldTries, oldWait }()
 
 	// a public chat: its t.me link, no Bot API call at all
 	if got := chatLinkLine(ctx, -1001111111111, &gogram.Chat{ID: -1001111111111, Username: "claralab"}); got != "Link: https://t.me/claralab" {
@@ -97,10 +100,37 @@ func TestChatLinkLine(t *testing.T) {
 		t.Fatalf("not admin: %q", got)
 	}
 
-	// any other refusal: still no raw Telegram error in the log
-	botAPIBase = stubBotAPI(t, http.StatusBadRequest, `{"ok":false,"error_code":400,"description":"Bad Request: CHAT_INVALID"}`)
+	// any other refusal: still no raw Telegram error in the log, and no retry
+	var calls int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&calls, 1)
+		w.WriteHeader(http.StatusBadRequest)
+		io.WriteString(w, `{"ok":false,"error_code":400,"description":"Bad Request: CHAT_INVALID"}`)
+	}))
+	t.Cleanup(srv.Close)
+	botAPIBase = srv.URL
 	if got := chatLinkLine(ctx, -1004444444444, &gogram.Chat{ID: -1004444444444, Type: gogram.ChatSupergroup}); got != "Link: none - Telegram did not give an invite link" {
 		t.Fatalf("other error: %q", got)
+	}
+	if n := atomic.LoadInt32(&calls); n != 1 {
+		t.Fatalf("a non-rights failure should not be retried, got %d calls", n)
+	}
+
+	// a promotion that lands just after the join: the second try gets the link
+	calls = 0
+	srv2 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if atomic.AddInt32(&calls, 1) == 1 {
+			w.WriteHeader(http.StatusBadRequest)
+			io.WriteString(w, `{"ok":false,"error_code":400,"description":"Bad Request: not enough rights to create chat invite link"}`)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		io.WriteString(w, `{"ok":true,"result":{"invite_link":"https://t.me/+Promoted"}}`)
+	}))
+	t.Cleanup(srv2.Close)
+	botAPIBase = srv2.URL
+	if got := chatLinkLine(ctx, -1006666666666, &gogram.Chat{ID: -1006666666666, Type: gogram.ChatSupergroup}); got != "Invite link: https://t.me/+Promoted" {
+		t.Fatalf("promotion race: %q", got)
 	}
 
 	// no chat object at all: the call still goes out and its answer is used
