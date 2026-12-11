@@ -7,6 +7,7 @@ package modules
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -22,8 +23,9 @@ import (
 	"github.com/DeNelli-Go/grambot/internal/core"
 )
 
-// ownerLogEntry formats one log entry. Message text is never included.
-func ownerLogEntry(event string, u *gogram.User, userID, chatID int64, chat *gogram.Chat) string {
+// ownerLogEntry formats one log entry. Message text is never included. link is
+// the chat's link line, empty when the entry has none.
+func ownerLogEntry(event string, u *gogram.User, userID, chatID int64, chat *gogram.Chat, link string) string {
 	name, uname := "unknown", "none"
 	if u != nil {
 		name = strings.TrimSpace(u.FirstName + " " + u.LastName)
@@ -48,6 +50,9 @@ func ownerLogEntry(event string, u *gogram.User, userID, chatID int64, chat *gog
 			fmt.Fprintf(&sb, "\nMembers: %d", chat.MembersCount)
 		}
 	}
+	if link != "" {
+		sb.WriteString("\n" + link)
+	}
 	return sb.String()
 }
 
@@ -65,7 +70,7 @@ func parseOwnerLogTarget(args string) (int64, bool) {
 }
 
 func registerOwnerLog(b *core.Bot) {
-	post := func(ctx context.Context, event string, userID, chatID int64) {
+	post := func(ctx context.Context, event string, userID, chatID int64, withLink bool) {
 		ch := b.Store.OwnerLog()
 		if ch == 0 {
 			return
@@ -75,7 +80,11 @@ func registerOwnerLog(b *core.Bot) {
 		if chatID < 0 {
 			chat, _ = b.GetChat(ctx, chatID)
 		}
-		sendOwnerLog(ctx, b, ch, ownerLogEntry(event, u, userID, chatID, chat))
+		link := ""
+		if withLink {
+			link = chatLinkLine(ctx, chatID, chat)
+		}
+		sendOwnerLog(ctx, b, ch, ownerLogEntry(event, u, userID, chatID, chat, link))
 	}
 
 	ownerOnly := func(h func(ctx context.Context, m *gogram.Message, args string)) func(ctx context.Context, m *gogram.Message, args string) {
@@ -144,9 +153,9 @@ func registerOwnerLog(b *core.Bot) {
 			for _, id := range m.ActionUsers {
 				if fmt.Sprint(id) == me {
 					if m.Action == "messageActionChatDeleteUser" {
-						post(ctx, "Bot removed from a chat", m.FromID, m.ChatID)
+						post(ctx, "Bot removed from a chat", m.FromID, m.ChatID, false)
 					} else {
-						post(ctx, "Bot added to a chat", m.FromID, m.ChatID)
+						post(ctx, "Bot added to a chat", m.FromID, m.ChatID, true)
 						b.Store.FirstSeen(m.FromID, m.ChatID)
 					}
 					return
@@ -162,7 +171,7 @@ func registerOwnerLog(b *core.Bot) {
 			if m.ChatID > 0 {
 				event = "New user in private chat"
 			}
-			post(ctx, event, m.FromID, m.ChatID)
+			post(ctx, event, m.FromID, m.ChatID, false)
 		}
 	})
 
@@ -174,6 +183,9 @@ func registerOwnerLog(b *core.Bot) {
 // hash for that channel yet, and the MTProto send fails with "no access hash
 // for channel ... yet" until something arrives from it. The Bot API needs only
 // the chat id. MTProto is the fallback when the Bot API cannot be reached.
+// botAPIBase is the Bot API root. A test points it at its own server.
+var botAPIBase = "https://api.telegram.org"
+
 func sendOwnerLog(ctx context.Context, b *core.Bot, chatID int64, text string) error {
 	if err := botAPISend(ctx, chatID, text); err != nil {
 		logf("owner log: bot api send %d: %v", chatID, err)
@@ -208,7 +220,7 @@ func botAPISend(ctx context.Context, chatID int64, text string) error {
 	form.Set("text", text)
 	form.Set("disable_notification", "true")
 	req, err := http.NewRequestWithContext(ctx, "POST",
-		"https://api.telegram.org/bot"+token+"/sendMessage", strings.NewReader(form.Encode()))
+		botAPIBase+"/bot"+token+"/sendMessage", strings.NewReader(form.Encode()))
 	if err != nil {
 		return err
 	}
@@ -238,7 +250,7 @@ func botAPISendHTML(ctx context.Context, chatID int64, html string) error {
 	form.Set("parse_mode", "HTML")
 	form.Set("disable_notification", "true")
 	req, err := http.NewRequestWithContext(ctx, "POST",
-		"https://api.telegram.org/bot"+token+"/sendMessage", strings.NewReader(form.Encode()))
+		botAPIBase+"/bot"+token+"/sendMessage", strings.NewReader(form.Encode()))
 	if err != nil {
 		return err
 	}
@@ -255,6 +267,88 @@ func botAPISendHTML(ctx context.Context, chatID int64, html string) error {
 	return nil
 }
 
+// chatLinkLine is the link line of an owner-log entry about a chat. A chat
+// with a public username gets its t.me link. A private chat gets a new invite
+// link, which needs Clara to be an admin there; without that right the line
+// says so instead of the entry failing. Existing invite links are never
+// revoked or replaced: createChatInviteLink adds a link and leaves the others
+// alone.
+func chatLinkLine(ctx context.Context, chatID int64, chat *gogram.Chat) string {
+	if chat != nil && chat.Username != "" {
+		return "Link: https://t.me/" + chat.Username
+	}
+	if chat != nil && chat.Type == gogram.ChatGroup {
+		return "Link: none - a basic group has no invite link"
+	}
+	link, err := botAPICreateInviteLink(ctx, chatID)
+	if err != nil {
+		return "Link: none - " + inviteLinkProblem(err)
+	}
+	return "Invite link: " + link
+}
+
+// inviteLinkProblem says, in plain words, why a chat got no invite link.
+// Raw Telegram errors are never shown in the log.
+func inviteLinkProblem(err error) string {
+	s := err.Error()
+	switch {
+	case strings.Contains(s, "not enough rights"),
+		strings.Contains(s, "CHAT_ADMIN_REQUIRED"),
+		strings.Contains(s, "administrator"):
+		return "Clara is not an admin here, so she cannot make an invite link"
+	case strings.Contains(s, "not a member"),
+		strings.Contains(s, "chat not found"),
+		strings.Contains(s, "PEER_ID_INVALID"):
+		return "Clara is not a member here"
+	case strings.Contains(s, "supergroup"):
+		return "a basic group has no invite link"
+	}
+	return "Telegram did not give an invite link"
+}
+
+// botAPICreateInviteLink makes one new invite link for a chat through the Bot
+// API. The links that already exist are left as they are.
+func botAPICreateInviteLink(ctx context.Context, chatID int64) (string, error) {
+	token := os.Getenv("GRAMBOT_BOT_TOKEN")
+	if token == "" {
+		return "", errors.New("no bot token in the environment")
+	}
+	form := url.Values{}
+	form.Set("chat_id", strconv.FormatInt(chatID, 10))
+	req, err := http.NewRequestWithContext(ctx, "POST",
+		botAPIBase+"/bot"+token+"/createChatInviteLink", strings.NewReader(form.Encode()))
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
+	var out struct {
+		OK          bool   `json:"ok"`
+		Description string `json:"description"`
+		Result      struct {
+			InviteLink string `json:"invite_link"`
+		} `json:"result"`
+	}
+	if err := json.Unmarshal(body, &out); err != nil {
+		return "", errors.New("bot api: unreadable answer")
+	}
+	if !out.OK {
+		if out.Description == "" {
+			out.Description = resp.Status
+		}
+		return "", errors.New(out.Description)
+	}
+	if out.Result.InviteLink == "" {
+		return "", errors.New("bot api: no invite link in the answer")
+	}
+	return out.Result.InviteLink, nil
+}
+
 // ownerScanEvery is how often the bot re-reads its own channel list. Telegram
 // sends no update when a bot is added to a channel, so this is the only way to
 // learn about it.
@@ -262,7 +356,7 @@ const ownerScanEvery = 2 * time.Minute
 
 // ownerChannelEntry formats a channel add or removal for the owner log.
 // Message text is never included.
-func ownerChannelEntry(event string, chatID int64, chat *gogram.Chat) string {
+func ownerChannelEntry(event string, chatID int64, chat *gogram.Chat, link string) string {
 	var sb strings.Builder
 	sb.WriteString(event)
 	fmt.Fprintf(&sb, "\nChat ID: %d", chatID)
@@ -276,6 +370,9 @@ func ownerChannelEntry(event string, chatID int64, chat *gogram.Chat) string {
 		if chat.MembersCount > 0 {
 			fmt.Fprintf(&sb, "\nMembers: %d", chat.MembersCount)
 		}
+	}
+	if link != "" {
+		sb.WriteString("\n" + link)
 	}
 	return sb.String()
 }
@@ -353,13 +450,13 @@ func scanOwnerChannels(ctx context.Context, b *core.Bot) (stop bool) {
 	}
 	added, removed := ownerChannelChanges(chats, known)
 	for _, c := range added {
-		if err := sendOwnerLog(ctx, b, ch, ownerChannelEntry("Bot added to a channel", c.ID, c)); err != nil {
+		if err := sendOwnerLog(ctx, b, ch, ownerChannelEntry("Bot added to a channel", c.ID, c, chatLinkLine(ctx, c.ID, c))); err != nil {
 			continue
 		}
 		logf("owner log: bot added to channel %d", c.ID)
 	}
 	for _, id := range removed {
-		if err := sendOwnerLog(ctx, b, ch, ownerChannelEntry("Bot removed from a channel", id, nil)); err != nil {
+		if err := sendOwnerLog(ctx, b, ch, ownerChannelEntry("Bot removed from a channel", id, nil, "")); err != nil {
 			continue
 		}
 		logf("owner log: bot removed from channel %d", id)
