@@ -225,9 +225,12 @@ func registerGreetings(b *core.Bot) {
 		sent, err := b.SendMessage(ctx, chatID, r.HTML, r.sendOpts(0)...)
 		if err != nil {
 			// A chat Clara was just added to has no access hash for the MTProto
-			// session yet, and a bot cannot refresh its own dialog list. The Bot
-			// API needs only the chat id, so fall back to it.
-			if strings.Contains(err.Error(), "no access hash") {
+			// session yet, and a bot cannot refresh its own dialog list, so the
+			// first send in a fresh chat fails. CHANNEL_PRIVATE shows up the same
+			// way just after a re-add, while the session still thinks it is out.
+			// The Bot API needs only the chat id, so fall back to it.
+			msg := err.Error()
+			if strings.Contains(msg, "no access hash") || strings.Contains(msg, "CHANNEL_PRIVATE") || strings.Contains(msg, "CHANNEL_INVALID") {
 				if apiErr := botAPISendHTML(ctx, chatID, r.HTML); apiErr != nil {
 					logf("greeting in %d failed: %v (bot api: %v)", chatID, err, apiErr)
 					return 0
