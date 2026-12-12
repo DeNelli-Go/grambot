@@ -70,6 +70,7 @@ func parseOwnerLogTarget(args string) (int64, bool) {
 }
 
 func registerOwnerLog(b *core.Bot) {
+	promo := newPromotionWatcher()
 	post := func(ctx context.Context, event string, userID, chatID int64, withLink bool) {
 		ch := b.Store.OwnerLog()
 		if ch == 0 {
@@ -83,6 +84,13 @@ func registerOwnerLog(b *core.Bot) {
 		link := ""
 		if withLink {
 			link = chatLinkLine(ctx, chatID, chat)
+			if needsPromotionWatch(link) {
+				title := ""
+				if chat != nil {
+					title = chat.Title
+				}
+				promo.watch(chatID, title, time.Now())
+			}
 		}
 		sendOwnerLog(ctx, b, ch, ownerLogEntry(event, u, userID, chatID, chat, link))
 	}
@@ -176,6 +184,7 @@ func registerOwnerLog(b *core.Bot) {
 	})
 
 	go watchOwnerChannels(b)
+	go promo.run(b)
 }
 
 // sendOwnerLog posts one owner-log entry. It goes through the Bot API because
