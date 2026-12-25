@@ -246,7 +246,9 @@ func replyFmtTo(ctx context.Context, b *core.Bot, m *gogram.Message, raw string,
 		replyTo = replyMsgID(m)
 	}
 	if md != nil {
-		return sendStoredMedia(ctx, b, m, *md, r.HTML, r.sendOpts(replyTo)...)
+		// The file carries the text: a reply that is only buttons has no body
+		// of its own, so the button label goes out as the caption.
+		return sendStoredMedia(ctx, b, m, *md, r.replyText(), r.sendOpts(replyTo)...)
 	}
 	text := r.replyText()
 	if text == "" {

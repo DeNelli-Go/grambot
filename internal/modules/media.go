@@ -72,7 +72,8 @@ func docOptions(md store.Media) []gogram.DocumentOption {
 }
 
 // filterContent works out what a /filter command should answer with: the media
-// on the command message, else the replied-to message's text and media.
+// on the command message (a /filter caption on a photo), else the replied-to
+// message's text and media.
 func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text string) (caption string, md *store.Media, err error) {
 	caption = text
 	src := m
@@ -82,19 +83,20 @@ func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text str
 			log.Printf("reply target of %d in %d via reply lookup failed: %v", m.ID, m.ChatID, gerr)
 			r, gerr = b.GetMessage(ctx, m.ChatID, m.ReplyToMessageID)
 		}
-		if gerr != nil {
+		switch {
+		case gerr != nil:
 			log.Printf("replied message %d in %d fetch failed: %v", m.ReplyToMessageID, m.ChatID, gerr)
 			if text == "" {
 				return "", nil, errors.New("I couldn't read the message you replied to")
 			}
-		} else if text == "" {
-			// "/filter name" as a reply: answer with the replied message.
+		case hasMedia(r):
+			// The replied message carries the file the filter answers with.
+			src = r
+			caption = filterCaption(text, r.Text)
+		case text == "":
+			// "/filter name" as a reply to a text message: answer with it.
 			src = r
 			caption = r.Text
-		} else if hasMedia(r) {
-			// "/filter name text" as a reply to media: the media is kept and
-			// the typed text becomes its caption.
-			src = r
 		}
 	}
 	if hasMedia(src) {

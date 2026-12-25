@@ -153,6 +153,27 @@ func buttonOnlyReply(raw string, f fillInfo) bool {
 	return r.HTML == "" && r.Keyboard != nil
 }
 
+// filterRefusesText reports whether a new filter has nothing to send: the reply
+// renders to buttons only and there is no media to carry them.
+func filterRefusesText(caption string, media bool, f fillInfo) bool {
+	return !media && buttonOnlyReply(caption, f)
+}
+
+// filterCaption is the reply stored for a filter that answers with media. With
+// nothing typed the media's own caption is the text. Buttons typed on their own
+// keep the media's caption in front of them, so a photo with a caption still
+// sends that caption with its button, and a photo without one sends the button
+// label as the text.
+func filterCaption(typed, mediaCaption string) string {
+	switch {
+	case typed == "":
+		return mediaCaption
+	case mediaCaption != "" && buttonOnlyReply(typed, fillInfo{}):
+		return mediaCaption + "\n" + typed
+	}
+	return typed
+}
+
 // previewFilter answers with the reply a saved filter gives, so the admin sees
 // straight away how it will look and that it works.
 func previewFilter(ctx context.Context, b *core.Bot, m *gogram.Message, chat int64, word string) {

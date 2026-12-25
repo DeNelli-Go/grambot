@@ -137,3 +137,72 @@ func TestPhraseFiltersMatchAsTyped(t *testing.T) {
 		t.Error("exact: must still need the whole text")
 	}
 }
+
+// A button-only reply is refused only when there is no media to carry it. With
+// a photo it is a filter: his rule is "photo and button", or "caption and
+// button" when the photo has a caption.
+func TestFilterRefusalNeedsMedia(t *testing.T) {
+	btn := "[📥 DOWNLOAD 📥](buttonurl://https://t.me/Emily_in_Paris_Series_all)"
+	cases := []struct {
+		name    string
+		caption string
+		media   bool
+		refuse  bool
+	}{
+		{"button only, photo replied to", btn, true, false},
+		{"button only, no media", btn, false, true},
+		{"button only, /filter on the photo itself", btn, true, false},
+		{"text and button", "Watch it here\n" + btn, false, false},
+		{"plain text", "Watch it here", false, false},
+		{"nothing at all", "", false, false},
+	}
+	for _, c := range cases {
+		if got := filterRefusesText(c.caption, c.media, fillInfo{}); got != c.refuse {
+			t.Errorf("%s: filterRefusesText(%q, media=%v) = %v, want %v", c.name, c.caption, c.media, got, c.refuse)
+		}
+	}
+}
+
+// The caption stored for a media filter: the media's own caption when nothing
+// was typed, and the caption kept in front of buttons typed on their own.
+func TestFilterCaptionWithMedia(t *testing.T) {
+	btn := "[📥 DOWNLOAD 📥](buttonurl://https://t.me/Emily_in_Paris_Series_all)"
+	cases := []struct{ name, typed, mediaCaption, want string }{
+		{"button only, photo without a caption", btn, "", btn},
+		{"button only, photo with a caption", btn, "Emily in Paris", "Emily in Paris\n" + btn},
+		{"typed text wins over the photo caption", "Watch here\n" + btn, "Emily in Paris", "Watch here\n" + btn},
+		{"reply with no text keeps the caption", "", "Emily in Paris", "Emily in Paris"},
+		{"nothing anywhere", "", "", ""},
+	}
+	for _, c := range cases {
+		if got := filterCaption(c.typed, c.mediaCaption); got != c.want {
+			t.Errorf("%s: filterCaption(%q, %q) = %q, want %q", c.name, c.typed, c.mediaCaption, got, c.want)
+		}
+	}
+}
+
+// A media filter whose stored reply is buttons only sends the button label as
+// the caption, so the photo and the button both go out.
+func TestMediaFilterWithButtonsOnlySendsLabel(t *testing.T) {
+	btn := "[📥 DOWNLOAD 📥](buttonurl://https://t.me/Emily_in_Paris_Series_all)"
+	r := renderFmt(btn, fillInfo{})
+	if r.Keyboard == nil {
+		t.Fatal("the button must be kept for the media reply")
+	}
+	if got, want := r.replyText(), "📥 DOWNLOAD 📥"; got != want {
+		t.Fatalf("media caption = %q, want %q", got, want)
+	}
+}
+
+// A media filter with a caption and a button sends the caption as the text.
+func TestMediaFilterWithCaptionSendsCaption(t *testing.T) {
+	btn := "[📥 DOWNLOAD 📥](buttonurl://https://t.me/Emily_in_Paris_Series_all)"
+	raw := filterCaption(btn, "Emily in Paris")
+	r := renderFmt(raw, fillInfo{})
+	if r.Keyboard == nil {
+		t.Fatal("the button must survive the photo caption")
+	}
+	if got, want := r.replyText(), "Emily in Paris"; got != want {
+		t.Fatalf("media caption = %q, want %q", got, want)
+	}
+}

@@ -37,7 +37,7 @@ func registerFilters(b *core.Bot) {
 		// A reply that is nothing but buttons renders to an empty message, so
 		// the filter would be saved and then never send anything. Rose refuses
 		// it instead, and so do we.
-		if md == nil && buttonOnlyReply(caption, fillFor(ctx, b, m.FromID, chat)) {
+		if filterRefusesText(caption, md != nil, fillFor(ctx, b, m.FromID, chat)) {
 			m.Reply(ctx, buttonOnlyText)
 			return
 		}
