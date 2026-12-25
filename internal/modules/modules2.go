@@ -24,6 +24,11 @@ func registerFilters(b *core.Bot) {
 			m.Reply(ctx, "You need to give the filter a name!")
 			return
 		}
+		rawName := ""
+		if m.Raw != nil {
+			rawName = m.Raw.Name
+		}
+		log.Printf("filter add: chat=%d msg=%d reply=%d media=%q update=%s", scopedChat(b, m), m.ID, m.ReplyToMessageID, m.MediaType, rawName)
 		caption, md, err := filterContent(ctx, b, m, text)
 		if err != nil {
 			m.Reply(ctx, "Could not save: "+err.Error())
@@ -37,7 +42,7 @@ func registerFilters(b *core.Bot) {
 		// A reply that is nothing but buttons renders to an empty message, so
 		// the filter would be saved and then never send anything. Rose refuses
 		// it instead, and so do we.
-		if filterRefusesText(caption, md != nil, fillFor(ctx, b, m.FromID, chat)) {
+		if md == nil && buttonOnlyReply(caption, fillFor(ctx, b, m.FromID, chat)) {
 			m.Reply(ctx, buttonOnlyText)
 			return
 		}
