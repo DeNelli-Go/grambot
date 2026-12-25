@@ -269,8 +269,11 @@ func (c *Client) GetChat(ctx context.Context, peer any) (*Chat, error) {
 	o, _ := v.(*Object)
 	c.cache(o)
 	for _, x := range o.List("chats") {
-		if ch := chatFromObject(x.(*Object)); ch != nil {
+		if ch := chatFromObject(x.(*Object)); ch != nil && ch.ID == id {
 			if fc := o.Obj("full_chat"); fc != nil {
+				if linkedID := fc.Int("linked_chat_id"); linkedID > 0 {
+					ch.LinkedChatID = channelBase - linkedID
+				}
 				ch.About = fc.Str("about")
 				if n := int(fc.Int("participants_count")); n > 0 {
 					ch.MembersCount = n

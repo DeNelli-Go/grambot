@@ -5,12 +5,46 @@ package modules
 // carries (text, entities, media constructor and a few header fields).
 
 import (
+	"context"
 	"regexp"
 	"strings"
 	"unicode"
 
 	"denelli.in/gogram/gogram"
 )
+
+func lockProtectedSender(ctx context.Context, m *gogram.Message, getChat func(context.Context, any) (*gogram.Chat, error)) bool {
+	if m.Post {
+		return true
+	}
+	if m.Raw == nil {
+		return false
+	}
+	sender := m.Raw.Obj("from_id")
+	if sender == nil || sender.Name != "peerChannel" {
+		if m.FromID != 777000 || !isLinkedPost(m) {
+			return false
+		}
+		sender = m.Raw.Obj("fwd_from").Obj("from_id")
+		if sender == nil || sender.Name != "peerChannel" {
+			return false
+		}
+	}
+	const channelBase = -1_000_000_000_000
+	id := sender.Int("channel_id")
+	if id <= 0 {
+		return false
+	}
+	senderID := channelBase - id
+	if senderID == m.ChatID {
+		return true
+	}
+	chat, err := getChat(ctx, m.ChatID)
+	if err != nil || chat == nil {
+		return false
+	}
+	return chat.ID == m.ChatID && chat.LinkedChatID == senderID
+}
 
 var (
 	inviteRe  = regexp.MustCompile(`(?i)(t\.me|telegram\.me|telegram\.dog)/(\+|joinchat/)`)

@@ -145,10 +145,10 @@ func registerLocks(b *core.Bot) {
 		if m.Out || m.Service || m.ChatID >= 0 {
 			return
 		}
-		if b.IsAdmin(ctx, m.ChatID, m.FromID) {
+		s := b.Store.Settings(m.ChatID)
+		if len(s.Locks) == 0 || lockProtectedSender(ctx, m, b.GetChat) || b.IsAdmin(ctx, m.ChatID, m.FromID) {
 			return
 		}
-		s := b.Store.Settings(m.ChatID)
 		kinds := lockKinds(m.Text, m.Entities, m.MediaType, m.Raw, m.ViaBotID)
 		kind := ""
 		for _, name := range lockTypeList {

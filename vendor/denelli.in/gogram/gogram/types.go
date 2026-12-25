@@ -68,6 +68,7 @@ type Chat struct {
 	Username     string
 	About        string
 	MembersCount int
+	LinkedChatID int64
 	Raw          *Object
 }
 
