@@ -3,7 +3,6 @@ package modules
 import (
 	"context"
 	"fmt"
-	"log"
 	"math/rand"
 	"regexp"
 	"strconv"
@@ -251,9 +250,7 @@ func replyFmtTo(ctx context.Context, b *core.Bot, m *gogram.Message, raw string,
 		// of its own, so the button label goes out as the caption.
 		// The file carries the caption: a reply that is only buttons sends the
 		// photo with no caption and the buttons under it, never the label twice.
-		err := sendStoredMedia(ctx, b, m, *md, r.HTML, r.sendOpts(replyTo)...)
-		log.Printf("media reply: kind=%q caption=%q err=%v", md.Kind, r.HTML, err)
-		return err
+		return sendStoredMedia(ctx, b, m, *md, r.HTML, r.sendOpts(replyTo)...)
 	}
 	text := r.replyText()
 	if text == "" {

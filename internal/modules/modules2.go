@@ -24,11 +24,6 @@ func registerFilters(b *core.Bot) {
 			m.Reply(ctx, "You need to give the filter a name!")
 			return
 		}
-		rawName := ""
-		if m.Raw != nil {
-			rawName = m.Raw.Name
-		}
-		log.Printf("filter add: chat=%d msg=%d reply=%d media=%q update=%s", scopedChat(b, m), m.ID, m.ReplyToMessageID, m.MediaType, rawName)
 		caption, md, err := filterContent(ctx, b, m, text)
 		if err != nil {
 			m.Reply(ctx, "Could not save: "+err.Error())

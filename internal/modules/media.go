@@ -77,17 +77,6 @@ func docOptions(md store.Media) []gogram.DocumentOption {
 func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text string) (caption string, md *store.Media, err error) {
 	caption = text
 	src := m
-	if !hasMedia(m) && m.ReplyToMessageID == 0 {
-		// A message can reach the bot without its reply header. The server's
-		// own copy of the message still carries it, so ask for that copy
-		// before treating the command as a command sent on its own.
-		if full, ferr := b.GetMessage(ctx, m.ChatID, m.ID); ferr == nil && full != nil && full.ReplyToMessageID != 0 {
-			log.Printf("filter content: reply id %d recovered from the server copy of %d", full.ReplyToMessageID, m.ID)
-			m = full
-		} else if ferr != nil {
-			log.Printf("filter content: server copy of %d failed: %v", m.ID, ferr)
-		}
-	}
 	if !hasMedia(m) && m.ReplyToMessageID != 0 {
 		r, gerr := b.GetReplyTarget(ctx, m.ChatID, m.ID)
 		if gerr != nil {
@@ -102,7 +91,6 @@ func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text str
 			}
 		case hasMedia(r):
 			// The replied message carries the file the filter answers with.
-			log.Printf("filter content: replied %d media=%q text=%q", r.ID, r.MediaType, r.Text)
 			src = r
 			caption = filterCaption(text, r.Text)
 		case text == "":
@@ -117,7 +105,6 @@ func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text str
 			return "", nil, serr
 		}
 		md = &saved
-		log.Printf("filter content: saved media kind=%q file=%q", md.Kind, md.File)
 	}
 	return caption, md, nil
 }
