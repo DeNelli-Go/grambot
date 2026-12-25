@@ -856,5 +856,9 @@
 "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "അഭിനന്ദനങ്ങൾ, നിങ്ങൾ CAPTCHA വിജയിച്ചു. ചാറ്റിൽ നിങ്ങളുടെ മ്യൂട്ട് നീക്കി.",
 "You can now return to the chat.": "ഇനി നിങ്ങൾക്ക് ചാറ്റിലേക്ക് മടങ്ങാം.",
 "Complete": "പൂർത്തിയാക്കുക",
-"Clear": "മായ്ക്കുക"
+"Clear": "മായ്ക്കുക",
+"Connected chats:": "കണക്ട് ചെയ്ത ചാറ്റുകൾ:",
+"- %s (%d) [active]": "- %s (%d) [സജീവം]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "മാറാൻ /connect ഉപയോഗിച്ച് ചാറ്റ് ഐഡി നൽകുക."
 }

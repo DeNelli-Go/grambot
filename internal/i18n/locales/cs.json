@@ -856,5 +856,9 @@
 "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Gratulujeme, CAPTCHA jsi splnil. V chatu už nejsi ztišen.",
 "You can now return to the chat.": "Teď se můžeš vrátit do chatu.",
 "Complete": "Hotovo",
-"Clear": "Smazat"
+"Clear": "Smazat",
+"Connected chats:": "Připojené chaty:",
+"- %s (%d) [active]": "- %s (%d) [aktivní]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "K přepnutí použijte /connect s id chatu."
 }

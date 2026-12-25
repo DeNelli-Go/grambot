@@ -856,5 +856,9 @@
 "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.": "Congratulations, you've passed the CAPTCHA. You've been unmuted in the chat.",
 "You can now return to the chat.": "You can now return to the chat.",
 "Complete": "Complete",
-"Clear": "Clear"
+"Clear": "Clear",
+"Connected chats:": "Connected chats:",
+"- %s (%d) [active]": "- %s (%d) [active]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "Use /connect with a chat id to switch."
 }

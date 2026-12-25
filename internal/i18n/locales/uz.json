@@ -856,5 +856,9 @@
   "You can now return to the chat.": "Endi chatga qaytishingiz mumkin.",
   "Complete": "Tayyor",
   "Clear": "Tozalash",
-"You cannot delete messages over two days old. Please choose a more recent message.": "Ikki kundan eski xabarlarni oʻchirib boʻlmaydi. Iltimos, yangiroq xabarni tanlang."
+"You cannot delete messages over two days old. Please choose a more recent message.": "Ikki kundan eski xabarlarni oʻchirib boʻlmaydi. Iltimos, yangiroq xabarni tanlang.",
+"Connected chats:": "Ulangan chatlar:",
+"- %s (%d) [active]": "- %s (%d) [faol]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "Oʻtish uchun /connect bilan chat id sini yozing."
 }

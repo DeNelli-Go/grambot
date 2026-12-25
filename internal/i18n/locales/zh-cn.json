@@ -856,5 +856,9 @@
   "You can now return to the chat.": "您现在可以返回聊天了。",
   "Complete": "完成",
   "Clear": "清除",
-"You cannot delete messages over two days old. Please choose a more recent message.": "无法删除超过两天的消息。请选择一条更近的消息。"
+"You cannot delete messages over two days old. Please choose a more recent message.": "无法删除超过两天的消息。请选择一条更近的消息。",
+"Connected chats:": "已连接的聊天：",
+"- %s (%d) [active]": "- %s (%d) [当前]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "用 /connect 加聊天 id 切换。"
 }

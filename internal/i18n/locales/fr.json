@@ -856,5 +856,9 @@
   "You can now return to the chat.": "Vous pouvez maintenant retourner dans le chat.",
   "Complete": "Valider",
   "Clear": "Effacer",
-"You cannot delete messages over two days old. Please choose a more recent message.": "Vous ne pouvez pas supprimer les messages de plus de deux jours. Veuillez choisir un message plus récent."
+"You cannot delete messages over two days old. Please choose a more recent message.": "Vous ne pouvez pas supprimer les messages de plus de deux jours. Veuillez choisir un message plus récent.",
+"Connected chats:": "Chats connectés :",
+"- %s (%d) [active]": "- %s (%d) [actif]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "Utilisez /connect avec l'id du chat pour changer."
 }

@@ -856,5 +856,9 @@
   "You can now return to the chat.": "يمكنك الآن العودة إلى الدردشة.",
   "Complete": "إتمام",
   "Clear": "مسح",
-"You cannot delete messages over two days old. Please choose a more recent message.": "لا يمكنك حذف الرسائل التي مضى عليها أكثر من يومين. الرجاء اختيار رسالة أحدث."
+"You cannot delete messages over two days old. Please choose a more recent message.": "لا يمكنك حذف الرسائل التي مضى عليها أكثر من يومين. الرجاء اختيار رسالة أحدث.",
+"Connected chats:": "الدردشات المتصلة:",
+"- %s (%d) [active]": "- %s (%d) [نشط]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "استخدم /connect مع معرّف الدردشة للتبديل."
 }

@@ -856,5 +856,9 @@
   "You can now return to the chat.": "अब आप चैट में वापस जा सकते हैं।",
   "Complete": "पूरा करें",
   "Clear": "साफ़ करें",
-"You cannot delete messages over two days old. Please choose a more recent message.": "आप दो दिन से अधिक पुराने संदेश नहीं हटा सकते। कृपया कोई नया संदेश चुनें।"
+"You cannot delete messages over two days old. Please choose a more recent message.": "आप दो दिन से अधिक पुराने संदेश नहीं हटा सकते। कृपया कोई नया संदेश चुनें।",
+"Connected chats:": "कनेक्ट किए गए चैट:",
+"- %s (%d) [active]": "- %s (%d) [सक्रिय]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "बदलने के लिए /connect के साथ चैट आईडी दें।"
 }

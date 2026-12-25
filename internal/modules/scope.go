@@ -15,7 +15,7 @@ const needChatText = "This command works in groups, or in PM while connected to 
 // pmCommands are the commands that act on the user or on the bot itself, so a
 // connected chat must not redirect them.
 var pmCommands = map[string]bool{
-	"start": true, "help": true, "connect": true, "connection": true,
+	"start": true, "help": true, "connect": true, "connection": true, "connections": true,
 	"disconnect": true, "reconnect": true, "privacy": true, "id": true,
 	"info": true, "afk": true, "markdownhelp": true, "donate": true,
 	"ping": true, "echo": true, "runs": true, "limits": true,

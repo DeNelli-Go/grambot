@@ -856,5 +856,9 @@
   "You can now return to the chat.": "Acum te poți întoarce în chat.",
   "Complete": "Gata",
   "Clear": "Șterge",
-"You cannot delete messages over two days old. Please choose a more recent message.": "Nu poți șterge mesaje mai vechi de două zile. Te rugăm să alegi un mesaj mai recent."
+"You cannot delete messages over two days old. Please choose a more recent message.": "Nu poți șterge mesaje mai vechi de două zile. Te rugăm să alegi un mesaj mai recent.",
+"Connected chats:": "Chat-uri conectate:",
+"- %s (%d) [active]": "- %s (%d) [activ]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "Folosește /connect cu id-ul chatului pentru a schimba."
 }

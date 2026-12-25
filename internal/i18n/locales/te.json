@@ -856,5 +856,9 @@
   "You can now return to the chat.": "ఇప్పుడు మీరు చాట్‌కు తిరిగి వెళ్ళవచ్చు.",
   "Complete": "పూర్తి",
   "Clear": "క్లియర్",
-"You cannot delete messages over two days old. Please choose a more recent message.": "రెండు రోజుల కంటే పాత సందేశాలను తొలగించలేరు. దయచేసి మరింత కొత్త సందేశాన్ని ఎంచుకోండి."
+"You cannot delete messages over two days old. Please choose a more recent message.": "రెండు రోజుల కంటే పాత సందేశాలను తొలగించలేరు. దయచేసి మరింత కొత్త సందేశాన్ని ఎంచుకోండి.",
+"Connected chats:": "కనెక్ట్ చేసిన చాట్‌లు:",
+"- %s (%d) [active]": "- %s (%d) [క్రియాశీలం]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "మారడానికి /connect తో చాట్ idని ఉపయోగించండి."
 }

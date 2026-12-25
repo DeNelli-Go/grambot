@@ -856,5 +856,9 @@
   "You can now return to the chat.": "Вече можете да се върнете в чата.",
   "Complete": "Готово",
   "Clear": "Изчисти",
-"You cannot delete messages over two days old. Please choose a more recent message.": "Не можете да изтривате съобщения, по-стари от два дни. Моля, изберете по-ново съобщение."
+"You cannot delete messages over two days old. Please choose a more recent message.": "Не можете да изтривате съобщения, по-стари от два дни. Моля, изберете по-ново съобщение.",
+"Connected chats:": "Свързани чатове:",
+"- %s (%d) [active]": "- %s (%d) [активен]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "Използвайте /connect с id на чата, за да превключите."
 }

@@ -856,5 +856,9 @@
   "You can now return to the chat.": "이제 채팅으로 돌아가셔도 됩니다.",
   "Complete": "완료",
   "Clear": "지우기",
-"You cannot delete messages over two days old. Please choose a more recent message.": "2일이 지난 메시지는 삭제할 수 없습니다. 더 최근 메시지를 선택해 주세요."
+"You cannot delete messages over two days old. Please choose a more recent message.": "2일이 지난 메시지는 삭제할 수 없습니다. 더 최근 메시지를 선택해 주세요.",
+"Connected chats:": "연결된 채팅:",
+"- %s (%d) [active]": "- %s (%d) [활성]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "전환하려면 /connect와 채팅 id를 사용하세요."
 }

@@ -856,5 +856,9 @@
   "You can now return to the chat.": "Ara pots tornar al xat.",
   "Complete": "Fet",
   "Clear": "Esborra",
-"You cannot delete messages over two days old. Please choose a more recent message.": "No pots suprimir missatges de més de dos dies. Tria un missatge més recent."
+"You cannot delete messages over two days old. Please choose a more recent message.": "No pots suprimir missatges de més de dos dies. Tria un missatge més recent.",
+"Connected chats:": "Xats connectats:",
+"- %s (%d) [active]": "- %s (%d) [actiu]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "Fes servir /connect amb un id de xat per canviar."
 }

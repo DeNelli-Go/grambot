@@ -9,6 +9,7 @@ package modules
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"denelli.in/gogram/gogram"
@@ -64,6 +65,36 @@ func connHistoryKeyboard(ctx context.Context, b *core.Bot, userID int64) *gogram
 		kb.Row(gogram.CallbackButton(" "+chatTitle(ctx, b, id), fmt.Sprintf("conn:%d", id)))
 	}
 	return kb
+}
+
+func connList(active int64, has bool, hist []int64, title func(int64) string) string {
+	ids := make([]int64, 0, len(hist)+1)
+	if has {
+		ids = append(ids, active)
+	}
+	for _, id := range hist {
+		if has && id == active {
+			continue
+		}
+		ids = append(ids, id)
+	}
+	if len(ids) == 0 {
+		return ""
+	}
+	lines := []string{"Connected chats:"}
+	for _, id := range ids {
+		name := strconv.FormatInt(id, 10)
+		if t := title(id); t != "" {
+			name = "\"" + esc(t) + "\""
+		}
+		if has && id == active {
+			lines = append(lines, fmt.Sprintf("- %s (%d) [active]", name, id))
+			continue
+		}
+		lines = append(lines, fmt.Sprintf("- %s (%d)", name, id))
+	}
+	lines = append(lines, "Use /connect with a chat id to switch.")
+	return strings.Join(lines, "\n")
 }
 
 func registerConnections(b *core.Bot) {
@@ -127,6 +158,22 @@ func registerConnections(b *core.Bot) {
 			return
 		}
 		htmlReply(ctx, m, fmt.Sprintf("You are currently connected to \"%s\".", chatTitle(ctx, b, chatID)), connCmdsKeyboard())
+	})
+
+	b.OnCommand("connections", func(ctx context.Context, m *gogram.Message, _ string) {
+		if m.ChatID < 0 {
+			m.Reply(ctx, "You need to be in pm to use this.")
+			return
+		}
+		active, has := b.Store.Connection(m.FromID)
+		text := connList(active, has, b.Store.ConnHistory(m.FromID), func(id int64) string {
+			return chatTitle(ctx, b, id)
+		})
+		if text == "" {
+			m.Reply(ctx, "You aren't connected to any chats! Anything you save here is for your eyes only :)")
+			return
+		}
+		htmlReply(ctx, m, text, nil)
 	})
 
 	b.OnCommand("reconnect", func(ctx context.Context, m *gogram.Message, _ string) {

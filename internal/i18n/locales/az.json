@@ -856,5 +856,9 @@
   "You can now return to the chat.": "İndi çata qayıda bilərsən.",
   "Complete": "Tamam",
   "Clear": "Təmizlə",
-"You cannot delete messages over two days old. Please choose a more recent message.": "İki gündən köhnə mesajları silə bilməzsiniz. Zəhmət olmasa daha yeni bir mesaj seçin."
+"You cannot delete messages over two days old. Please choose a more recent message.": "İki gündən köhnə mesajları silə bilməzsiniz. Zəhmət olmasa daha yeni bir mesaj seçin.",
+"Connected chats:": "Qoşulmuş söhbətlər:",
+"- %s (%d) [active]": "- %s (%d) [aktiv]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "Keçmək üçün /connect ilə söhbət id-sini yazın."
 }

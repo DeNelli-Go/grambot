@@ -856,5 +856,9 @@
   "You can now return to the chat.": "Sekarang kamu bisa kembali ke obrolan.",
   "Complete": "Selesai",
   "Clear": "Hapus",
-"You cannot delete messages over two days old. Please choose a more recent message.": "Anda tidak dapat menghapus pesan yang berusia lebih dari dua hari. Silakan pilih pesan yang lebih baru."
+"You cannot delete messages over two days old. Please choose a more recent message.": "Anda tidak dapat menghapus pesan yang berusia lebih dari dua hari. Silakan pilih pesan yang lebih baru.",
+"Connected chats:": "Obrolan terhubung:",
+"- %s (%d) [active]": "- %s (%d) [aktif]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "Gunakan /connect dengan id obrolan untuk berpindah."
 }

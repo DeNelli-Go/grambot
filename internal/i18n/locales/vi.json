@@ -856,5 +856,9 @@
   "You can now return to the chat.": "Bây giờ bạn có thể quay lại cuộc trò chuyện.",
   "Complete": "Hoàn tất",
   "Clear": "Xóa",
-"You cannot delete messages over two days old. Please choose a more recent message.": "Bạn không thể xóa tin nhắn quá hai ngày tuổi. Vui lòng chọn tin nhắn gần đây hơn."
+"You cannot delete messages over two days old. Please choose a more recent message.": "Bạn không thể xóa tin nhắn quá hai ngày tuổi. Vui lòng chọn tin nhắn gần đây hơn.",
+"Connected chats:": "Các cuộc trò chuyện đã kết nối:",
+"- %s (%d) [active]": "- %s (%d) [đang hoạt động]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "Dùng /connect kèm id cuộc trò chuyện để chuyển."
 }

@@ -61,7 +61,7 @@ var userCommands = map[string]bool{
 	"users": true, "locks": true, "blacklist": true, "disabled": true,
 	"rss": true, "adminlist": true, "gbanlist": true, "kickme": true,
 	"echo": true, "help": true, "start": true,
-	"connection": true, "disconnect": true, "reconnect": true,
+	"connection": true, "connections": true, "disconnect": true, "reconnect": true,
 	"cleancommandtypes": true, "cleanservicetypes": true, "locktypes": true,
 }
 

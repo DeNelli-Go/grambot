@@ -856,5 +856,9 @@
   "You can now return to the chat.": "Je kunt nu terugkeren naar de chat.",
   "Complete": "Klaar",
   "Clear": "Wissen",
-"You cannot delete messages over two days old. Please choose a more recent message.": "Je kunt berichten ouder dan twee dagen niet verwijderen. Kies een recenter bericht."
+"You cannot delete messages over two days old. Please choose a more recent message.": "Je kunt berichten ouder dan twee dagen niet verwijderen. Kies een recenter bericht.",
+"Connected chats:": "Verbonden chats:",
+"- %s (%d) [active]": "- %s (%d) [actief]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "Gebruik /connect met een chat-id om te wisselen."
 }

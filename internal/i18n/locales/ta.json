@@ -856,5 +856,9 @@
   "You can now return to the chat.": "இப்போது நீங்கள் அரட்டைக்குத் திரும்பலாம்.",
   "Complete": "முடிக்கவும்",
   "Clear": "அழி",
-"You cannot delete messages over two days old. Please choose a more recent message.": "இரண்டு நாட்களுக்கும் பழைய செய்திகளை நீக்க முடியாது. தயவுசெய்து புதிய செய்தியைத் தேர்ந்தெடுக்கவும்."
+"You cannot delete messages over two days old. Please choose a more recent message.": "இரண்டு நாட்களுக்கும் பழைய செய்திகளை நீக்க முடியாது. தயவுசெய்து புதிய செய்தியைத் தேர்ந்தெடுக்கவும்.",
+"Connected chats:": "இணைக்கப்பட்ட அரட்டைகள்:",
+"- %s (%d) [active]": "- %s (%d) [செயலில்]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "மாற்ற /connect உடன் அரட்டை id-ஐப் பயன்படுத்துங்கள்."
 }

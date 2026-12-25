@@ -856,5 +856,9 @@
   "You can now return to the chat.": "Voit nyt palata keskusteluun.",
   "Complete": "Valmis",
   "Clear": "Tyhjennä",
-"You cannot delete messages over two days old. Please choose a more recent message.": "Et voi poistaa yli kaksi päivää vanhoja viestejä. Valitse uudempi viesti."
+"You cannot delete messages over two days old. Please choose a more recent message.": "Et voi poistaa yli kaksi päivää vanhoja viestejä. Valitse uudempi viesti.",
+"Connected chats:": "Yhdistetyt chatit:",
+"- %s (%d) [active]": "- %s (%d) [aktiivinen]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "Vaihda komennolla /connect ja chatin id."
 }

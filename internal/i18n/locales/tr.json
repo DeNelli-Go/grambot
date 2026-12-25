@@ -856,5 +856,9 @@
   "You can now return to the chat.": "Artık sohbete dönebilirsin.",
   "Complete": "Tamam",
   "Clear": "Temizle",
-"You cannot delete messages over two days old. Please choose a more recent message.": "İki günden eski mesajları silemezsiniz. Lütfen daha yeni bir mesaj seçin."
+"You cannot delete messages over two days old. Please choose a more recent message.": "İki günden eski mesajları silemezsiniz. Lütfen daha yeni bir mesaj seçin.",
+"Connected chats:": "Bağlı sohbetler:",
+"- %s (%d) [active]": "- %s (%d) [etkin]",
+"- %s (%d)": "- %s (%d)",
+"Use /connect with a chat id to switch.": "Geçiş yapmak için /connect ile sohbet id'sini kullanın."
 }
