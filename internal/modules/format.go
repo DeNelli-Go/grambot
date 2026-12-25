@@ -3,6 +3,7 @@ package modules
 import (
 	"context"
 	"fmt"
+	"log"
 	"math/rand"
 	"regexp"
 	"strconv"
@@ -248,7 +249,9 @@ func replyFmtTo(ctx context.Context, b *core.Bot, m *gogram.Message, raw string,
 	if md != nil {
 		// The file carries the text: a reply that is only buttons has no body
 		// of its own, so the button label goes out as the caption.
-		return sendStoredMedia(ctx, b, m, *md, r.replyText(), r.sendOpts(replyTo)...)
+		err := sendStoredMedia(ctx, b, m, *md, r.replyText(), r.sendOpts(replyTo)...)
+		log.Printf("media reply: kind=%q caption=%q err=%v", md.Kind, r.replyText(), err)
+		return err
 	}
 	text := r.replyText()
 	if text == "" {

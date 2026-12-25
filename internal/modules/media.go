@@ -77,6 +77,13 @@ func docOptions(md store.Media) []gogram.DocumentOption {
 func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text string) (caption string, md *store.Media, err error) {
 	caption = text
 	src := m
+	if !hasMedia(m) && m.ReplyToMessageID == 0 && m.Raw != nil {
+		if rt := m.Raw.Obj("reply_to"); rt != nil {
+			log.Printf("filter content: header without id: %s %v", rt.Name, rt.Fields)
+		} else {
+			log.Printf("filter content: no reply header: raw=%s fields=%v", m.Raw.Name, m.Raw.Fields)
+		}
+	}
 	if !hasMedia(m) && m.ReplyToMessageID != 0 {
 		r, gerr := b.GetReplyTarget(ctx, m.ChatID, m.ID)
 		if gerr != nil {
@@ -91,6 +98,7 @@ func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text str
 			}
 		case hasMedia(r):
 			// The replied message carries the file the filter answers with.
+			log.Printf("filter content: replied %d media=%q text=%q", r.ID, r.MediaType, r.Text)
 			src = r
 			caption = filterCaption(text, r.Text)
 		case text == "":
@@ -105,6 +113,7 @@ func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text str
 			return "", nil, serr
 		}
 		md = &saved
+		log.Printf("filter content: saved media kind=%q file=%q", md.Kind, md.File)
 	}
 	return caption, md, nil
 }
