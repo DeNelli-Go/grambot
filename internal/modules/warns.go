@@ -152,11 +152,12 @@ func registerWarns(b *core.Bot) {
 		logAction(ctx, b, m, m.ChatID, "admin", "WARN", u, extra)
 	}))
 	b.OnCommand("dwarn", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		if m.ReplyToMessageID == 0 {
-			m.Reply(ctx, "You have to reply to a message to delete it and warn the user.")
+		msgID, rest, ok := messageActionTarget(ctx, b, m, args)
+		if !ok {
+			m.Reply(ctx, "Reply to a message, or give me the id of one, to delete it and warn the user.")
 			return
 		}
-		u, err := targetUser(ctx, b, m, args)
+		u, err := actionUser(ctx, b, m, msgID, rest)
 		if err != nil {
 			m.Reply(ctx, noTargetText(m, args))
 			return
@@ -165,8 +166,8 @@ func registerWarns(b *core.Bot) {
 			m.Reply(ctx, "I'm not going to warn an admin!")
 			return
 		}
-		b.DeleteMessages(ctx, m.ChatID, m.ReplyToMessageID)
-		warnUser(ctx, b, m, m.ChatID, u, strings.TrimSpace(args), false)
+		b.DeleteMessages(ctx, m.ChatID, msgID)
+		warnUser(ctx, b, m, m.ChatID, u, strings.TrimSpace(rest), false)
 	}))
 	b.OnCommand("swarn", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		u, err := targetUser(ctx, b, m, args)
@@ -174,7 +175,7 @@ func registerWarns(b *core.Bot) {
 			m.Reply(ctx, noTargetText(m, args))
 			return
 		}
-		b.DeleteMessages(ctx, m.ChatID, m.ID)
+		b.DeleteMessages(ctx, sayChat(m), m.ID)
 		if b.IsAdmin(ctx, m.ChatID, u.ID) {
 			return
 		}
@@ -197,10 +198,10 @@ func registerWarns(b *core.Bot) {
 		}
 		ok, err := b.Store.RemoveWarn(q.ChatID, id)
 		if err != nil || !ok {
-			b.EditMessage(ctx, q.ChatID, q.MessageID, "User has already has no warns.", gogram.Parse("html"))
+			b.EditMessage(ctx, callbackHome(q), q.MessageID, "User has already has no warns.", gogram.Parse("html"))
 			return
 		}
-		b.EditMessage(ctx, q.ChatID, q.MessageID, fmt.Sprintf("Warn removed by %s.", mention(q.FromID, name)), gogram.Parse("html"))
+		b.EditMessage(ctx, callbackHome(q), q.MessageID, fmt.Sprintf("Warn removed by %s.", mention(q.FromID, name)), gogram.Parse("html"))
 	}, "rm_warn(")
 	b.OnCommand("warns", func(ctx context.Context, m *gogram.Message, args string) {
 		u, err := targetUser(ctx, b, m, args)
@@ -291,10 +292,10 @@ func confirmAll(b *core.Bot, cmd, prompt, yes, yesData, done, cancelled string, 
 		}
 		if string(q.Data) == yesData {
 			do(ctx, q.ChatID)
-			b.EditMessage(ctx, q.ChatID, q.MessageID, done)
+			b.EditMessage(ctx, callbackHome(q), q.MessageID, done)
 			return
 		}
-		b.EditMessage(ctx, q.ChatID, q.MessageID, cancelled)
+		b.EditMessage(ctx, callbackHome(q), q.MessageID, cancelled)
 	}, yesData)
 }
 

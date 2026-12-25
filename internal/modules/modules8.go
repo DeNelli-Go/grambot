@@ -350,9 +350,9 @@ func registerExport(b *core.Bot) {
 			return
 		}
 		caption := fmt.Sprintf("This is the chat export for %s.", chatTitle(ctx, b, m.ChatID))
-		if _, err := b.SendDocument(ctx, m.ChatID, data, caption,
+		if _, err := b.SendDocument(ctx, sayChat(m), data, caption,
 			[]gogram.DocumentOption{gogram.FileName(fmt.Sprintf("%d_export.txt", m.ChatID)), gogram.MimeType("text/plain")},
-			gogram.ReplyTo(m.ID)); err != nil {
+			gogram.ReplyTo(replyMsgID(m))); err != nil {
 			logf("export to %d failed: %v", m.ChatID, err)
 			m.Reply(ctx, "Something went wrong sending that export.")
 		}

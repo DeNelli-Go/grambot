@@ -24,6 +24,12 @@ func Register(b *core.Bot) {
 	b.SetLocalizer(func(chat int64, text string) string {
 		return i18n.Translate(b.Store.Settings(chat).Lang, text)
 	})
+	b.SetCommandScope(func(m *gogram.Message, name string) *gogram.Message {
+		return commandScope(b, m, name)
+	})
+	b.SetCallbackScope(func(q *gogram.CallbackQuery) *gogram.CallbackQuery {
+		return callbackScope(b, q)
+	})
 	registerMisc(b)
 	registerBans(b)
 	registerMutes(b)
@@ -141,7 +147,7 @@ func registerMisc(b *core.Bot) {
 func needAdmin(b *core.Bot, h func(ctx context.Context, m *gogram.Message, args string)) func(context.Context, *gogram.Message, string) {
 	return func(ctx context.Context, m *gogram.Message, args string) {
 		if m.ChatID > 0 {
-			m.Reply(ctx, "This command works in groups.")
+			m.Reply(ctx, needChatText)
 			return
 		}
 		if !b.IsAdmin(ctx, m.ChatID, m.FromID) {
@@ -274,7 +280,7 @@ func registerMutes(b *core.Bot) {
 }
 
 func registerNotes(b *core.Bot) {
-	b.OnCommand("save", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+	b.OnCommand("save", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		name, text, _ := strings.Cut(strings.TrimSpace(args), " ")
 		if name == "" {
 			m.Reply(ctx, "You need to give the note a name!")
@@ -307,7 +313,7 @@ func registerNotes(b *core.Bot) {
 		}
 		replyFmt(ctx, b, m, n.Text, nil, scopedChat(b, m))
 	})
-	b.OnCommand("clear", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+	b.OnCommand("clear", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		name := strings.TrimSpace(args)
 		if name == "" {
 			m.Reply(ctx, "Not enough arguments!")
@@ -341,11 +347,12 @@ func registerNotes(b *core.Bot) {
 		if m.Out || !strings.HasPrefix(m.Text, "#") || strings.ContainsAny(m.Text, " \n") {
 			return
 		}
-		if n, ok := b.Store.Note(m.ChatID, m.Text[1:]); ok {
+		chatID := scopedChat(b, m)
+		if n, ok := b.Store.Note(chatID, m.Text[1:]); ok {
 			if privateNoteButton(ctx, b, m, m.Text[1:]) {
 				return
 			}
-			replyFmt(ctx, b, m, n.Text, nil, m.ChatID)
+			replyFmt(ctx, b, m, n.Text, nil, chatID)
 		}
 	})
 }

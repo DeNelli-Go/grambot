@@ -70,36 +70,71 @@ func purgeFail(ctx context.Context, m *gogram.Message, prefix string, err error)
 	m.Reply(ctx, prefix+err.Error())
 }
 
+// purgeBounds is the message range a purge deletes: the replied-to message up
+// to the command message, or the ids given as arguments, ending at the newest
+// message when only the start is given.
+func purgeBounds(ctx context.Context, b *core.Bot, m *gogram.Message, args string) (int, int, bool) {
+	if m.ReplyToMessageID > 0 && m.ReplyToMessageID < m.ID && strings.TrimSpace(args) == "" {
+		return m.ReplyToMessageID, m.ID, true
+	}
+	fields := strings.Fields(args)
+	if len(fields) == 0 {
+		return 0, 0, false
+	}
+	resolve := func(username string) int64 { return chatByUsername(ctx, b, username) }
+	from, ok := messageRef(m.ChatID, fields[0], resolve)
+	if !ok {
+		return 0, 0, false
+	}
+	to := replyMsgID(m)
+	if len(fields) > 1 {
+		to, ok = messageRef(m.ChatID, fields[1], resolve)
+		if !ok {
+			return 0, 0, false
+		}
+	} else if to == 0 {
+		last, err := b.LatestMessageID(ctx, m.ChatID)
+		if err != nil {
+			return 0, 0, false
+		}
+		to = last
+	}
+	if from > to {
+		from, to = to, from
+	}
+	return from, to, true
+}
+
 func registerPurge(b *core.Bot) {
 	var mu sync.Mutex
 	marks := map[int64]int{}
 
-	b.OnCommand("purge", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		from, ok := replyTargetID(m)
+	b.OnCommand("purge", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+		from, to, ok := purgeBounds(ctx, b, m, args)
 		if !ok {
-			m.Reply(ctx, "Reply to a message to show me where to purge from.")
+			m.Reply(ctx, "Reply to a message, or give me the id of one, to show me where to purge from.")
 			return
 		}
-		if err := purgeRange(ctx, b, m.ChatID, from, m.ID); err != nil {
+		if err := purgeRange(ctx, b, m.ChatID, from, to); err != nil {
 			purgeFail(ctx, m, "Purge failed: ", err)
 			return
 		}
-		b.SendMessage(ctx, m.ChatID, "Purge complete.")
+		htmlReply(ctx, m, "Purge complete.", nil)
 	}))
-	b.OnCommand("spurge", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		from, ok := replyTargetID(m)
+	b.OnCommand("spurge", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+		from, to, ok := purgeBounds(ctx, b, m, args)
 		if !ok {
-			m.Reply(ctx, "Reply to a message to show me where to purge from.")
+			m.Reply(ctx, "Reply to a message, or give me the id of one, to show me where to purge from.")
 			return
 		}
-		if err := purgeRange(ctx, b, m.ChatID, from, m.ID); err != nil && deleteForbidden(err) {
+		if err := purgeRange(ctx, b, m.ChatID, from, to); err != nil && deleteForbidden(err) {
 			m.Reply(ctx, deleteTooOldText)
 		}
 	}))
-	b.OnCommand("purgefrom", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		from, ok := replyTargetID(m)
+	b.OnCommand("purgefrom", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+		from, ok := actionTarget(ctx, b, m, args)
 		if !ok {
-			m.Reply(ctx, "Reply to a message to show me where to purge from.") // NOT CAPTURED
+			m.Reply(ctx, "Reply to a message, or give me the id of one, to show me where to purge from.") // NOT CAPTURED
 			return
 		}
 		mu.Lock()
@@ -107,7 +142,7 @@ func registerPurge(b *core.Bot) {
 		mu.Unlock()
 		m.Reply(ctx, "Message marked for deletion. Reply to another message with /purgeto to delete all messages in between.")
 	}))
-	b.OnCommand("purgeto", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
+	b.OnCommand("purgeto", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		mu.Lock()
 		from, ok := marks[m.ChatID]
 		mu.Unlock()
@@ -115,7 +150,7 @@ func registerPurge(b *core.Bot) {
 			m.Reply(ctx, "Use /purgefrom on a message first, then reply to another message with /purgeto.") // NOT CAPTURED
 			return
 		}
-		to, ok := replyTargetID(m)
+		to, ok := actionTarget(ctx, b, m, args)
 		if !ok {
 			m.Reply(ctx, "Reply to the message to purge up to.") // NOT CAPTURED
 			return
@@ -131,19 +166,27 @@ func registerPurge(b *core.Bot) {
 		mu.Lock()
 		delete(marks, m.ChatID)
 		mu.Unlock()
-		b.SendMessage(ctx, m.ChatID, "Purge complete.")
+		htmlReply(ctx, m, "Purge complete.", nil)
 	}))
-	b.OnCommand("del", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		target, ok := replyTargetID(m)
+	b.OnCommand("del", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+		target, ok := actionTarget(ctx, b, m, args)
 		if !ok {
-			m.Reply(ctx, "Reply to a message to let me know what to delete.")
+			m.Reply(ctx, "Reply to a message, or give me the id of one, to let me know what to delete.")
+			return
+		}
+		if scoped(m) {
+			if _, err := b.DeleteMessages(ctx, m.ChatID, target); err != nil {
+				purgeFail(ctx, m, "Delete failed: ", err)
+				return
+			}
+			htmlReply(ctx, m, "Purge complete.", nil)
 			return
 		}
 		if _, err := b.DeleteMessages(ctx, m.ChatID, target, m.ID); err != nil {
 			purgeFail(ctx, m, "Delete failed: ", err)
 			return
 		}
-		b.SendMessage(ctx, m.ChatID, "Purge complete.")
+		htmlReply(ctx, m, "Purge complete.", nil)
 	}))
 }
 
@@ -183,17 +226,18 @@ func registerChatData(b *core.Bot) {
 			q.Answer(ctx, "Only the chat creator can do that.", true)
 			return
 		}
+		home := callbackHome(q)
 		switch data {
 		case "clearall_no":
-			b.EditMessage(ctx, q.ChatID, q.MessageID, "Clearing all notes has been cancelled.") // NOT CAPTURED
+			b.EditMessage(ctx, home, q.MessageID, "Clearing all notes has been cancelled.") // NOT CAPTURED
 		case "clearall_yes":
 			if _, err := b.Store.ClearNotes(q.ChatID); err != nil {
 				q.Answer(ctx, "Could not save.", true)
 				return
 			}
-			b.EditMessage(ctx, q.ChatID, q.MessageID, "Deleted all chat notes.")
+			b.EditMessage(ctx, home, q.MessageID, "Deleted all chat notes.")
 		case "reset_no":
-			b.EditMessage(ctx, q.ChatID, q.MessageID, "Chat reset has been cancelled.") // NOT CAPTURED
+			b.EditMessage(ctx, home, q.MessageID, "Chat reset has been cancelled.") // NOT CAPTURED
 		case "reset_yes":
 			backup, err := b.Store.ExportChat(q.ChatID)
 			if err == nil {
@@ -203,9 +247,9 @@ func registerChatData(b *core.Bot) {
 				q.Answer(ctx, "Could not reset: "+err.Error(), true)
 				return
 			}
-			b.DeleteMessages(ctx, q.ChatID, q.MessageID)
-			b.SendMessage(ctx, q.ChatID, "Chat has been reset! A backup of the old settings is attached; you can restore it with /import.") // NOT CAPTURED
-			b.SendDocument(ctx, q.ChatID, backup, "", []gogram.DocumentOption{gogram.FileName("chat_backup.json"), gogram.MimeType("application/json")})
+			b.DeleteMessages(ctx, home, q.MessageID)
+			b.SendMessage(ctx, home, "Chat has been reset! A backup of the old settings is attached; you can restore it with /import.") // NOT CAPTURED
+			b.SendDocument(ctx, home, backup, "", []gogram.DocumentOption{gogram.FileName("chat_backup.json"), gogram.MimeType("application/json")})
 		}
 	}, "clearall_", "reset_")
 }

@@ -88,12 +88,12 @@ func registerPins(b *core.Bot) {
 	})
 
 	b.OnCommand("pin", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-		target, ok := replyTargetID(m)
+		target, rest, ok := messageActionTarget(ctx, b, m, args)
 		if !ok {
-			m.Reply(ctx, "You need to reply to a message to pin it!")
+			m.Reply(ctx, "Reply to a message, or give me the id of one, to pin it!")
 			return
 		}
-		mode := strings.ToLower(strings.TrimSpace(args))
+		mode := strings.ToLower(strings.TrimSpace(rest))
 		notify := mode == "loud" || mode == "notify" || mode == "violent"
 		if err := b.PinMessage(ctx, m.ChatID, target, !notify); err != nil {
 			m.Reply(ctx, pinErr(err))
@@ -127,8 +127,8 @@ func registerPins(b *core.Bot) {
 		m.Reply(ctx, "Pinned message.")
 	}))
 
-	b.OnCommand("unpin", needAdmin(b, func(ctx context.Context, m *gogram.Message, _ string) {
-		if target, ok := replyTargetID(m); ok {
+	b.OnCommand("unpin", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+		if target, ok := actionTarget(ctx, b, m, args); ok {
 			if err := b.UnpinMessage(ctx, m.ChatID, target); err != nil {
 				m.Reply(ctx, "failed to unpin message: "+err.Error())
 				return
@@ -160,14 +160,14 @@ func registerPins(b *core.Bot) {
 			return
 		}
 		if string(q.Data) == "unpinallCancel" {
-			b.EditMessage(ctx, q.ChatID, q.MessageID, "Unpinning of all pinned messages has been cancelled.") // NOT CAPTURED
+			b.EditMessage(ctx, callbackHome(q), q.MessageID, "Unpinning of all pinned messages has been cancelled.") // NOT CAPTURED
 			return
 		}
 		if err := b.UnpinAllMessages(ctx, q.ChatID); err != nil {
 			q.Answer(ctx, "Could not unpin: "+err.Error(), true)
 			return
 		}
-		b.EditMessage(ctx, q.ChatID, q.MessageID, "All pinned messages have been unpinned.")
+		b.EditMessage(ctx, callbackHome(q), q.MessageID, "All pinned messages have been unpinned.")
 	}, "unpinall")
 
 	toggle := func(name string, get func(s store.Settings) bool, set func(s *store.Settings, v bool), on, off, status func(title string, cur bool) string) {

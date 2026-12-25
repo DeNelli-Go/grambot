@@ -131,7 +131,7 @@ func registerExtras(b *core.Bot) {
 			m.Reply(ctx, "Say something after /echo.")
 			return
 		}
-		b.SendMessage(ctx, m.ChatID, args)
+		b.SendMessage(ctx, sayChat(m), args)
 	})
 	b.OnCommand("ping", func(ctx context.Context, m *gogram.Message, _ string) {
 		start := time.Now()

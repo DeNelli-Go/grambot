@@ -31,9 +31,11 @@ type Bot struct {
 	Owners map[int64]bool
 	me     *gogram.User
 
-	admins ttlCache[adminKey, bool]
-	chats  ttlCache[string, *gogram.Chat]
-	users  ttlCache[string, *gogram.User]
+	admins  ttlCache[adminKey, bool]
+	chats   ttlCache[string, *gogram.Chat]
+	users   ttlCache[string, *gogram.User]
+	scope   ScopeFunc
+	cbScope CallbackScopeFunc
 }
 
 // New connects, logs the bot in and fetches its identity.
@@ -222,6 +224,34 @@ func (b *Bot) roleLive(ctx context.Context, chatID, userID int64) (admin, creato
 		}
 	}
 	return false, false
+}
+
+// LatestMessageID returns the id of the newest message in a chat.
+func (b *Bot) LatestMessageID(ctx context.Context, chatID int64) (int, error) {
+	ch, err := b.GetChat(ctx, chatID)
+	if err != nil || ch == nil || ch.Raw == nil {
+		return 0, fmt.Errorf("cannot resolve chat %d", chatID)
+	}
+	peer := gogram.TL("inputPeerChat", "chat_id", -chatID)
+	if ch.Raw.Name == "channel" {
+		peer = inputChannel(ch.Raw)
+	}
+	v, err := b.Invoke(ctx, gogram.TL("messages.getHistory", "peer", peer,
+		"offset_id", 0, "offset_date", 0, "add_offset", 0, "limit", 1,
+		"max_id", 0, "min_id", 0, "hash", int64(0)))
+	if err != nil {
+		return 0, err
+	}
+	o, ok := v.(*gogram.Object)
+	if !ok {
+		return 0, fmt.Errorf("unexpected history reply")
+	}
+	for _, it := range o.List("messages") {
+		if msg, ok := it.(*gogram.Object); ok && msg.Name == "message" {
+			return int(msg.Int("id")), nil
+		}
+	}
+	return 0, fmt.Errorf("chat %d has no messages", chatID)
 }
 
 func inputChannel(raw *gogram.Object) *gogram.Object {

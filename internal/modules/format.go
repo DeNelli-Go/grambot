@@ -237,7 +237,7 @@ func replyFmt(ctx context.Context, b *core.Bot, m *gogram.Message, raw string, m
 func replyFmtTo(ctx context.Context, b *core.Bot, m *gogram.Message, raw string, md *store.Media, chatID, fillUser int64, replyTo int) error {
 	r := renderFmt(raw, fillFor(ctx, b, fillUser, chatID))
 	if replyTo == 0 {
-		replyTo = m.ID
+		replyTo = replyMsgID(m)
 	}
 	if md != nil {
 		return sendStoredMedia(ctx, b, m, *md, r.HTML, r.sendOpts(replyTo)...)
@@ -245,6 +245,6 @@ func replyFmtTo(ctx context.Context, b *core.Bot, m *gogram.Message, raw string,
 	if r.HTML == "" {
 		return nil
 	}
-	_, err := b.SendMessage(ctx, m.ChatID, r.HTML, r.sendOpts(replyTo)...)
+	_, err := b.SendMessage(ctx, sayChat(m), r.HTML, r.sendOpts(replyTo)...)
 	return err
 }

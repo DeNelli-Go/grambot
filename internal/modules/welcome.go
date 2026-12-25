@@ -66,7 +66,7 @@ func registerGreetings(b *core.Bot) {
 			m.Reply(ctx, text)
 			return
 		}
-		if _, err := b.SendMessage(ctx, m.ChatID, r.HTML, r.sendOpts(0)...); err != nil {
+		if _, err := b.SendMessage(ctx, sayChat(m), r.HTML, r.sendOpts(0)...); err != nil {
 			m.Reply(ctx, text)
 		}
 	}

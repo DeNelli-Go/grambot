@@ -40,11 +40,12 @@ func registerSilent(b *core.Bot) {
 	for _, k := range silentKinds() {
 		k := k
 		b.OnCommand("d"+k.name, needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
-			if m.ReplyToMessageID == 0 {
-				m.Reply(ctx, fmt.Sprintf("You have to reply to a message to delete it and %s the user.", k.verb))
+			msgID, rest, ok := messageActionTarget(ctx, b, m, args)
+			if !ok {
+				m.Reply(ctx, fmt.Sprintf("Reply to a message, or give me the id of one, to delete it and %s the user.", k.verb))
 				return
 			}
-			u, err := targetUser(ctx, b, m, args)
+			u, err := actionUser(ctx, b, m, msgID, rest)
 			if err != nil {
 				m.Reply(ctx, noTargetText(m, args))
 				return
@@ -57,7 +58,7 @@ func registerSilent(b *core.Bot) {
 				m.Reply(ctx, k.admin)
 				return
 			}
-			b.DeleteMessages(ctx, m.ChatID, m.ReplyToMessageID)
+			b.DeleteMessages(ctx, m.ChatID, msgID)
 			if err := k.do(ctx, b, m.ChatID, u.ID); err != nil {
 				m.Reply(ctx, k.fail)
 				return
@@ -73,7 +74,7 @@ func registerSilent(b *core.Bot) {
 				m.Reply(ctx, noTargetText(m, args))
 				return
 			}
-			b.DeleteMessages(ctx, m.ChatID, m.ID)
+			b.DeleteMessages(ctx, sayChat(m), m.ID)
 			if u.ID == b.Me().ID || b.IsAdmin(ctx, m.ChatID, u.ID) {
 				return
 			}

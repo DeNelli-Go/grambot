@@ -119,25 +119,6 @@ func scopedChat(b *core.Bot, m *gogram.Message) int64 {
 	return m.ChatID
 }
 
-// needScopedAdmin runs h only when the sender is an admin of the scoped chat
-// (the connected chat when the command runs in PM).
-func needScopedAdmin(b *core.Bot, h func(ctx context.Context, m *gogram.Message, args string)) func(context.Context, *gogram.Message, string) {
-	return func(ctx context.Context, m *gogram.Message, args string) {
-		chatID := scopedChat(b, m)
-		if chatID > 0 {
-			m.Reply(ctx, "This command works in groups, or in PM while connected to a chat.")
-			return
-		}
-		if !b.IsAdmin(ctx, chatID, m.FromID) {
-			if !b.Store.Settings(chatID).AdminErrorOff {
-				m.Reply(ctx, "You need to be an admin to do that.")
-			}
-			return
-		}
-		h(ctx, m, args)
-	}
-}
-
 // parseConnPayload extracts the chat id from a "connect_<id>" deep-link payload.
 func parseConnPayload(args string) (int64, bool) {
 	p, ok := strings.CutPrefix(strings.TrimSpace(args), "connect_")

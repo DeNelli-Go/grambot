@@ -95,6 +95,6 @@ func registerSetLang(b *core.Bot) {
 			q.Answer(ctx, "Unknown language.", true) // NOT CAPTURED
 			return
 		}
-		b.EditMessage(ctx, q.ChatID, q.MessageID, setChatLang(b, q.ChatID, lang, code))
+		b.EditMessage(ctx, callbackHome(q), q.MessageID, setChatLang(b, q.ChatID, lang, code))
 	}, "setlang:")
 }

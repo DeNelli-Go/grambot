@@ -51,11 +51,37 @@ func (b *Bot) OnMessage(h func(context.Context, *gogram.Message), filters ...gog
 	}, filters...)
 }
 
+// ScopeFunc rewrites a command message before its handler runs, for example
+// to point a PM command at the chat the sender is connected to.
+type ScopeFunc func(m *gogram.Message, command string) *gogram.Message
+
+// SetCommandScope installs the rewrite applied to every command message.
+func (b *Bot) SetCommandScope(f ScopeFunc) { b.scope = f }
+
+// CallbackScopeFunc rewrites a button press before its handler runs.
+type CallbackScopeFunc func(q *gogram.CallbackQuery) *gogram.CallbackQuery
+
+// SetCallbackScope installs the rewrite applied to every button press.
+func (b *Bot) SetCallbackScope(f CallbackScopeFunc) { b.cbScope = f }
+
+// OnCallbackQuery registers a button handler behind the callback scope.
+func (b *Bot) OnCallbackQuery(h func(context.Context, *gogram.CallbackQuery), dataPrefix ...string) {
+	b.Client.OnCallbackQuery(func(ctx context.Context, q *gogram.CallbackQuery) {
+		if b.cbScope != nil {
+			q = b.cbScope(q)
+		}
+		h(ctx, q)
+	}, dataPrefix...)
+}
+
 // OnCommand registers a "/name" handler that runs at most once per message.
 func (b *Bot) OnCommand(name string, h func(ctx context.Context, m *gogram.Message, args string)) {
 	name = strings.ToLower(strings.TrimPrefix(name, "/"))
 	b.OnMessage(func(ctx context.Context, m *gogram.Message) {
 		if n, a, ok := b.Command(m); ok && n == name {
+			if b.scope != nil {
+				m = b.scope(m, n)
+			}
 			if b.commandDisabled(ctx, m, n) {
 				return
 			}
@@ -65,6 +91,15 @@ func (b *Bot) OnCommand(name string, h func(ctx context.Context, m *gogram.Messa
 			h(ctx, m, a)
 		}
 	})
+}
+
+// messageHome is the chat a message itself lives in, which differs from ChatID
+// when the message has been scoped to act on another chat.
+func messageHome(m *gogram.Message) int64 {
+	if m.OriginChatID != 0 {
+		return m.OriginChatID
+	}
+	return m.ChatID
 }
 
 // Command is Message.Command, except that a command addressed to another
@@ -121,7 +156,7 @@ func (b *Bot) commandDisabled(ctx context.Context, m *gogram.Message, name strin
 		return s.DisableAdmin
 	}
 	if s.DisableDel {
-		b.DeleteMessages(ctx, m.ChatID, m.ID)
+		b.DeleteMessages(ctx, messageHome(m), m.ID)
 	}
 	return true
 }

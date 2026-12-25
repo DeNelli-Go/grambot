@@ -43,18 +43,19 @@ func sendStoredMedia(ctx context.Context, b *core.Bot, m *gogram.Message, md sto
 	if err != nil {
 		return err
 	}
-	opts := append([]gogram.SendOption{gogram.ReplyTo(m.ID)}, extra...)
+	opts := append([]gogram.SendOption{gogram.ReplyTo(replyMsgID(m))}, extra...)
+	chat := sayChat(m)
 	switch md.Kind {
 	case "photo":
-		_, err = b.SendPhoto(ctx, m.ChatID, data, caption, opts...)
+		_, err = b.SendPhoto(ctx, chat, data, caption, opts...)
 	case "video":
-		_, err = b.SendVideo(ctx, m.ChatID, data, caption, docOptions(md), opts...)
+		_, err = b.SendVideo(ctx, chat, data, caption, docOptions(md), opts...)
 	case "audio":
-		_, err = b.SendAudio(ctx, m.ChatID, data, caption, docOptions(md), opts...)
+		_, err = b.SendAudio(ctx, chat, data, caption, docOptions(md), opts...)
 	case "voice":
-		_, err = b.SendVoice(ctx, m.ChatID, data, docOptions(md), opts...)
+		_, err = b.SendVoice(ctx, chat, data, docOptions(md), opts...)
 	default:
-		_, err = b.SendDocument(ctx, m.ChatID, data, caption, docOptions(md), opts...)
+		_, err = b.SendDocument(ctx, chat, data, caption, docOptions(md), opts...)
 	}
 	return err
 }

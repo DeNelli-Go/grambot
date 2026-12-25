@@ -18,7 +18,7 @@ import (
 
 func registerFilters(b *core.Bot) {
 	registerStopAll(b)
-	b.OnCommand("filter", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+	b.OnCommand("filter", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		names, text := parseFilterArgs(args)
 		if len(names) == 0 {
 			m.Reply(ctx, "You need to give the filter a name!")
@@ -47,7 +47,7 @@ func registerFilters(b *core.Bot) {
 		list := "- " + strings.Join(names, "\n- ")
 		m.Reply(ctx, fmt.Sprintf("Saved %d filters in %s:\n%s", len(names), chatTitle(ctx, b, scopedChat(b, m)), list))
 	}))
-	b.OnCommand("stop", needScopedAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
+	b.OnCommand("stop", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		stops, _ := parseFilterArgs(args)
 		if len(stops) == 0 {
 			m.Reply(ctx, "Not enough arguments provided.")
@@ -310,13 +310,16 @@ func registerUserInfo(b *core.Bot) {
 
 func registerReports(b *core.Bot) {
 	b.OnCommand("report", func(ctx context.Context, m *gogram.Message, args string) {
-		if m.ChatID > 0 || b.Store.Settings(m.ChatID).ReportsOff {
+		if b.Store.Settings(m.ChatID).ReportsOff {
 			return
 		}
-		if m.ReplyToMessageID == 0 {
-			return // ignore /report without a reply
+		_, reason, ok := messageActionTarget(ctx, b, m, args)
+		if !ok {
+			if scoped(m) {
+				m.Reply(ctx, "Reply to a message, or give me the id of one, to report it.")
+			}
+			return
 		}
-		reason := strings.TrimSpace(args)
 		admins, err := b.AdminList(ctx, m.ChatID)
 		if err != nil || len(admins) == 0 {
 			m.Reply(ctx, "Could not reach the admins.")

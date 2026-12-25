@@ -20,7 +20,7 @@ func rulesHeader(title string) string {
 // privateNoteButton answers /get and #name with a PM button when the chat
 // has private notes on. It reports whether it replied.
 func privateNoteButton(ctx context.Context, b *core.Bot, m *gogram.Message, name string) bool {
-	if m.ChatID > 0 || !b.Store.Settings(m.ChatID).PrivateNotes {
+	if scoped(m) || m.ChatID > 0 || !b.Store.Settings(m.ChatID).PrivateNotes {
 		return false
 	}
 	kb := gogram.NewInlineKeyboard().Row(gogram.URLButton("Click me!",
@@ -72,7 +72,7 @@ func registerRules(b *core.Bot) {
 			htmlReply(ctx, m, rulesHeader(title)+"\n\n"+noRulesText, nil)
 			return
 		}
-		if m.ChatID < 0 && s.PrivateRules {
+		if !scoped(m) && m.ChatID < 0 && s.PrivateRules {
 			label := s.RulesButton
 			if label == "" {
 				label = "Rules"
@@ -86,8 +86,8 @@ func registerRules(b *core.Bot) {
 			return
 		}
 		r := renderFmt(s.Rules, fillFor(ctx, b, m.FromID, chatID))
-		opts := r.sendOpts(m.ID)
-		if _, err := b.SendMessage(ctx, m.ChatID, rulesHeader(title)+"\n\n"+r.HTML, opts...); err != nil { // header NOT CAPTURED
+		opts := r.sendOpts(replyMsgID(m))
+		if _, err := b.SendMessage(ctx, sayChat(m), rulesHeader(title)+"\n\n"+r.HTML, opts...); err != nil { // header NOT CAPTURED
 			logf("rules reply to %d failed: %v", m.ChatID, err)
 		}
 	})
