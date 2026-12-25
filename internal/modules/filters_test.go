@@ -189,8 +189,11 @@ func TestMediaFilterWithButtonsOnlySendsLabel(t *testing.T) {
 	if r.Keyboard == nil {
 		t.Fatal("the button must be kept for the media reply")
 	}
+	if r.HTML != "" {
+		t.Fatalf("a media reply that is only buttons must send no caption, got %q", r.HTML)
+	}
 	if got, want := r.replyText(), "📥 DOWNLOAD 📥"; got != want {
-		t.Fatalf("media caption = %q, want %q", got, want)
+		t.Fatalf("text reply fallback = %q, want %q", got, want)
 	}
 }
 
@@ -202,7 +205,7 @@ func TestMediaFilterWithCaptionSendsCaption(t *testing.T) {
 	if r.Keyboard == nil {
 		t.Fatal("the button must survive the photo caption")
 	}
-	if got, want := r.replyText(), "Emily in Paris"; got != want {
+	if got, want := r.HTML, "Emily in Paris"; got != want {
 		t.Fatalf("media caption = %q, want %q", got, want)
 	}
 }

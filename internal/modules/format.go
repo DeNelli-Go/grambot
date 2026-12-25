@@ -249,8 +249,10 @@ func replyFmtTo(ctx context.Context, b *core.Bot, m *gogram.Message, raw string,
 	if md != nil {
 		// The file carries the text: a reply that is only buttons has no body
 		// of its own, so the button label goes out as the caption.
-		err := sendStoredMedia(ctx, b, m, *md, r.replyText(), r.sendOpts(replyTo)...)
-		log.Printf("media reply: kind=%q caption=%q err=%v", md.Kind, r.replyText(), err)
+		// The file carries the caption: a reply that is only buttons sends the
+		// photo with no caption and the buttons under it, never the label twice.
+		err := sendStoredMedia(ctx, b, m, *md, r.HTML, r.sendOpts(replyTo)...)
+		log.Printf("media reply: kind=%q caption=%q err=%v", md.Kind, r.HTML, err)
 		return err
 	}
 	text := r.replyText()
