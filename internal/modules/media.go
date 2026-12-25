@@ -77,11 +77,15 @@ func docOptions(md store.Media) []gogram.DocumentOption {
 func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text string) (caption string, md *store.Media, err error) {
 	caption = text
 	src := m
-	if !hasMedia(m) && m.ReplyToMessageID == 0 && m.Raw != nil {
-		if rt := m.Raw.Obj("reply_to"); rt != nil {
-			log.Printf("filter content: header without id: %s %v", rt.Name, rt.Fields)
-		} else {
-			log.Printf("filter content: no reply header: raw=%s fields=%v", m.Raw.Name, m.Raw.Fields)
+	if !hasMedia(m) && m.ReplyToMessageID == 0 {
+		// A message can reach the bot without its reply header. The server's
+		// own copy of the message still carries it, so ask for that copy
+		// before treating the command as a command sent on its own.
+		if full, ferr := b.GetMessage(ctx, m.ChatID, m.ID); ferr == nil && full != nil && full.ReplyToMessageID != 0 {
+			log.Printf("filter content: reply id %d recovered from the server copy of %d", full.ReplyToMessageID, m.ID)
+			m = full
+		} else if ferr != nil {
+			log.Printf("filter content: server copy of %d failed: %v", m.ID, ferr)
 		}
 	}
 	if !hasMedia(m) && m.ReplyToMessageID != 0 {
