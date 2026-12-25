@@ -860,5 +860,6 @@
 "Connected chats:": "കണക്ട് ചെയ്ത ചാറ്റുകൾ:",
 "- %s (%d) [active]": "- %s (%d) [സജീവം]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "മാറാൻ /connect ഉപയോഗിച്ച് ചാറ്റ് ഐഡി നൽകുക."
+"Use /connect with a chat id to switch.": "മാറാൻ /connect ഉപയോഗിച്ച് ചാറ്റ് ഐഡി നൽകുക.",
+"- %d [active]": "- %d [സജീവം]"
 }

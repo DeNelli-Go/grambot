@@ -860,5 +860,6 @@
 "Connected chats:": "Συνδεδεμένες συνομιλίες:",
 "- %s (%d) [active]": "- %s (%d) [ενεργό]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "Χρησιμοποιήστε /connect με id συνομιλίας για εναλλαγή."
+"Use /connect with a chat id to switch.": "Χρησιμοποιήστε /connect με id συνομιλίας για εναλλαγή.",
+"- %d [active]": "- %d [ενεργό]"
 }

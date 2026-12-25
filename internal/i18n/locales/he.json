@@ -860,5 +860,6 @@
 "Connected chats:": "צ'אטים מחוברים:",
 "- %s (%d) [active]": "- %s (%d) [פעיל]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "השתמשו ב-/connect עם מזהה הצ'אט כדי לעבור."
+"Use /connect with a chat id to switch.": "השתמשו ב-/connect עם מזהה הצ'אט כדי לעבור.",
+"- %d [active]": "- %d [פעיל]"
 }

@@ -860,5 +860,6 @@
 "Connected chats:": "Свързани чатове:",
 "- %s (%d) [active]": "- %s (%d) [активен]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "Използвайте /connect с id на чата, за да превключите."
+"Use /connect with a chat id to switch.": "Използвайте /connect с id на чата, за да превключите.",
+"- %d [active]": "- %d [активен]"
 }

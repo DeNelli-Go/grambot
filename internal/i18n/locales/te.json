@@ -860,5 +860,6 @@
 "Connected chats:": "కనెక్ట్ చేసిన చాట్‌లు:",
 "- %s (%d) [active]": "- %s (%d) [క్రియాశీలం]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "మారడానికి /connect తో చాట్ idని ఉపయోగించండి."
+"Use /connect with a chat id to switch.": "మారడానికి /connect తో చాట్ idని ఉపయోగించండి.",
+"- %d [active]": "- %d [క్రియాశీలం]"
 }

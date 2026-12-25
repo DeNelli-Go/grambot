@@ -860,5 +860,6 @@
 "Connected chats:": "الدردشات المتصلة:",
 "- %s (%d) [active]": "- %s (%d) [نشط]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "استخدم /connect مع معرّف الدردشة للتبديل."
+"Use /connect with a chat id to switch.": "استخدم /connect مع معرّف الدردشة للتبديل.",
+"- %d [active]": "- %d [نشط]"
 }

@@ -860,5 +860,6 @@
 "Connected chats:": "Bağlı sohbetler:",
 "- %s (%d) [active]": "- %s (%d) [etkin]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "Geçiş yapmak için /connect ile sohbet id'sini kullanın."
+"Use /connect with a chat id to switch.": "Geçiş yapmak için /connect ile sohbet id'sini kullanın.",
+"- %d [active]": "- %d [etkin]"
 }

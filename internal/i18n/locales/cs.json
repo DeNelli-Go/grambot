@@ -860,5 +860,6 @@
 "Connected chats:": "Připojené chaty:",
 "- %s (%d) [active]": "- %s (%d) [aktivní]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "K přepnutí použijte /connect s id chatu."
+"Use /connect with a chat id to switch.": "K přepnutí použijte /connect s id chatu.",
+"- %d [active]": "- %d [aktivní]"
 }

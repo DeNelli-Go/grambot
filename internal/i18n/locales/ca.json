@@ -860,5 +860,6 @@
 "Connected chats:": "Xats connectats:",
 "- %s (%d) [active]": "- %s (%d) [actiu]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "Fes servir /connect amb un id de xat per canviar."
+"Use /connect with a chat id to switch.": "Fes servir /connect amb un id de xat per canviar.",
+"- %d [active]": "- %d [actiu]"
 }

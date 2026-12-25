@@ -860,5 +860,6 @@
 "Connected chats:": "연결된 채팅:",
 "- %s (%d) [active]": "- %s (%d) [활성]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "전환하려면 /connect와 채팅 id를 사용하세요."
+"Use /connect with a chat id to switch.": "전환하려면 /connect와 채팅 id를 사용하세요.",
+"- %d [active]": "- %d [활성]"
 }

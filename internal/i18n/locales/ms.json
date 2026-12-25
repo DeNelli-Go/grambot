@@ -860,5 +860,6 @@
 "Connected chats:": "Sembang disambungkan:",
 "- %s (%d) [active]": "- %s (%d) [aktif]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "Gunakan /connect dengan id sembang untuk bertukar."
+"Use /connect with a chat id to switch.": "Gunakan /connect dengan id sembang untuk bertukar.",
+"- %d [active]": "- %d [aktif]"
 }

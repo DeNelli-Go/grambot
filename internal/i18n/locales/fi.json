@@ -860,5 +860,6 @@
 "Connected chats:": "Yhdistetyt chatit:",
 "- %s (%d) [active]": "- %s (%d) [aktiivinen]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "Vaihda komennolla /connect ja chatin id."
+"Use /connect with a chat id to switch.": "Vaihda komennolla /connect ja chatin id.",
+"- %d [active]": "- %d [aktiivinen]"
 }

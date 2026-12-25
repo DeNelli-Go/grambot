@@ -860,5 +860,6 @@
 "Connected chats:": "Các cuộc trò chuyện đã kết nối:",
 "- %s (%d) [active]": "- %s (%d) [đang hoạt động]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "Dùng /connect kèm id cuộc trò chuyện để chuyển."
+"Use /connect with a chat id to switch.": "Dùng /connect kèm id cuộc trò chuyện để chuyển.",
+"- %d [active]": "- %d [đang hoạt động]"
 }

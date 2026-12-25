@@ -860,5 +860,6 @@
 "Connected chats:": "چت‌های متصل:",
 "- %s (%d) [active]": "- %s (%d) [فعال]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "برای تغییر، از /connect همراه با شناسه چت استفاده کنید."
+"Use /connect with a chat id to switch.": "برای تغییر، از /connect همراه با شناسه چت استفاده کنید.",
+"- %d [active]": "- %d [فعال]"
 }

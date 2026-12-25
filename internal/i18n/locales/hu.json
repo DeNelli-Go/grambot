@@ -860,5 +860,6 @@
 "Connected chats:": "Csatlakoztatott csevegések:",
 "- %s (%d) [active]": "- %s (%d) [aktív]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "A váltáshoz használd a /connect parancsot a csevegés id-jével."
+"Use /connect with a chat id to switch.": "A váltáshoz használd a /connect parancsot a csevegés id-jével.",
+"- %d [active]": "- %d [aktív]"
 }

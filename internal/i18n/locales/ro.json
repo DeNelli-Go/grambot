@@ -860,5 +860,6 @@
 "Connected chats:": "Chat-uri conectate:",
 "- %s (%d) [active]": "- %s (%d) [activ]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "Folosește /connect cu id-ul chatului pentru a schimba."
+"Use /connect with a chat id to switch.": "Folosește /connect cu id-ul chatului pentru a schimba.",
+"- %d [active]": "- %d [activ]"
 }

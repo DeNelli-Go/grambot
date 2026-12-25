@@ -860,5 +860,6 @@
 "Connected chats:": "已连接的聊天：",
 "- %s (%d) [active]": "- %s (%d) [当前]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "用 /connect 加聊天 id 切换。"
+"Use /connect with a chat id to switch.": "用 /connect 加聊天 id 切换。",
+"- %d [active]": "- %d [当前]"
 }

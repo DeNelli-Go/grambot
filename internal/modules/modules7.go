@@ -9,7 +9,6 @@ package modules
 import (
 	"context"
 	"fmt"
-	"strconv"
 	"strings"
 
 	"denelli.in/gogram/gogram"
@@ -83,15 +82,20 @@ func connList(active int64, has bool, hist []int64, title func(int64) string) st
 	}
 	lines := []string{"Connected chats:"}
 	for _, id := range ids {
-		name := strconv.FormatInt(id, 10)
+		name, named := "", false
 		if t := title(id); t != "" {
-			name = "\"" + esc(t) + "\""
+			name, named = "\""+esc(t)+"\"", true
 		}
-		if has && id == active {
+		switch {
+		case named && has && id == active:
 			lines = append(lines, fmt.Sprintf("- %s (%d) [active]", name, id))
-			continue
+		case named:
+			lines = append(lines, fmt.Sprintf("- %s (%d)", name, id))
+		case has && id == active:
+			lines = append(lines, fmt.Sprintf("- %d [active]", id))
+		default:
+			lines = append(lines, fmt.Sprintf("- %d", id))
 		}
-		lines = append(lines, fmt.Sprintf("- %s (%d)", name, id))
 	}
 	lines = append(lines, "Use /connect with a chat id to switch.")
 	return strings.Join(lines, "\n")

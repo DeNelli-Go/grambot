@@ -860,5 +860,6 @@
 "Connected chats:": "Mga konektadong chat:",
 "- %s (%d) [active]": "- %s (%d) [aktibo]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "Gamitin ang /connect kasama ang chat id para lumipat."
+"Use /connect with a chat id to switch.": "Gamitin ang /connect kasama ang chat id para lumipat.",
+"- %d [active]": "- %d [aktibo]"
 }

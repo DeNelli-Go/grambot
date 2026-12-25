@@ -860,5 +860,6 @@
 "Connected chats:": "Verbonden chats:",
 "- %s (%d) [active]": "- %s (%d) [actief]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "Gebruik /connect met een chat-id om te wisselen."
+"Use /connect with a chat id to switch.": "Gebruik /connect met een chat-id om te wisselen.",
+"- %d [active]": "- %d [actief]"
 }

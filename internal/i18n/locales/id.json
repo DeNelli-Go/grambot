@@ -860,5 +860,6 @@
 "Connected chats:": "Obrolan terhubung:",
 "- %s (%d) [active]": "- %s (%d) [aktif]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "Gunakan /connect dengan id obrolan untuk berpindah."
+"Use /connect with a chat id to switch.": "Gunakan /connect dengan id obrolan untuk berpindah.",
+"- %d [active]": "- %d [aktif]"
 }

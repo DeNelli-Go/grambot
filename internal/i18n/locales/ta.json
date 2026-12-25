@@ -860,5 +860,6 @@
 "Connected chats:": "இணைக்கப்பட்ட அரட்டைகள்:",
 "- %s (%d) [active]": "- %s (%d) [செயலில்]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "மாற்ற /connect உடன் அரட்டை id-ஐப் பயன்படுத்துங்கள்."
+"Use /connect with a chat id to switch.": "மாற்ற /connect உடன் அரட்டை id-ஐப் பயன்படுத்துங்கள்.",
+"- %d [active]": "- %d [செயலில்]"
 }

@@ -860,5 +860,6 @@
 "Connected chats:": "Повезани четови:",
 "- %s (%d) [active]": "- %s (%d) [активан]",
 "- %s (%d)": "- %s (%d)",
-"Use /connect with a chat id to switch.": "Да бисте прешли, користите /connect са id чета."
+"Use /connect with a chat id to switch.": "Да бисте прешли, користите /connect са id чета.",
+"- %d [active]": "- %d [активан]"
 }
