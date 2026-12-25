@@ -21,9 +21,12 @@ import (
 type Rendered struct {
 	HTML     string
 	Keyboard *gogram.InlineKeyboard // nil when the text has no buttons
-	Preview  bool                   // {preview}: keep link previews on
-	Silent   bool                   // {nonotif}
-	Protect  bool                   // {protect}
+	// FirstButton is the label of the first button, used as the message text
+	// when a reply is nothing but buttons.
+	FirstButton string
+	Preview     bool // {preview}: keep link previews on
+	Silent      bool // {nonotif}
+	Protect     bool // {protect}
 }
 
 // fillInfo carries what the {fillings} need.
@@ -66,6 +69,9 @@ func renderFmt(raw string, f fillInfo) Rendered {
 	}
 	var rows [][]*gogram.Object
 	addBtn := func(label, url string, same bool) {
+		if out.FirstButton == "" && strings.TrimSpace(label) != "" {
+			out.FirstButton = label
+		}
 		btn := gogram.URLButton(label, url)
 		if same && len(rows) > 0 {
 			rows[len(rows)-1] = append(rows[len(rows)-1], btn)
@@ -242,9 +248,28 @@ func replyFmtTo(ctx context.Context, b *core.Bot, m *gogram.Message, raw string,
 	if md != nil {
 		return sendStoredMedia(ctx, b, m, *md, r.HTML, r.sendOpts(replyTo)...)
 	}
-	if r.HTML == "" {
+	text := r.replyText()
+	if text == "" {
 		return nil
 	}
-	_, err := b.SendMessage(ctx, sayChat(m), r.HTML, r.sendOpts(replyTo)...)
+	_, err := b.SendMessage(ctx, sayChat(m), text, r.sendOpts(replyTo)...)
 	return err
+}
+
+// replyText is the text a rendered reply is sent with. A reply that is only
+// buttons renders to an empty body, which Telegram refuses to send, so the
+// first button's label becomes the text and the button still appears. Without
+// buttons an empty body means there is nothing to send.
+func (r Rendered) replyText() string {
+	if r.HTML != "" {
+		return r.HTML
+	}
+	if r.Keyboard == nil {
+		return ""
+	}
+	label := strings.TrimSpace(r.FirstButton)
+	if label == "" {
+		return "\u200b"
+	}
+	return htmlEsc.Replace(label)
 }

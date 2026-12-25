@@ -2,12 +2,15 @@ package modules
 
 import (
 	"context"
+	"log"
 	"regexp"
 	"sort"
 	"strings"
 	"sync"
 
+	"denelli.in/gogram/gogram"
 	"github.com/DeNelli-Go/grambot/internal/core"
+	"github.com/DeNelli-Go/grambot/internal/store"
 )
 
 // parseFilterArgs splits "/filter" arguments into triggers and the reply
@@ -137,4 +140,31 @@ func registerStopAll(b *core.Bot) {
 	confirmAll(b, "stopall", "Are you sure you would like to stop ALL filters in %s? This action cannot be undone.",
 		"Delete all filters", "stopall", "Deleted all chat filters.", "Stopping of all filters has been cancelled.",
 		func(ctx context.Context, chat int64) { b.Store.DeleteAllFilters(chat) })
+}
+
+// buttonOnlyText is Rose's answer when a filter is only buttons: the reply
+// would render to an empty message, so the filter could never send anything.
+const buttonOnlyText = "There is no note message - You can't JUST have buttons, you need a message to go with it!"
+
+// buttonOnlyReply reports whether a reply renders to nothing but buttons, with
+// no text of its own to send.
+func buttonOnlyReply(raw string, f fillInfo) bool {
+	r := renderFmt(raw, f)
+	return r.HTML == "" && r.Keyboard != nil
+}
+
+// previewFilter answers with the reply a saved filter gives, so the admin sees
+// straight away how it will look and that it works.
+func previewFilter(ctx context.Context, b *core.Bot, m *gogram.Message, chat int64, word string) {
+	reply, ok := b.Store.Filter(chat, word)
+	if !ok {
+		return
+	}
+	var mdp *store.Media
+	if md, has := b.Store.FilterMedia(chat, word); has {
+		mdp = &md
+	}
+	if err := replyFmtTo(ctx, b, m, reply, mdp, chat, m.FromID, 0); err != nil {
+		log.Printf("filter %q preview failed: %v", word, err)
+	}
 }

@@ -33,11 +33,19 @@ func registerFilters(b *core.Bot) {
 			m.Reply(ctx, "You didn't specify what to reply with!")
 			return
 		}
+		chat := scopedChat(b, m)
+		// A reply that is nothing but buttons renders to an empty message, so
+		// the filter would be saved and then never send anything. Rose refuses
+		// it instead, and so do we.
+		if md == nil && buttonOnlyReply(caption, fillFor(ctx, b, m.FromID, chat)) {
+			m.Reply(ctx, buttonOnlyText)
+			return
+		}
 		for _, word := range names {
 			if md != nil {
-				err = b.Store.SetFilterMedia(scopedChat(b, m), word, caption, *md)
+				err = b.Store.SetFilterMedia(chat, word, caption, *md)
 			} else {
-				err = b.Store.SetFilter(scopedChat(b, m), word, caption)
+				err = b.Store.SetFilter(chat, word, caption)
 			}
 			if err != nil {
 				m.Reply(ctx, "Could not save: "+err.Error())
@@ -45,7 +53,12 @@ func registerFilters(b *core.Bot) {
 			}
 		}
 		list := "- " + strings.Join(names, "\n- ")
-		m.Reply(ctx, fmt.Sprintf("Saved %d filters in %s:\n%s", len(names), chatTitle(ctx, b, scopedChat(b, m)), list))
+		m.Reply(ctx, fmt.Sprintf("Saved %d filters in %s:\n%s\n\nHere is how it will reply:", len(names), chatTitle(ctx, b, chat), list))
+		// Answer with the reply itself, the way Rose does, so the admin sees
+		// at once that the filter works.
+		for _, word := range names {
+			previewFilter(ctx, b, m, chat, word)
+		}
 	}))
 	b.OnCommand("stop", needAdmin(b, func(ctx context.Context, m *gogram.Message, args string) {
 		stops, _ := parseFilterArgs(args)
