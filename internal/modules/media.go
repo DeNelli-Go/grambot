@@ -75,6 +75,7 @@ func docOptions(md store.Media) []gogram.DocumentOption {
 // on the command message (a /filter caption on a photo), else the replied-to
 // message's text and media.
 func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text string) (caption string, md *store.Media, err error) {
+	filterDiag(m, text)
 	var reply *gogram.Message
 	wantReply := false
 	if !hasMedia(m) {
@@ -128,6 +129,26 @@ func filterAnswer(cmd *gogram.Message, text string, wantReply bool, reply *gogra
 // photo and its caption.
 func usableReply(r *gogram.Message) bool { return r != nil && (hasMedia(r) || r.Text != "") }
 
+// filterDiag logs what a /filter command carried, so a reply header that never
+// reaches the handler can be read from the deploy log. Diagnostics only.
+func filterDiag(m *gogram.Message, text string) {
+	name := "nil"
+	var keys []string
+	var rtName string
+	var rtFields map[string]any
+	if m.Raw != nil {
+		name = m.Raw.Name
+		for k := range m.Raw.Fields {
+			keys = append(keys, k)
+		}
+		if rt := m.Raw.Obj("reply_to"); rt != nil {
+			rtName, rtFields = rt.Name, rt.Fields
+		}
+	}
+	log.Printf("filter content: chat=%d id=%d media=%q reply=%d textlen=%d raw=%s keys=%v reply_to=%q %v",
+		m.ChatID, m.ID, m.MediaType, m.ReplyToMessageID, len(text), name, keys, rtName, rtFields)
+}
+
 // replyIDOf is the message a /filter command replies to. The reply header can
 // be missing from the update the bot received, so a command that cannot stand
 // on its own (no text, or buttons only) asks the server for its own copy, which
@@ -141,8 +162,10 @@ func replyIDOf(ctx context.Context, b *core.Bot, m *gogram.Message, text string)
 	}
 	full, err := b.GetMessage(ctx, m.ChatID, m.ID)
 	if err != nil || full == nil {
+		log.Printf("filter content: recovery of %d in %d failed: %v", m.ID, m.ChatID, err)
 		return 0
 	}
+	log.Printf("filter content: recovery of %d in %d: reply=%d media=%q", m.ID, m.ChatID, full.ReplyToMessageID, full.MediaType)
 	return full.ReplyToMessageID
 }
 
