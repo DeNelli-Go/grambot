@@ -157,13 +157,26 @@ func replyIDOf(ctx context.Context, b *core.Bot, m *gogram.Message, text string)
 // either one can come back with no media and no text, which would lose the
 // photo the filter has to send.
 func replyTarget(ctx context.Context, b *core.Bot, m *gogram.Message, replyID int) *gogram.Message {
-	if r, err := b.GetReplyTarget(ctx, m.ChatID, m.ID); err == nil && usableReply(r) {
+	r, err := b.GetReplyTarget(ctx, m.ChatID, m.ID)
+	log.Printf("filter reply: command=%d header=%d chat=%d inputMessageReplyTo -> %s err=%v", m.ID, m.ReplyToMessageID, m.ChatID, describeMessage(r), err)
+	if err == nil && usableReply(r) {
 		return r
 	}
-	if r, err := b.GetMessage(ctx, m.ChatID, replyID); err == nil && usableReply(r) {
-		return r
+	r2, err2 := b.GetMessage(ctx, m.ChatID, replyID)
+	log.Printf("filter reply: command=%d chat=%d inputMessageID %d -> %s err=%v", m.ID, m.ChatID, replyID, describeMessage(r2), err2)
+	if err2 == nil && usableReply(r2) {
+		return r2
 	}
 	return nil
+}
+
+// describeMessage is one line about a fetched message for the deploy log, so a
+// reply that comes back without its photo can be seen instead of guessed at.
+func describeMessage(r *gogram.Message) string {
+	if r == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("{id=%d chat=%d media=%q text=%d}", r.ID, r.ChatID, r.MediaType, len(r.Text))
 }
 
 // resolveReply asks Telegram to resolve the reply of the command itself. Some
