@@ -77,15 +77,12 @@ func docOptions(md store.Media) []gogram.DocumentOption {
 func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text string) (caption string, md *store.Media, err error) {
 	caption = text
 	src := m
-	if !hasMedia(m) && m.ReplyToMessageID != 0 {
-		r, gerr := b.GetReplyTarget(ctx, m.ChatID, m.ID)
-		if gerr != nil {
-			log.Printf("reply target of %d in %d via reply lookup failed: %v", m.ID, m.ChatID, gerr)
-			r, gerr = b.GetMessage(ctx, m.ChatID, m.ReplyToMessageID)
-		}
+	if hasMedia(m) {
+		// The command itself carries the file (a /filter caption on a photo).
+	} else if replyID := replyIDOf(ctx, b, m, text); replyID != 0 {
+		r := replyTarget(ctx, b, m, replyID)
 		switch {
-		case gerr != nil:
-			log.Printf("replied message %d in %d fetch failed: %v", m.ReplyToMessageID, m.ChatID, gerr)
+		case r == nil:
 			if text == "" {
 				return "", nil, errors.New("I couldn't read the message you replied to")
 			}
@@ -107,4 +104,37 @@ func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text str
 		md = &saved
 	}
 	return caption, md, nil
+}
+
+// replyIDOf is the message a /filter command replies to. The reply header can
+// be missing from the update the bot received, so a command that cannot stand
+// on its own (no text, or buttons only) asks the server for its own copy, which
+// still carries the reply.
+func replyIDOf(ctx context.Context, b *core.Bot, m *gogram.Message, text string) int {
+	if m.ReplyToMessageID != 0 {
+		return m.ReplyToMessageID
+	}
+	if text != "" && !buttonOnlyReply(text, fillInfo{}) {
+		return 0
+	}
+	full, err := b.GetMessage(ctx, m.ChatID, m.ID)
+	if err != nil || full == nil {
+		return 0
+	}
+	return full.ReplyToMessageID
+}
+
+// replyTarget fetches the message a command replies to. Telegram's own reply
+// resolution and the plain id lookup can answer with different copies, and
+// either one can come back with no media and no text, which would lose the
+// photo the filter has to send.
+func replyTarget(ctx context.Context, b *core.Bot, m *gogram.Message, replyID int) *gogram.Message {
+	if r, err := b.GetReplyTarget(ctx, m.ChatID, m.ID); err == nil && r != nil && (hasMedia(r) || r.Text != "") {
+		return r
+	}
+	if r, err := b.GetMessage(ctx, m.ChatID, replyID); err == nil && r != nil && (hasMedia(r) || r.Text != "") {
+		return r
+	}
+	log.Printf("filter content: no reply target for %d in %d (reply %d)", m.ID, m.ChatID, replyID)
+	return nil
 }
