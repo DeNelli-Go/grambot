@@ -3,6 +3,7 @@ package gogram
 import (
 	"context"
 	"errors"
+	"log"
 )
 
 // GetMessage fetches one message by id from a chat, channel or private chat.
@@ -33,6 +34,7 @@ func (c *Client) fetchMessage(ctx context.Context, peer any, ref *Object) (*Mess
 	} else {
 		req = TL("messages.getMessages", "id", ids)
 	}
+	log.Printf("gogram fetch: %s peer=%s ids=%v", req.Name, ip.Name, ids)
 	v, err := c.Invoke(ctx, req)
 	if err != nil {
 		return nil, err
@@ -42,6 +44,7 @@ func (c *Client) fetchMessage(ctx context.Context, peer any, ref *Object) (*Mess
 		return nil, errors.New("gogram: unexpected getMessages result")
 	}
 	c.cache(v)
+	log.Printf("gogram fetch: %s returned %d messages, %d chats", req.Name, len(o.List("messages")), len(o.List("chats")))
 	for _, mv := range o.List("messages") {
 		if mo, ok := mv.(*Object); ok && mo.Name == "message" {
 			return c.messageFrom(mo), nil
