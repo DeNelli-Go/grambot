@@ -75,26 +75,17 @@ func docOptions(md store.Media) []gogram.DocumentOption {
 // on the command message (a /filter caption on a photo), else the replied-to
 // message's text and media.
 func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text string) (caption string, md *store.Media, err error) {
-	caption = text
-	src := m
-	if hasMedia(m) {
-		// The command itself carries the file (a /filter caption on a photo).
-	} else if replyID := replyIDOf(ctx, b, m, text); replyID != 0 {
-		r := replyTarget(ctx, b, m, replyID)
-		switch {
-		case r == nil:
-			if text == "" {
-				return "", nil, errors.New("I couldn't read the message you replied to")
-			}
-		case hasMedia(r):
-			// The replied message carries the file the filter answers with.
-			src = r
-			caption = filterCaption(text, r.Text)
-		case text == "":
-			// "/filter name" as a reply to a text message: answer with it.
-			src = r
-			caption = r.Text
+	var reply *gogram.Message
+	wantReply := false
+	if !hasMedia(m) {
+		if replyID := replyIDOf(ctx, b, m, text); replyID != 0 {
+			wantReply = true
+			reply = replyTarget(ctx, b, m, replyID)
 		}
+	}
+	caption, src, ok := filterAnswer(m, text, wantReply, reply)
+	if !ok {
+		return "", nil, errors.New("I couldn't read the message you replied to")
 	}
 	if hasMedia(src) {
 		saved, serr := saveMessageMedia(ctx, b, src)
@@ -105,6 +96,37 @@ func filterContent(ctx context.Context, b *core.Bot, m *gogram.Message, text str
 	}
 	return caption, md, nil
 }
+
+// filterAnswer works out what a /filter command answers with: the caption to
+// send and the message whose file goes with it. A reply that could not be read
+// is ok=false when the command has nothing of its own to send, so the command
+// is refused rather than saved as a filter that would answer with nothing.
+func filterAnswer(cmd *gogram.Message, text string, wantReply bool, reply *gogram.Message) (caption string, src *gogram.Message, ok bool) {
+	switch {
+	case hasMedia(cmd):
+		// The command itself carries the file (a /filter caption on a photo).
+		return text, cmd, true
+	case reply == nil:
+		if text == "" && wantReply {
+			return "", nil, false
+		}
+		return text, cmd, true
+	case hasMedia(reply):
+		// The replied message carries the file the filter answers with, and
+		// its own caption stays in front of buttons typed on their own.
+		return filterCaption(text, reply.Text), reply, true
+	case text == "":
+		// "/filter name" as a reply to a text message: answer with it.
+		return reply.Text, reply, true
+	}
+	return text, cmd, true
+}
+
+// usableReply reports whether a fetched message can be the reply a command
+// answers with: it has to carry a file or text. Telegram's reply resolution can
+// answer with a message that has neither, and taking that copy would lose the
+// photo and its caption.
+func usableReply(r *gogram.Message) bool { return r != nil && (hasMedia(r) || r.Text != "") }
 
 // replyIDOf is the message a /filter command replies to. The reply header can
 // be missing from the update the bot received, so a command that cannot stand
@@ -129,10 +151,10 @@ func replyIDOf(ctx context.Context, b *core.Bot, m *gogram.Message, text string)
 // either one can come back with no media and no text, which would lose the
 // photo the filter has to send.
 func replyTarget(ctx context.Context, b *core.Bot, m *gogram.Message, replyID int) *gogram.Message {
-	if r, err := b.GetReplyTarget(ctx, m.ChatID, m.ID); err == nil && r != nil && (hasMedia(r) || r.Text != "") {
+	if r, err := b.GetReplyTarget(ctx, m.ChatID, m.ID); err == nil && usableReply(r) {
 		return r
 	}
-	if r, err := b.GetMessage(ctx, m.ChatID, replyID); err == nil && r != nil && (hasMedia(r) || r.Text != "") {
+	if r, err := b.GetMessage(ctx, m.ChatID, replyID); err == nil && usableReply(r) {
 		return r
 	}
 	log.Printf("filter content: no reply target for %d in %d (reply %d)", m.ID, m.ChatID, replyID)
