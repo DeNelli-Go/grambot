@@ -7,6 +7,18 @@ import (
 	"denelli.in/gogram/gogram"
 )
 
+func TestOwnerLogFirstSeenEvent(t *testing.T) {
+	if event, ok := ownerLogFirstSeenEvent(-1006057693997); ok || event != "" {
+		t.Fatalf("group member should not be logged, got %q, %v", event, ok)
+	}
+	if event, ok := ownerLogFirstSeenEvent(-22); ok || event != "" {
+		t.Fatalf("group member should not be logged, got %q, %v", event, ok)
+	}
+	if event, ok := ownerLogFirstSeenEvent(12345); !ok || event != "New user in private chat" {
+		t.Fatalf("PM start event: got %q, %v", event, ok)
+	}
+}
+
 func TestParseOwnerLogTarget(t *testing.T) {
 	if id, ok := parseOwnerLogTarget(" -1006057693997 "); !ok || id != -1006057693997 {
 		t.Fatalf("got %d %v", id, ok)
