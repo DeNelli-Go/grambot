@@ -69,6 +69,15 @@ func parseOwnerLogTarget(args string) (int64, bool) {
 	return id, true
 }
 
+func ownerLogFirstSeenEvent(chatID int64) (string, bool) {
+	// The owner log records bot starts in PM, not the people who join groups
+	// the bot is in. Chat and supergroup IDs are negative.
+	if chatID <= 0 {
+		return "", false
+	}
+	return "New user in private chat", true
+}
+
 func registerOwnerLog(b *core.Bot) {
 	promo := newPromotionWatcher()
 	post := func(ctx context.Context, event string, userID, chatID int64, withLink bool) {
@@ -174,11 +183,11 @@ func registerOwnerLog(b *core.Bot) {
 		if m.FromID == b.Me().ID || b.IsOwner(m.FromID) {
 			return
 		}
+		event, ok := ownerLogFirstSeenEvent(m.ChatID)
+		if !ok {
+			return
+		}
 		if b.Store.FirstSeen(m.FromID, m.ChatID) {
-			event := "New user in a group"
-			if m.ChatID > 0 {
-				event = "New user in private chat"
-			}
 			post(ctx, event, m.FromID, m.ChatID, false)
 		}
 	})
